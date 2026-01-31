@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Keşfet - Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#006699",
+                        "primary-dark": "#004577",
+                        "accent": "#FF9933",
+                        "accent-light": "#FFC266",
+                        "background-dark": "#01080e",
+                        "surface-dark": "rgba(10, 27, 42, 0.6)",
+                        "surface-border": "rgba(255, 255, 255, 0.1)",
+                        "text-secondary": "#94a3b8",
+                    },
+                    fontFamily: {
+                        "display": ["'Plus Jakarta Sans'", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.625rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "2xl": "2rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .premium-glass {
+            @apply bg-white/5 backdrop-blur-xl border border-white/10;
+        }
+        .ai-border-gradient {
+            background: linear-gradient(var(--background-dark), var(--background-dark)) padding-box,
+                        linear-gradient(135deg, #FF9933, #FFC266, #006699) border-box;
+            border: 1.5px solid transparent;
+        }
+        .hero-mesh {
+            background-color: #01080e;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 102, 153, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(255, 153, 51, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 69, 119, 0.2) 0px, transparent 50%);
+        }
+        .light-path {
+            position: absolute;
+            width: 1px;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, #FF9933, transparent);
+            opacity: 0.2;
+            filter: blur(1px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-dark font-display text-slate-100 antialiased selection:bg-accent/30 selection:text-white">
+<div class="relative flex h-full min-h-screen w-full flex-col overflow-x-hidden pb-28">
+<header class="relative px-6 pt-16 pb-10 overflow-hidden hero-mesh">
+<div class="light-path top-10 left-[20%] rotate-45"></div>
+<div class="light-path top-20 right-[15%] -rotate-12"></div>
+<div class="light-path bottom-0 left-[40%] rotate-90 scale-y-150"></div>
+<div class="relative z-10">
+<div class="flex items-center gap-3 mb-4">
+<div class="p-2.5 rounded-2xl bg-gradient-to-br from-accent to-accent-light shadow-lg shadow-accent/20">
+<span class="material-symbols-outlined text-background-dark text-2xl leading-none">auto_awesome</span>
+</div>
+<span class="text-xs font-bold tracking-[0.2em] text-accent uppercase">AI Powered</span>
+</div>
+<h1 class="text-4xl font-extrabold tracking-tight leading-[1.1] mb-3">
+                Keşfet &amp; <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent-light">İlham Al</span>
+</h1>
+<p class="text-text-secondary text-sm leading-relaxed max-w-[85%] font-medium">
+                Yapay zeka asistanın, kariyer hedeflerine en uygun projeleri senin için özel olarak seçti.
+            </p>
+</div>
+</header>
+<section class="px-6 mb-10 -mt-4 relative z-20">
+<div class="flex gap-3 overflow-x-auto no-scrollbar pb-6">
+<label class="group cursor-pointer shrink-0">
+<input checked="" class="peer sr-only" type="checkbox"/>
+<div class="flex h-11 items-center gap-2 rounded-full premium-glass px-6 transition-all peer-checked:bg-white peer-checked:text-background-dark peer-checked:border-white text-slate-300">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+<span class="text-xs font-bold tracking-wide">Yazılım</span>
+</div>
+</label>
+<label class="group cursor-pointer shrink-0">
+<input class="peer sr-only" type="checkbox"/>
+<div class="flex h-11 items-center gap-2 rounded-full premium-glass px-6 transition-all peer-checked:bg-white peer-checked:text-background-dark text-slate-300">
+<span class="material-symbols-outlined text-[20px]">draw</span>
+<span class="text-xs font-bold tracking-wide">Tasarım</span>
+</div>
+</label>
+<label class="group cursor-pointer shrink-0">
+<input class="peer sr-only" type="checkbox"/>
+<div class="flex h-11 items-center gap-2 rounded-full premium-glass px-6 transition-all peer-checked:bg-white peer-checked:text-background-dark text-slate-300">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span class="text-xs font-bold tracking-wide">Pazarlama</span>
+</div>
+</label>
+</div>
+<div class="grid gap-4">
+<div class="relative">
+<select class="w-full h-14 rounded-2xl bg-white/5 border border-white/10 text-white text-sm px-5 appearance-none focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all backdrop-blur-md">
+<option disabled="" selected="" value="">Kategori Seçiniz</option>
+<option value="engineering">Mühendislik &amp; Teknoloji</option>
+<option value="art">Sanat &amp; Tasarım</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-accent">
+<span class="material-symbols-outlined text-[20px]">keyboard_arrow_down</span>
+</div>
+</div>
+<button class="w-full h-14 bg-white text-background-dark hover:bg-slate-100 active:scale-[0.98] transition-all rounded-2xl font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-white/5">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+                Filtreleri Özelleştir
+            </button>
+</div>
+</section>
+<section class="mb-10 pl-6">
+<div class="flex items-center justify-between mb-6 pr-6">
+<h2 class="text-xl font-extrabold tracking-tight">Senin İçin Seçtiklerimiz</h2>
+<span class="text-xs text-accent font-bold flex items-center gap-1 cursor-pointer hover:underline">
+                Tümünü Gör <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</span>
+</div>
+<div class="flex overflow-x-auto gap-5 pb-6 pr-6 no-scrollbar">
+<div class="shrink-0 w-[300px] ai-border-gradient rounded-3xl p-5 relative overflow-hidden group">
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-accent/10 blur-[50px] rounded-full group-hover:bg-accent/20 transition-all duration-500"></div>
+<div class="flex justify-between items-start mb-6">
+<div class="bg-accent/10 text-accent text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-widest border border-accent/20">
+                        Top Match
+                    </div>
+<div class="w-11 h-11 rounded-full border-2 border-accent/30 flex items-center justify-center bg-background-dark/80 backdrop-blur-sm relative z-10 shadow-lg group-hover:border-accent transition-colors">
+<span class="text-xs font-black text-accent">98%</span>
+</div>
+</div>
+<h3 class="text-white font-bold text-xl leading-snug mb-2 group-hover:text-accent transition-colors duration-300">EcoTrack Mobil App</h3>
+<p class="text-text-secondary text-sm mb-6 line-clamp-2 font-medium">Sürdürülebilirlik odaklı mobil uygulama için UI tasarımcı arıyoruz.</p>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="text-[10px] font-bold text-slate-300 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">#Figma</span>
+<span class="text-[10px] font-bold text-slate-300 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">#Mobile</span>
+</div>
+<div class="flex items-center gap-3 mt-auto pt-4 border-t border-white/5">
+<div class="w-7 h-7 rounded-full bg-cover bg-center border border-white/20 shadow-sm" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCZAsI5fo5LloA9S59Af3nd5QMJnWcwIfuDwce4XRAoPdid9aHx4DE1rvv40nAsA0hVGeVaQ3C8XtYDYIrB6sa10Tv7H5Kd82ss1nS4FCgIil7PRbEd47odkw7e_LLRFQk5yAfvivfGsx6WHpwWjHiYlcsYhYYQ4LeP3YNwbeOibq2x4ex2fe0ApF0yrtEilOCnEMXTvvwScqGpPlucfUxjyofTRQBGrCxh2MA3ChkIIHRiOwhj6X8p5cLvSPgpWHzH8vtymPmcqpY')"></div>
+<span class="text-xs font-semibold text-slate-200">Can Yılmaz</span>
+<span class="text-[10px] text-slate-500 ml-auto font-medium">2 gün önce</span>
+</div>
+</div>
+<div class="shrink-0 w-[300px] ai-border-gradient rounded-3xl p-5 relative overflow-hidden group">
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-accent/10 blur-[50px] rounded-full group-hover:bg-accent/20 transition-all duration-500"></div>
+<div class="flex justify-between items-start mb-6">
+<div class="bg-accent/10 text-accent text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-widest border border-accent/20">
+                        Highly Compatible
+                    </div>
+<div class="w-11 h-11 rounded-full border-2 border-accent/30 flex items-center justify-center bg-background-dark/80 backdrop-blur-sm relative z-10 shadow-lg group-hover:border-accent transition-colors">
+<span class="text-xs font-black text-accent">94%</span>
+</div>
+</div>
+<h3 class="text-white font-bold text-xl leading-snug mb-2 group-hover:text-accent transition-colors duration-300">AI Chatbot Dev</h3>
+<p class="text-text-secondary text-sm mb-6 line-clamp-2 font-medium">Python ve NLP kullanarak müşteri hizmetleri botu geliştiriyoruz.</p>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="text-[10px] font-bold text-slate-300 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">#Python</span>
+<span class="text-[10px] font-bold text-slate-300 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">#NLP</span>
+</div>
+<div class="flex items-center gap-3 mt-auto pt-4 border-t border-white/5">
+<div class="w-7 h-7 rounded-full bg-cover bg-center border border-white/20 shadow-sm" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDc-aoH9tWIuPgTKhgpcyQYvszDxVecsIZJT-X_NPxbFpeWqHtTm8yqwhFQtXqKRzRN5mD0uUfpx-1UFjUfqiVST6klS9rS0AO_OHdqc8oFYswu9LtCARClynd1DzrmDmzsFR1f1hYmULVtCPbTfrdNgLWCK9TZb1RXvfBHL5WYARJb4kf0r1eMyfct6UHBGxzqFqcNV3WK1jx1yS8GZ5c31KwqcmHqqfmz5TX__8sfYnASAz4Ixix0Y_Jwl5ubQwhRVP_vQHOfTY8')"></div>
+<span class="text-xs font-semibold text-slate-200">Elif Demir</span>
+<span class="text-[10px] text-slate-500 ml-auto font-medium">5 saat önce</span>
+</div>
+</div>
+</div>
+</section>
+<section class="px-6 mb-8">
+<div class="flex items-center gap-3 mb-6">
+<h2 class="text-xl font-extrabold tracking-tight">Popüler Projeler</h2>
+<div class="bg-primary/20 text-primary-light text-[10px] font-bold px-3 py-1 rounded-full border border-primary/20 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> TRENDING
+            </div>
+</div>
+<div class="flex flex-col gap-4">
+<div class="premium-glass rounded-2xl p-4 flex gap-5 hover:bg-white/10 transition-colors">
+<div class="w-24 h-24 shrink-0 rounded-xl bg-cover bg-center shadow-lg" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEiEohEaXu_h3lhiVouYP-Ui5e2mB2xxwaZ_HIEgT3AojGWX7suhlgJ4_a8vJI4PuKDacSsQiuCCvJDRjrbxV5M7pOM1ba0xCLn8KceAQw_33AOk_5R2AiN-FYnowFLWXnuKXOnkYoVlom7gteFRU1ZkcEx0lzk3Hwwme6lthplvc81t_UmUoVohHZDnrZ6HsiRZwZ2OPwQTI_hU8v3YHYsEi0HANG4IPG-Fx5F0A5NM3B8tN2xusk5-TGFDJzpxgATjunqkkxy6Y')"></div>
+<div class="flex flex-col flex-1 min-w-0 py-1">
+<div class="flex justify-between items-start mb-1">
+<h3 class="text-white font-bold text-base truncate pr-2">Kampüs Etkinlik Ağı</h3>
+<button class="text-slate-500 hover:text-accent transition-colors">
+<span class="material-symbols-outlined text-[22px]">bookmark</span>
+</button>
+</div>
+<p class="text-text-secondary text-xs mb-3 line-clamp-2 font-medium">Üniversite kulüplerini tek bir platformda toplayan sosyal ağ projesi.</p>
+<div class="flex items-center gap-3 mt-auto">
+<span class="text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded">Frontend</span>
+<span class="text-[10px] text-slate-500 ml-auto flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">group</span> 3 Başvuru
+                        </span>
+</div>
+</div>
+</div>
+<div class="premium-glass rounded-2xl p-4 flex gap-5 hover:bg-white/10 transition-colors">
+<div class="w-24 h-24 shrink-0 rounded-xl bg-cover bg-center shadow-lg" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAEeECaAQnfE9jwRqfipYgEi7Y4XdtVfROBTfL404wS0Sgz1ZJtuOCX_Pslz0iEF_oxlZ87ry7jur9WMyDyOT557q46EuVkNemQZ-ZE0XsQn3SRVdWEDmkjt75NTMnVNGKxxdriLUaVmW4oIUSLeF_AITtp5o9FGjIlSYg1IT7vlmJZGBDRQ47IvytSyyPLqbl7ojJTDnWPGPSRA5oPARZPkX_8ec2s8_MCextlCH29mS9s7v096rSNs8LqizWOSiHsrtFNXzgxY80')"></div>
+<div class="flex flex-col flex-1 min-w-0 py-1">
+<div class="flex justify-between items-start mb-1">
+<h3 class="text-white font-bold text-base truncate pr-2">Drone Kargo Sistemi</h3>
+<button class="text-slate-500 hover:text-accent transition-colors">
+<span class="material-symbols-outlined text-[22px]">bookmark</span>
+</button>
+</div>
+<p class="text-text-secondary text-xs mb-3 line-clamp-2 font-medium">Otonom drone ile kampüs içi teslimat yapacak sistem tasarımı.</p>
+<div class="flex items-center gap-3 mt-auto">
+<span class="text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded">IoT</span>
+<span class="text-[10px] text-slate-500 ml-auto flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">group</span> 12 Başvuru
+                        </span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<nav class="fixed bottom-0 left-0 w-full bg-background-dark/80 backdrop-blur-2xl border-t border-white/10 z-50 safe-area-bottom">
+<div class="flex items-center justify-between px-8 py-3 pb-8 h-[90px]">
+<a class="flex flex-col items-center justify-center gap-1.5 group" href="#">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-white transition-colors text-[28px]">home</span>
+<span class="text-[10px] font-bold text-slate-500 group-hover:text-white">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1.5 relative" href="#">
+<div class="absolute -top-1 w-1.5 h-1.5 rounded-full bg-accent"></div>
+<span class="material-symbols-outlined text-accent text-[28px] fill-current">explore</span>
+<span class="text-[10px] font-bold text-accent">Keşfet</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1.5 group" href="#">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-white transition-colors text-[28px]">diversity_2</span>
+<span class="text-[10px] font-bold text-slate-500 group-hover:text-white">Eşleşmeler</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1.5 group" href="#">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-white transition-colors text-[28px]">account_circle</span>
+<span class="text-[10px] font-bold text-slate-500 group-hover:text-white">Profil</span>
+</a>
+</div>
+</nav>
+</div>
+
+</body></html>

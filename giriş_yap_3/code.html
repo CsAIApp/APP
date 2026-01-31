@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Giriş Yap - Power Palette</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004577",
+                        "primary-light": "#006699",
+                        "accent": "#FF9933",
+                        "background-light": "#F8FAFC",
+                        "background-dark": "#0A1929",
+                        "surface-dark": "#132F4C",
+                        "surface-light": "#ffffff",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        body {
+            min-height: max(884px, 100dvh);
+        }
+        :root {
+            --primary-gradient: linear-gradient(135deg, #004577 0%, #006699 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-300">
+<div class="w-full max-w-md mx-auto flex flex-col h-full justify-between sm:h-auto sm:justify-center">
+<div class="flex flex-col items-center pt-8 pb-6">
+<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-light flex items-center justify-center mb-6 shadow-xl shadow-primary/20">
+<span class="material-symbols-outlined text-white text-3xl">rocket_launch</span>
+</div>
+<h1 class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight text-center mb-2">Giriş Yap</h1>
+<p class="text-gray-500 dark:text-gray-400 text-center text-sm font-medium">Projelerini hayata geçirmek için giriş yap</p>
+</div>
+<div class="w-full space-y-4">
+<button class="w-full relative flex items-center justify-center bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-700 dark:text-white font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 group">
+<span class="absolute left-4 flex items-center">
+<span class="material-symbols-outlined text-[#EA4335]" style="font-variation-settings: 'FILL' 1">circle</span>
+</span>
+<span>Google ile devam et</span>
+</button>
+</div>
+<div class="relative w-full py-6 flex items-center justify-center">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+</div>
+<div class="relative bg-background-light dark:bg-background-dark px-4 text-sm text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wider">
+                veya
+            </div>
+</div>
+<form class="w-full space-y-5" onsubmit="event.preventDefault();">
+<div class="space-y-1.5">
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 ml-1" for="email">E-posta</label>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-gray-400 group-focus-within:text-primary-light transition-colors">mail</span>
+</div>
+<input class="block w-full pl-10 pr-3 py-3.5 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-surface-dark text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-light/40 focus:border-primary-light transition-all duration-200 text-base" id="email" placeholder="ogrenci@universite.edu.tr" type="email"/>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between px-1">
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300" for="password">Şifre</label>
+<a class="text-xs font-bold text-accent hover:opacity-80 transition-opacity duration-200" href="#">
+                        Şifremi Unuttum?
+                    </a>
+</div>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-gray-400 group-focus-within:text-primary-light transition-colors">lock</span>
+</div>
+<input class="block w-full pl-10 pr-10 py-3.5 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-surface-dark text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-light/40 focus:border-primary-light transition-all duration-200 text-base" id="password" placeholder="••••••••" type="password"/>
+<div class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-gray-600 dark:hover:text-gray-300 text-gray-400 transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility_off</span>
+</div>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-primary to-primary-light hover:brightness-110 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-primary/20 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md flex items-center justify-center gap-2 mt-4" type="submit">
+<span>Giriş Yap</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</form>
+<div class="mt-8 text-center pb-6">
+<p class="text-gray-600 dark:text-gray-400 text-sm">
+                Hesabın yok mu? 
+                <a class="font-bold text-accent hover:opacity-80 ml-1 transition-all duration-200 underline decoration-2 underline-offset-4" href="#">Kayıt Ol</a>
+</p>
+</div>
+</div>
+<div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+<div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/5 rounded-full blur-[100px]"></div>
+</div>
+
+</body></html>

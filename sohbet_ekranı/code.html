@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sohbet Ekranı</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ff9933",
+                        "primary-light": "#FFC266",
+                        "brand-deep": "#004577",
+                        "brand-mid": "#006699",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#23190f",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .sent-gradient {
+            background: linear-gradient(135deg, #004577 0%, #006699 100%);
+        }
+        .received-glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .received-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#1d140c] dark:text-white min-h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 w-full bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-gray-200 dark:border-white/10 px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center p-1 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</button>
+<div class="relative">
+<div class="size-10 rounded-full bg-cover bg-center border-2 border-primary/20" data-alt="Profile picture of Ahmet Yılmaz" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDQ0JTNJsgjIXitBSPS5-9MJMLjxWMKXBsBQYsVaSLVhTJP8d5ReoSYHEC4ROFgXldfwtkBaNUWYCToCyUM6gj1VCnB-VmDzvl2KTuBsiIAk1poqtjvw0qe8rWQ7HzZNsUJneaK8lpfOuRbTbUh0No-RrVUxBzjFjVFIYzXhmigE-jU9oqxFmGwqXmanszMNm4LDFI5Aao6E6WIy5PlEWUCZ377ZStmvhPkzhOtA3-aFXhLmivr_S0yp0oqw__0_Z_xbmQbEYkjRik")'>
+</div>
+<div class="absolute bottom-0 right-0 size-3 bg-green-500 border-2 border-white dark:border-background-dark rounded-full"></div>
+</div>
+<div class="flex flex-col">
+<h2 class="text-base font-bold leading-tight">Ahmet Yılmaz</h2>
+<span class="text-xs text-[#a17345] dark:text-primary-light font-medium">Çevrimiçi</span>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</header>
+<!-- Message Area -->
+<main class="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-6">
+<!-- Date Separator -->
+<div class="flex justify-center">
+<span class="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest bg-gray-100 dark:bg-white/5 px-3 py-1 rounded-full">Bugün</span>
+</div>
+<!-- Received Message -->
+<div class="flex items-end gap-2 max-w-[85%]">
+<div class="flex flex-col gap-1">
+<div class="received-glass px-4 py-3 rounded-2xl rounded-bl-none shadow-sm text-sm sm:text-base text-gray-800 dark:text-gray-100">
+                    Merhaba! Mühendislik projesi için ekip arkadaşı arıyordun, hala güncel mi?
+                </div>
+<span class="text-[10px] text-gray-400 ml-1">14:20</span>
+</div>
+</div>
+<!-- Sent Message -->
+<div class="flex items-end gap-2 max-w-[85%] self-end">
+<div class="flex flex-col gap-1 items-end">
+<div class="sent-gradient text-white px-4 py-3 rounded-2xl rounded-br-none shadow-md text-sm sm:text-base">
+                    Evet, kesinlikle! Özellikle veri analitiği kısmında desteğe ihtiyacımız var.
+                </div>
+<div class="flex items-center gap-1 mr-1">
+<span class="text-[10px] text-gray-400">14:22</span>
+<span class="material-symbols-outlined text-[14px] text-primary">done_all</span>
+</div>
+</div>
+</div>
+<!-- Received Message with Link/Project Card -->
+<div class="flex items-end gap-2 max-w-[85%]">
+<div class="flex flex-col gap-1">
+<div class="received-glass p-3 rounded-2xl rounded-bl-none shadow-sm flex flex-col gap-2">
+<p class="text-sm sm:text-base text-gray-800 dark:text-gray-100">Geçmişte yaptığım benzer bir projeyi şuradan inceleyebilirsin:</p>
+<div class="bg-white/50 dark:bg-black/20 rounded-xl p-3 border border-white/40 flex items-center gap-3">
+<div class="size-10 bg-primary/20 rounded-lg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">description</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="text-xs font-bold truncate">Data_Analysis_Final.pdf</span>
+<span class="text-[10px] text-gray-500">2.4 MB</span>
+</div>
+</div>
+</div>
+<span class="text-[10px] text-gray-400 ml-1">14:25</span>
+</div>
+</div>
+<!-- Sent Message -->
+<div class="flex items-end gap-2 max-w-[85%] self-end">
+<div class="flex flex-col gap-1 items-end">
+<div class="sent-gradient text-white px-4 py-3 rounded-2xl rounded-br-none shadow-md text-sm sm:text-base">
+                    Harika görünüyor! Detayları konuşmak için yarın kütüphanede buluşalım mı?
+                </div>
+<div class="flex items-center gap-1 mr-1">
+<span class="text-[10px] text-gray-400">14:28</span>
+<span class="material-symbols-outlined text-[14px] text-primary">done_all</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Input Area -->
+<footer class="p-4 bg-white dark:bg-background-dark border-t border-gray-200 dark:border-white/10 pb-8 sm:pb-6">
+<div class="flex items-center gap-2 max-w-4xl mx-auto">
+<div class="flex items-center gap-1">
+<button class="p-2 text-gray-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">sentiment_satisfied</span>
+</button>
+<button class="p-2 text-gray-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+</div>
+<div class="flex-1 bg-gray-100 dark:bg-white/5 rounded-full px-4 py-2 flex items-center">
+<input class="w-full bg-transparent border-none focus:ring-0 text-sm sm:text-base py-1 dark:text-white placeholder:text-gray-400" placeholder="Mesajınızı yazın..." type="text"/>
+</div>
+<button class="size-11 flex items-center justify-center rounded-full bg-primary hover:bg-primary-light text-white shadow-lg transition-all active:scale-95 shrink-0">
+<span class="material-symbols-outlined text-[20px] ml-0.5">send</span>
+</button>
+</div>
+</footer>
+</body></html>

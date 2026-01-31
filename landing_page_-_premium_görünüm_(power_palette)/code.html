@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Power Palette - Premium Student Matching</title>
+<!-- Google Fonts: Manrope -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF9933", // Power Orange
+                        "secondary": "#004577", // Power Navy
+                        "background-dark": "#0a0f1e", // Deepest Navy
+                        "surface-glass": "rgba(255, 255, 255, 0.05)",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(180deg, #004577 0%, #0a0f1e 100%)',
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar hiding for horizontal scroll areas */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#0a0f1e] text-white font-display overflow-x-hidden antialiased selection:bg-primary selection:text-white">
+<!-- Background Decorative Elements (Static "Particles") -->
+<div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+<div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#004577] rounded-full mix-blend-screen filter blur-[100px] opacity-40"></div>
+<div class="absolute bottom-[10%] right-[-10%] w-[400px] h-[400px] bg-[#FF9933] rounded-full mix-blend-screen filter blur-[120px] opacity-20 animate-pulse"></div>
+<div class="absolute top-[40%] right-[10%] w-[200px] h-[200px] bg-[#004577] rounded-full mix-blend-overlay filter blur-[60px] opacity-30"></div>
+</div>
+<!-- Main Container -->
+<div class="relative z-10 flex flex-col min-h-screen">
+<!-- Sticky Navigation Bar -->
+<nav class="fixed top-0 w-full z-50 px-6 py-4 transition-all duration-300 backdrop-blur-xl bg-[#004577]/20 border-b border-white/5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-3xl">hexagon</span>
+<span class="font-bold text-xl tracking-tight">Power Palette</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-white/80 hover:text-white transition-colors">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="text-white/80 hover:text-white transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- Hero Section -->
+<header class="relative pt-28 pb-12 px-6 flex flex-col items-center text-center">
+<!-- 3D Illustration Placeholder -->
+<div class="w-full max-w-[340px] aspect-square relative mb-8">
+<div class="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent rounded-[2rem] transform rotate-3 border border-white/10 backdrop-blur-sm z-0"></div>
+<div class="relative z-10 w-full h-full rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/20 border border-white/10 bg-[#004577]/40 backdrop-blur-md flex items-center justify-center">
+<div class="absolute inset-0 bg-cover bg-center opacity-90 mix-blend-overlay" data-alt="3D abstract glassmorphism illustration representing connection school and work" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDDXGMoKYAj4bP6MY5pZ7iV2I94-KdEt2sBlx8zR4uIVK0i1cnZdlW-rEuHKFeedeu4yfvIzAEf_pxAFf7qocfqF7U4iE2OQOeYMwYnTQDd6Nif7VABI0rR8ukVI1n1XPFPUBXmmka6em0R7hNbRoWpQ33iIIxXxk2e7HgjX0h7Jasj_Zylnl7atkpYejgDfLE2C-Dte-kSWPdjUob7drC-ymPsBxKNiIc4tMRSiKwkjtN6q4Z85TdxXEIvTdNL_czXMVakTJCEYt8');"></div>
+<!-- Inner glow effect -->
+<div class="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-primary/20 pointer-events-none"></div>
+</div>
+</div>
+<div class="space-y-4 max-w-lg">
+<h1 class="text-4xl font-extrabold leading-[1.15] tracking-tight text-white drop-shadow-lg">
+                    Geleceğin <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-orange-200">Projelerini</span> <br/>Birlikte İnşa Et
+                </h1>
+<p class="text-white/70 text-base font-medium leading-relaxed max-w-xs mx-auto">
+                    Öğrenciler, okullar ve sektör profesyonelleri için premium proje eşleşme platformu.
+                </p>
+</div>
+<div class="mt-8 w-full max-w-xs">
+<button class="group relative w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-orange-500 hover:to-orange-400 text-white font-bold py-4 px-8 rounded-2xl shadow-[0_10px_30px_-10px_rgba(255,153,51,0.5)] transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+<span>Hadi Başlayalım</span>
+<span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+</header>
+<!-- Trust Strip -->
+<div class="w-full border-y border-white/5 bg-white/5 backdrop-blur-sm py-4 mb-8">
+<div class="flex items-center gap-8 overflow-x-auto hide-scrollbar px-6 opacity-60">
+<!-- Logos represented by text for layout consistency, imagine actual logos here -->
+<span class="text-sm font-bold tracking-widest whitespace-nowrap">UNIVERSITY</span>
+<span class="text-sm font-bold tracking-widest whitespace-nowrap">TECHCORP</span>
+<span class="text-sm font-bold tracking-widest whitespace-nowrap">STARTUP.IO</span>
+<span class="text-sm font-bold tracking-widest whitespace-nowrap">FUTURES</span>
+<span class="text-sm font-bold tracking-widest whitespace-nowrap">ACADEMY</span>
+</div>
+</div>
+<!-- Features Carousel -->
+<section class="pl-6 pb-24">
+<div class="flex items-center justify-between pr-6 mb-6">
+<h3 class="text-xl font-bold text-white">Öne Çıkan Özellikler</h3>
+<div class="flex gap-1">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="w-2 h-2 rounded-full bg-white/20"></span>
+<span class="w-2 h-2 rounded-full bg-white/20"></span>
+</div>
+</div>
+<!-- Horizontal Scroll Container -->
+<div class="flex overflow-x-auto gap-4 hide-scrollbar pb-8 pr-6 snap-x snap-mandatory">
+<!-- Card 1 -->
+<div class="snap-center shrink-0 w-[280px] p-6 rounded-3xl bg-surface-glass backdrop-blur-xl border border-white/10 flex flex-col gap-4 hover:bg-white/10 transition-colors">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#004577] to-[#002f52] flex items-center justify-center border border-white/5 shadow-inner">
+<span class="material-symbols-outlined text-primary text-2xl">psychology</span>
+</div>
+<div>
+<h4 class="text-lg font-bold text-white mb-2">Yapay Zeka Eşleşmesi</h4>
+<p class="text-sm text-white/60 leading-relaxed">Yeteneklerine ve hedeflerine en uygun projeleri yapay zeka analizi ile saniyeler içinde bul.</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="snap-center shrink-0 w-[280px] p-6 rounded-3xl bg-surface-glass backdrop-blur-xl border border-white/10 flex flex-col gap-4 hover:bg-white/10 transition-colors">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#004577] to-[#002f52] flex items-center justify-center border border-white/5 shadow-inner">
+<span class="material-symbols-outlined text-primary text-2xl">school</span>
+</div>
+<div>
+<h4 class="text-lg font-bold text-white mb-2">Akademik Bağlantılar</h4>
+<p class="text-sm text-white/60 leading-relaxed">Üniversiten ve sektör liderleri arasında doğrudan köprü kurarak kariyerine yön ver.</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="snap-center shrink-0 w-[280px] p-6 rounded-3xl bg-surface-glass backdrop-blur-xl border border-white/10 flex flex-col gap-4 hover:bg-white/10 transition-colors">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#004577] to-[#002f52] flex items-center justify-center border border-white/5 shadow-inner">
+<span class="material-symbols-outlined text-primary text-2xl">rocket_launch</span>
+</div>
+<div>
+<h4 class="text-lg font-bold text-white mb-2">Hızlı Başvuru</h4>
+<p class="text-sm text-white/60 leading-relaxed">Tek tıkla hayalindeki ekibe katıl ve projelere anında katkı sağlamaya başla.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Fixed Bottom CTA (Floating) -->
+<div class="fixed bottom-0 left-0 right-0 p-4 pb-8 bg-gradient-to-t from-[#0a0f1e] to-transparent z-40 pointer-events-none">
+<div class="pointer-events-auto max-w-md mx-auto">
+<button class="w-full flex items-center justify-between bg-[#1a2333] hover:bg-[#232d42] border border-white/10 backdrop-blur-xl p-2 pl-6 rounded-full shadow-2xl group transition-all">
+<div class="flex flex-col items-start">
+<span class="text-xs text-primary font-bold tracking-wider uppercase">Keşfetmeye Hazır mısın?</span>
+<span class="text-sm text-white font-medium">Projelerin seni bekliyor.</span>
+</div>
+<div class="h-12 px-6 rounded-full bg-primary text-[#0a0f1e] font-bold flex items-center justify-center shadow-[0_0_15px_rgba(255,153,51,0.6)] animate-pulse">
+                        Katıl
+                    </div>
+</button>
+</div>
+</div>
+</div>
+</body></html>

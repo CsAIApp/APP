@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CampusConnect - Home Feed</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "deep-blue": "#004577",
+                        "ocean-blue": "#006699",
+                        "highlight-orange": "#FF9933",
+                        "light-orange": "#FFC266",
+                        "bg-gray": "#F9FAFB",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "2xl": "2rem",
+                        "full": "9999px"
+                    },
+                    boxShadow: {
+                        "soft": "0 4px 20px -2px rgba(0, 69, 119, 0.05)",
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-bg-gray text-slate-800 antialiased font-display;
+                min-height: 100dvh;
+            }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-bg-gray">
+<div class="relative flex min-h-screen w-full flex-col pb-24 overflow-x-hidden">
+<header class="sticky top-0 z-30 flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 border-b border-gray-100">
+<div class="flex items-center gap-2">
+<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-deep-blue to-ocean-blue text-white shadow-lg shadow-deep-blue/20">
+<span class="material-symbols-outlined">school</span>
+</div>
+<h1 class="text-xl font-bold tracking-tight text-deep-blue">CampusConnect</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-slate-600 hover:bg-gray-100 transition-colors">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</button>
+<div class="relative">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-slate-600 hover:bg-gray-100 transition-colors">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+</button>
+<span class="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-highlight-orange ring-2 ring-white"></span>
+</div>
+</div>
+</header>
+<div class="sticky top-[65px] z-20 w-full bg-bg-gray/95 backdrop-blur-sm pt-4 pb-2">
+<div class="flex gap-3 px-4 overflow-x-auto no-scrollbar">
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full bg-gradient-to-r from-deep-blue to-ocean-blue px-6 shadow-md shadow-deep-blue/20 transition-transform active:scale-95">
+<p class="text-white text-sm font-semibold">Tümü</p>
+</button>
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full bg-white px-5 border border-gray-100 text-slate-600 hover:border-ocean-blue/30 transition-all">
+<p class="text-sm font-medium">Yazılım</p>
+</button>
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full bg-white px-5 border border-gray-100 text-slate-600 hover:border-ocean-blue/30 transition-all">
+<p class="text-sm font-medium">Tasarım</p>
+</button>
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full bg-white px-5 border border-gray-100 text-slate-600 hover:border-ocean-blue/30 transition-all">
+<p class="text-sm font-medium">Pazarlama</p>
+</button>
+</div>
+</div>
+<main class="flex flex-col gap-5 px-4 py-4">
+<article class="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft border border-gray-50 hover:border-ocean-blue/10 transition-all duration-300">
+<div class="p-5">
+<div class="flex justify-between items-start mb-3">
+<div class="flex flex-col gap-2">
+<span class="inline-flex w-fit items-center rounded-lg bg-ocean-blue/10 px-2.5 py-1 text-xs font-bold text-ocean-blue">
+                            YAZILIM
+                        </span>
+<h3 class="text-[17px] font-bold text-slate-900 leading-tight">E-learning Platform for STEM</h3>
+</div>
+<button class="rounded-full p-2 text-slate-300 hover:text-highlight-orange hover:bg-orange-50 transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+</div>
+<p class="text-[14px] text-slate-600 line-clamp-2 mb-4 leading-relaxed">
+                    We are building a React Native app to help high school students learn physics through interactive modules and gamified quizzes.
+                </p>
+<div class="flex flex-wrap gap-2 mb-5">
+<div class="flex items-center justify-center rounded-lg bg-gray-50 px-3 py-1.5 border border-gray-100">
+<p class="text-slate-700 text-xs font-medium">React Native</p>
+</div>
+<div class="flex items-center justify-center rounded-lg bg-gray-50 px-3 py-1.5 border border-gray-100">
+<p class="text-slate-700 text-xs font-medium">Node.js</p>
+</div>
+<div class="flex items-center justify-center rounded-lg bg-gray-50 px-3 py-1.5 border border-gray-100">
+<p class="text-slate-700 text-xs font-medium">+2</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-gray-50">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-gradient-to-tr from-deep-blue to-ocean-blue p-[1.5px]">
+<img alt="Ahmet Yilmaz" class="h-full w-full rounded-full object-cover border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAC8-gS1mxNkSq5Q8IhH5g2BS2RsSLrE6LxaEWV-qEhTIDNxx8xOiIG4FSNmOCyzSFPPbTFJIDXd-RgxUGtZOJIVZH-74PyfYail65_pzO0kAngM0nsf8uY1onc5VFfBQIAj6WtTX5DcAISNKz1KXX9bmfNLuN9dgwFNv6-Qex9PO5bf3THpVgvcZXFyLcRIbTs6pPa9ITQGs30Nx-EfbwShbahtls_qpgHHpe-xp-feQfp_m29qlNsaeKJsgUbTsnKY69TfGS-yhQ"/>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-slate-900">Ahmet Yılmaz</span>
+<span class="text-[10px] font-medium text-slate-400">Bilgisayar Müh. 3. Sınıf</span>
+</div>
+</div>
+<span class="text-[10px] text-slate-400 font-medium">4s önce</span>
+</div>
+</div>
+</article>
+<article class="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft border border-gray-50 hover:border-ocean-blue/10 transition-all duration-300">
+<div class="p-5">
+<div class="flex justify-between items-start mb-3">
+<div class="flex flex-col gap-2">
+<span class="inline-flex w-fit items-center rounded-lg bg-highlight-orange/10 px-2.5 py-1 text-xs font-bold text-highlight-orange uppercase tracking-wide">
+                            Tasarım
+                        </span>
+<h3 class="text-[17px] font-bold text-slate-900 leading-tight">Sustainable Campus UI/UX</h3>
+</div>
+<button class="rounded-full p-2 text-highlight-orange bg-orange-50 transition-colors">
+<span class="material-symbols-outlined fill-current">favorite</span>
+</button>
+</div>
+<p class="text-[14px] text-slate-600 line-clamp-2 mb-4 leading-relaxed">
+                    Redesigning the university's sustainability portal. We need a creative UI/UX designer passionate about eco-friendly principles.
+                </p>
+<div class="flex flex-wrap gap-2 mb-5">
+<div class="flex items-center justify-center rounded-lg bg-gray-50 px-3 py-1.5 border border-gray-100">
+<p class="text-slate-700 text-xs font-medium">Figma</p>
+</div>
+<div class="flex items-center justify-center rounded-lg bg-gray-50 px-3 py-1.5 border border-gray-100">
+<p class="text-slate-700 text-xs font-medium">User Research</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-gray-50">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-gradient-to-tr from-highlight-orange to-light-orange p-[1.5px]">
+<img alt="Zeynep Kaya" class="h-full w-full rounded-full object-cover border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTr2Pz5MvBHy0089qxwmwgV0wC7b6B_JMxxuyT7BmjxHQg-CR18ykHA9KPL7y3sHUduqTGnOTDRa9w7tdqGzOgQksp-iUnPRclXzQRrwEbZ0oWLs4bIThWnwxvUOq6etU4yhjCAYi5Q4FaPBhIvMf1c5CZI7FMTwAQdt2M3jTqGO0HLvo68DcXNrqQWEZ_uyaNKOWqjxkBiEK_VdX9Ogw5CmCOOgHRrIc44ZclPMCoW1uyGWUdUkDtkyzvWC-re5zWUQtTIhvd3sk"/>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-slate-900">Zeynep Kaya</span>
+<span class="text-[10px] font-medium text-slate-400">Endüstri Tasarımı 4. Sınıf</span>
+</div>
+</div>
+<span class="text-[10px] text-slate-400 font-medium">Dün</span>
+</div>
+</div>
+</article>
+<article class="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft border border-gray-50 hover:border-ocean-blue/10 transition-all duration-300">
+<div class="h-36 w-full relative">
+<img class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0gv6NUgCjUM8eqjW_lTw85COMR44Kv5aA6UTtQdgeGXrpvaFCnWsCFyBJBLnVB95JoGleRKTy67Ez-EE5rI6pYj43k2yuM8g_cPzZzApbOE4ES0heb0RRAKjcJ15OINm17_h0cTHVvopczmFyx6s58dWPbP0IfOnsfH20VZ9t8b-pVpoJ3B3RIu5WkxeHHdrHOnE93yjdmrc6TbKV_gnGLu-FUqdLuK727XQWBlxwTNggHfk0A4Zlh3Q1iB-nIojUp0DjcG0RLbo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-deep-blue/60 to-transparent"></div>
+<div class="absolute bottom-3 left-4">
+<span class="inline-flex items-center rounded-lg bg-white/20 backdrop-blur-md border border-white/30 px-2 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+                        Siber Güvenlik
+                    </span>
+</div>
+</div>
+<div class="p-5 pt-3">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-[17px] font-bold text-slate-900 leading-tight">White Hat Hackers Club</h3>
+<button class="rounded-full p-2 text-slate-300 hover:text-highlight-orange transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+</div>
+<p class="text-[14px] text-slate-600 line-clamp-2 mb-4 leading-relaxed">
+                    Join our CTF team! We are preparing for the national cybersecurity competition. Knowledge of Linux required.
+                </p>
+<div class="flex items-center justify-between pt-4 border-t border-gray-50">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-slate-200 p-[1.5px]">
+<img alt="Elif Y." class="h-full w-full rounded-full object-cover border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAe1AL-2pOjb1abaXxojgdAOXJ3z6w5Kv2CPP_N6KJVKkCE7wlWxZfriMKaEBVmQ3zOsIhqbCV7LhByK7fZDwFo223f6or0ngFipcC3gPoOIlKfVSvlPHUQuEAqORHfs2tWDAVSv0PH4httt-siunfKXLdjVutv_1zFYcOR9zdXkqXvWj0ldTKrMraclItrRvbRalqKevF54EmBf-B2MNwB1JzC5iUNW8sRnvcN6KkCvvQ66YhwYPelrHPtE6RhpSeupQzNdSAJcKg"/>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-slate-900">Elif Y.</span>
+<span class="text-[10px] font-medium text-slate-400">Yazılım Müh. 4. Sınıf</span>
+</div>
+</div>
+<span class="text-[10px] text-slate-400 font-medium">3 gün önce</span>
+</div>
+</div>
+</article>
+</main>
+<nav class="fixed bottom-0 left-0 z-50 w-full h-[84px] bg-white border-t border-gray-100 pb-safe">
+<div class="flex h-full items-center justify-around px-4 max-w-lg mx-auto">
+<button class="flex flex-col items-center justify-center gap-1 w-14 group">
+<span class="material-symbols-outlined text-deep-blue text-[26px]">home</span>
+<span class="text-[10px] font-bold text-deep-blue">Ana Sayfa</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 w-14 group">
+<span class="material-symbols-outlined text-slate-400 text-[26px] group-hover:text-ocean-blue transition-colors">explore</span>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-ocean-blue transition-colors">Keşfet</span>
+</button>
+<div class="relative -top-6">
+<button class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-highlight-orange to-light-orange text-white shadow-lg shadow-highlight-orange/30 hover:scale-105 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-3xl font-bold">add</span>
+</button>
+</div>
+<button class="flex flex-col items-center justify-center gap-1 w-14 group">
+<div class="relative">
+<span class="material-symbols-outlined text-slate-400 text-[26px] group-hover:text-ocean-blue transition-colors">chat_bubble</span>
+<span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-highlight-orange text-[9px] font-bold text-white border-2 border-white">2</span>
+</div>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-ocean-blue transition-colors">Mesajlar</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 w-14 group">
+<span class="material-symbols-outlined text-slate-400 text-[26px] group-hover:text-ocean-blue transition-colors">person</span>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-ocean-blue transition-colors">Profil</span>
+</button>
+</div>
+</nav>
+</div>
+
+</body></html>

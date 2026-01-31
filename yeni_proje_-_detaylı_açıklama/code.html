@@ -1,0 +1,170 @@
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Yeni Proje - Sorular (Power Palette)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "deep-navy": "#004577",
+            "ocean-blue": "#006699",
+            "power-orange": "#FF9933",
+            "power-yellow": "#FFC266",
+            "background-light": "#f6f5f8",
+            "surface-dark": "#003355",
+          },
+          fontFamily: {
+            "display": ["Inter", "sans-serif"]
+          },
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-deep-navy font-display text-slate-900 dark:text-white overflow-hidden">
+<div class="relative flex h-full max-h-screen w-full flex-col overflow-hidden max-w-md mx-auto border-x dark:border-white/5 shadow-2xl bg-white dark:bg-deep-navy transition-colors duration-300">
+<header class="flex items-center bg-transparent p-4 pb-2 justify-between shrink-0 z-10">
+<button class="text-slate-900 dark:text-white flex size-12 shrink-0 items-center justify-center rounded-full active:bg-slate-200 dark:active:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Yeni Proje</h2>
+<button class="flex h-12 items-center justify-end px-2">
+<p class="text-ocean-blue dark:text-power-yellow text-base font-bold leading-normal tracking-[0.015em] shrink-0">Çıkış</p>
+</button>
+</header>
+<main class="flex-1 overflow-y-auto no-scrollbar pb-32">
+<div class="flex flex-col gap-3 px-6 pt-2 pb-4">
+<div class="flex gap-6 justify-between items-center">
+<p class="text-slate-500 dark:text-white/60 text-sm font-medium leading-normal">Adım 2/5</p>
+<span class="text-xs text-ocean-blue dark:text-power-yellow font-medium">Taslak kaydedildi</span>
+</div>
+<div class="rounded-full h-1.5 w-full bg-slate-200 dark:bg-black/20 overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-power-orange to-power-yellow transition-all duration-500 ease-out shadow-[0_0_10px_rgba(255,153,51,0.5)]" style="width: 40%;"></div>
+</div>
+</div>
+<h2 class="text-slate-900 dark:text-white tracking-tight text-[28px] font-bold leading-tight px-6 text-left pb-2 pt-2">
+      Sorular ve Detaylar
+    </h2>
+<p class="text-slate-500 dark:text-white/70 text-sm px-6 pb-6 leading-relaxed">
+      Projenizi detaylandırın ve başvuracak adaylara sormak istediğiniz soruları belirleyin.
+    </p>
+<div class="flex flex-col px-6 py-2 gap-4">
+<label class="flex flex-col w-full gap-2">
+<p class="text-slate-900 dark:text-white text-base font-semibold leading-normal">Proje hakkında detaylı bilgi</p>
+<div class="relative group">
+<textarea class="form-textarea flex w-full resize-none rounded-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-ocean-blue/50 border border-slate-300 dark:border-ocean-blue bg-white dark:bg-surface-dark placeholder:text-slate-400 dark:placeholder:text-white/30 min-h-[140px] p-4 text-sm font-normal leading-relaxed transition-all shadow-sm" placeholder="Projenizi, vizyonunuzu ve beklentilerinizi detaylıca anlatın..."></textarea>
+<div class="absolute bottom-3 right-3 flex gap-1 bg-slate-100 dark:bg-[#002244] rounded-lg p-1 shadow-sm border border-slate-200 dark:border-ocean-blue/30">
+<button class="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-ocean-blue transition-colors" title="Bold">
+<span class="material-symbols-outlined text-[18px]">format_bold</span>
+</button>
+<button class="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-ocean-blue transition-colors" title="List">
+<span class="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+</button>
+</div>
+</div>
+</label>
+</div>
+<div class="flex flex-col px-6 py-4 gap-4">
+<div class="flex justify-between items-center">
+<p class="text-slate-900 dark:text-white text-base font-semibold leading-normal">Proje hedefleri</p>
+<span class="text-xs text-slate-400 dark:text-white/40">Opsiyonel</span>
+</div>
+<div class="flex w-full items-stretch rounded-xl shadow-sm">
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-ocean-blue/50 focus:z-10 border border-slate-300 dark:border-ocean-blue bg-white dark:bg-surface-dark h-12 placeholder:text-slate-400 dark:placeholder:text-white/30 px-4 text-sm font-normal leading-normal border-r-0" placeholder="Bir hedef ekleyin..."/>
+<button class="text-ocean-blue dark:text-white hover:text-white hover:bg-ocean-blue transition-colors flex border border-slate-300 dark:border-ocean-blue bg-slate-50 dark:bg-ocean-blue/20 items-center justify-center px-4 rounded-r-xl border-l-0 cursor-pointer">
+<span class="material-symbols-outlined text-[24px]">add_circle</span>
+</button>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-lg p-3 group hover:border-ocean-blue transition-colors shadow-sm backdrop-blur-sm">
+<div class="flex items-center gap-3">
+<span class="flex items-center justify-center size-5 rounded-full bg-ocean-blue/10 dark:bg-ocean-blue/20 text-ocean-blue dark:text-power-yellow">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<span class="text-sm text-slate-700 dark:text-slate-200 font-medium">MVP Oluşturmak</span>
+</div>
+<button class="text-slate-400 hover:text-red-500 dark:text-white/30 dark:hover:text-red-400 transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col px-6 py-4 gap-4 border-t border-slate-200 dark:border-white/10 mt-2">
+<div class="flex flex-col gap-1">
+<p class="text-slate-900 dark:text-white text-base font-semibold leading-normal">Başvuru Soruları</p>
+<p class="text-xs text-slate-500 dark:text-white/60">Adayların yanıtlamasını istediğiniz özel sorular ekleyin.</p>
+</div>
+<div class="flex w-full items-stretch rounded-xl shadow-sm">
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-power-orange/50 focus:z-10 border border-slate-300 dark:border-ocean-blue bg-white dark:bg-surface-dark h-12 placeholder:text-slate-400 dark:placeholder:text-white/30 px-4 text-sm font-normal leading-normal border-r-0" placeholder="Soru yazın..."/>
+<button class="text-ocean-blue dark:text-white hover:text-white hover:bg-ocean-blue transition-colors flex border border-slate-300 dark:border-ocean-blue bg-slate-50 dark:bg-ocean-blue/20 items-center justify-center px-4 rounded-r-xl border-l-0 cursor-pointer">
+<span class="material-symbols-outlined text-[24px]">contact_support</span>
+</button>
+</div>
+<div class="flex flex-col gap-3">
+<div class="flex flex-col gap-2 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl p-4 group backdrop-blur-sm shadow-sm">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="text-ocean-blue dark:text-power-orange material-symbols-outlined text-[20px]">help_center</span>
+<span class="text-sm text-slate-800 dark:text-slate-200 font-semibold leading-tight">Bu projeye katılmak için en büyük motivasyonun nedir?</span>
+</div>
+<button class="text-slate-400 hover:text-red-500 dark:text-white/30 dark:hover:text-red-400 transition-colors shrink-0">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-2 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl p-4 group backdrop-blur-sm shadow-sm">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="text-ocean-blue dark:text-power-orange material-symbols-outlined text-[20px]">help_center</span>
+<span class="text-sm text-slate-800 dark:text-slate-200 font-semibold leading-tight">Daha önce benzer bir teknolojiyi hangi projende kullandın?</span>
+</div>
+<button class="text-slate-400 hover:text-red-500 dark:text-white/30 dark:hover:text-red-400 transition-colors shrink-0">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<button class="flex items-center justify-center gap-2 py-3 border-2 border-dashed border-slate-300 dark:border-white/20 rounded-xl text-slate-400 dark:text-white/50 hover:border-ocean-blue dark:hover:border-power-orange hover:text-ocean-blue dark:hover:text-power-orange transition-all">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span class="text-sm font-medium">Soru Ekle</span>
+</button>
+</div>
+</div>
+<div class="h-12"></div>
+</main>
+<footer class="absolute bottom-0 left-0 right-0 bg-white/80 dark:bg-deep-navy/90 backdrop-blur-md p-4 border-t border-slate-200 dark:border-white/10 z-20">
+<div class="flex gap-4">
+<button class="flex-1 h-12 rounded-xl bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white font-bold text-base hover:bg-slate-300 dark:hover:bg-white/20 transition-colors border border-transparent dark:border-white/5">
+        Geri
+      </button>
+<button class="flex-[2] h-12 rounded-xl bg-gradient-to-r from-power-orange to-power-yellow hover:opacity-90 text-white font-bold text-base shadow-lg shadow-power-orange/25 transition-all active:scale-[0.98]">
+        İleri
+      </button>
+</div>
+</footer>
+</div>
+
+</body></html>

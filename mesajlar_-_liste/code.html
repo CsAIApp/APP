@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ff9933",
+                        "primary-light": "#ffc266",
+                        "power-blue-dark": "#004577",
+                        "power-blue": "#006699",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#121212",
+                        "surface-dark": "#1e1e1e",
+                        "border-dark": "#2d2d2d"
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display">
+<!-- Main Container (Mobile Framework) -->
+<div class="relative mx-auto min-h-screen max-w-md bg-background-light dark:bg-background-dark pb-32">
+<!-- TopAppBar Wrapper -->
+<div class="sticky top-0 z-40 ios-blur bg-background-light/80 dark:bg-background-dark/80 pt-4 px-4 pb-2 border-b border-gray-200 dark:border-border-dark">
+<div class="flex items-center justify-between mb-4">
+<div class="flex size-10 shrink-0 items-center overflow-hidden rounded-full border-2 border-primary/20">
+<div class="bg-center bg-no-repeat aspect-square bg-cover w-full h-full" data-alt="User profile avatar smiling young student" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCB4l4_SJ0WeAtpARaOkcqxQ4ciVg45AjYXHN6ggZsm3b4gNPA31iT4ShjlB6bBxCRCsvlXRlN4v7vRCkyAKoj8HwyD9X4l2Zdln7MR_SEe89f196IADntgCW7IF4Seyt0dPuY6LW48_Fxc5o7567xuXVVXORpuFINI4rcP7cC2LQ7YJY0xfyBfp_EKFPM2xtMlONYNF1QLsG4OrMKYUrphqXl2RR5YODu-3Si8rL8ZF3IT0IVgcSCwrIvDvU-ZM3wGTwEpEQDtvZs");'>
+</div>
+</div>
+<h2 class="text-xl font-bold leading-tight tracking-tight flex-1 px-3">Mesajlar</h2>
+<div class="flex gap-2">
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-gray-100 dark:bg-surface-dark text-slate-700 dark:text-white transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[22px]">edit_square</span>
+</button>
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-gray-100 dark:bg-surface-dark text-slate-700 dark:text-white transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- SearchBar Integrated -->
+<div class="pb-2">
+<label class="flex flex-col min-w-40 h-11 w-full">
+<div class="flex w-full flex-1 items-stretch rounded-xl h-full shadow-sm">
+<div class="text-slate-400 dark:text-slate-500 flex border-none bg-white dark:bg-surface-dark items-center justify-center pl-4 rounded-l-xl" data-icon="search" data-size="20px">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-0 border-none bg-white dark:bg-surface-dark focus:border-none h-full placeholder:text-slate-400 dark:placeholder:text-slate-500 px-4 rounded-l-none border-l-0 pl-2 text-[15px] font-normal" placeholder="Mesajlarda ara..." value=""/>
+</div>
+</label>
+</div>
+</div>
+<!-- Chat List Content -->
+<div class="mt-4 px-2 space-y-1">
+<!-- ListItem: Unread + Online -->
+<div class="flex items-center gap-3 px-3 py-3 rounded-2xl bg-white dark:bg-surface-dark/40 border border-transparent active:bg-gray-100 dark:active:bg-surface-dark transition-all duration-200 cursor-pointer">
+<div class="relative shrink-0">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14 ring-2 ring-primary/10" data-alt="Young male student with glasses profile" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDpj9l-3p2UA2AHx-WjqdwOXTORURr_Y2fjg21TC0no5myoHoVipSpuZJZiNJd3Js6KcWsjaoj5IHUrdKeKnNMEAnapJ3483rQJ76484HXiDEHE7qagCFdHBmHYraRpZNOnrLnLhvqAhxSpcBI0-rzQJlMTDTPG_PW2w8srhCkn36MGcW6q1kiqf0aKCR--8fXRlTMmc0v_t5PyRnhV0NPYA6eR-VQup40izta64yOSC42Q1LBdOoXAf_axVB53FEALeippeIp6Bnc");'></div>
+<div class="absolute bottom-0 right-0 size-4 rounded-full bg-green-500 border-2 border-white dark:border-background-dark"></div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<p class="text-slate-900 dark:text-white text-[16px] font-bold leading-none truncate">Ahmet Yılmaz</p>
+<p class="text-primary text-[12px] font-bold">14:20</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-[14px] font-medium leading-normal line-clamp-1">Proje detaylarını yarın görüşebilir miyiz?</p>
+</div>
+<div class="shrink-0 flex items-center pl-1">
+<div class="flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full bg-primary shadow-sm shadow-primary/40">
+<span class="text-white text-[11px] font-bold">3</span>
+</div>
+</div>
+</div>
+<!-- ListItem: Normal + Online -->
+<div class="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white dark:hover:bg-surface-dark/40 active:bg-gray-100 dark:active:bg-surface-dark transition-all duration-200 cursor-pointer">
+<div class="relative shrink-0">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Female college student portrait" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDRQIbNWW-L_gJeOA-3qt4ffX-4lILT6mnOGsBYm78JJxwY83QLVVv71sM1ORGp-YVGonbvOCenHxtzNi8pqGU9C9lkacUn3EbIxCpHmdSBWgQmQNr2PLkR9EY_RUQBkSqWcpuAYQnuCAnwAcc8Xpl-auiqmjGkYQBooBcDwlxmGuiTvVV1-tk_2wZkk7nN5gdwH51oWoKGmLLtNBSHez1vSmXNyPPiAOMVDbD48sGXhr4jQWD8JQwhkdSmaNfVyaJmNUDWKYFuFVo");'></div>
+<div class="absolute bottom-0 right-0 size-4 rounded-full bg-green-500 border-2 border-white dark:border-background-dark"></div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<p class="text-slate-900 dark:text-white text-[16px] font-semibold leading-none truncate">Ayşe Demir</p>
+<p class="text-slate-400 dark:text-slate-500 text-[12px] font-normal">12:45</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-[14px] font-normal leading-normal line-clamp-1">Kodları GitHub'a yükledim, kontrol edersin.</p>
+</div>
+</div>
+<!-- ListItem: Normal -->
+<div class="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white dark:hover:bg-surface-dark/40 active:bg-gray-100 dark:active:bg-surface-dark transition-all duration-200 cursor-pointer">
+<div class="shrink-0">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Student profile male candidate" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDGmvJTKV2D49P1AkZP_Bbw5S3JSTdMISpUJ1Dtj8h2IUQ7Qwvu6ixZMJORSklTT6mfOq3AxFk7Na5Kw4x4Fn2RnW-wS1naDGPTh8zb8LNoAOuoRajtlB8KMx1MjTnAsPUdP3kgmpJMs4IBv9LrfLuF8CNRBERlD-NdnayZDOa8Js9BGDbwhA7IfL2cbrHZfODI_nYg_44mFMRZGQzIQNV_2M38t5C1SHDJXRt21xtTCUV6MJksUdjOfyrvsQiI6B5QlHPBF610QCQ");'></div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<p class="text-slate-900 dark:text-white text-[16px] font-semibold leading-none truncate">Caner Özkan</p>
+<p class="text-slate-400 dark:text-slate-500 text-[12px] font-normal">Dün</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-[14px] font-normal leading-normal line-clamp-1">Harika bir fikir! Ekibe katılmak isterim.</p>
+</div>
+</div>
+<!-- ListItem: Unread 2 -->
+<div class="flex items-center gap-3 px-3 py-3 rounded-2xl bg-white dark:bg-surface-dark/40 border border-transparent active:bg-gray-100 dark:active:bg-surface-dark transition-all duration-200 cursor-pointer">
+<div class="shrink-0">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Professional female student avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAU1wZrB89MdGLH0-zjMv7X8VHTyDydsvCY1cbsPTyd6ZoIWV0nYJWZVLV0o0eF4xN4CuBQXdgRmeDGwDF0fVIUjQPOe-hEoNq93s-VxfoKepq4twXyplnNS1e7psJAlX9M1Lv0tjZCyz2ZxaiVhQHyGeRDfYOTCAVDF-DAvhKU_aR7pZ7tz-FJzeJVW_fZrDoycHUzy6qY97oKemU3212-S87xazVlLdWM6YY5RBpbYFnUNMsCAMQwfIH3JVgfVjSAGzA1Y8DepoI");'></div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<p class="text-slate-900 dark:text-white text-[16px] font-bold leading-none truncate">Selin Karasu</p>
+<p class="text-primary text-[12px] font-bold">Dün</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-[14px] font-medium leading-normal line-clamp-1">Toplantı notlarını PDF olarak paylaştım.</p>
+</div>
+<div class="shrink-0 flex items-center pl-1">
+<div class="flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full bg-primary shadow-sm shadow-primary/40">
+<span class="text-white text-[11px] font-bold">1</span>
+</div>
+</div>
+</div>
+<!-- ListItem: Group Chat -->
+<div class="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white dark:hover:bg-surface-dark/40 active:bg-gray-100 dark:active:bg-surface-dark transition-all duration-200 cursor-pointer">
+<div class="shrink-0">
+<div class="bg-gradient-to-br from-power-blue to-power-blue-dark aspect-square rounded-full h-14 w-14 flex items-center justify-center" data-alt="Abstract group icon gradient">
+<span class="material-symbols-outlined text-white text-3xl">groups</span>
+</div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<p class="text-slate-900 dark:text-white text-[16px] font-semibold leading-none truncate">Mobil Geliştirme Grubu</p>
+<p class="text-slate-400 dark:text-slate-500 text-[12px] font-normal">Paz</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-[14px] font-normal leading-normal line-clamp-1"><span class="font-bold text-slate-700 dark:text-slate-200">Emre:</span> Expo mu kullanmalıyız yoksa CLI mı?</p>
+</div>
+</div>
+<!-- ListItem: Normal 3 -->
+<div class="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white dark:hover:bg-surface-dark/40 active:bg-gray-100 dark:active:bg-surface-dark transition-all duration-200 cursor-pointer">
+<div class="shrink-0">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Male smiling profile picture" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDAfQKE0rMqZko6RW1f9IDr9pL3ADk1z5_olgL3VHuzeSdtIQWSR0TQuRV49dAEQ2CyqQmnjax3UzYltuBuKLvw3KF0EjYZ6fWeNJR55_JophrflvbSrIH6D2IF-156h1JuIghd6aUK3T8M7tCL-Q6ZLUtKGczIfNa3NBt6D1xTA9h3VKd2OvjGDL4jffIYTTkMZ13LuWF3j78W69t0QbEJyf-bp_IEi5SaZjxxUpF6gWQo0Q_lmsC3ptp0qVrDPT2_IEeDj37NXM4");'></div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<p class="text-slate-900 dark:text-white text-[16px] font-semibold leading-none truncate">Mert Şahin</p>
+<p class="text-slate-400 dark:text-slate-500 text-[12px] font-normal">Sal</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-[14px] font-normal leading-normal line-clamp-1">Ödevin son teslim tarihi değişmiş.</p>
+</div>
+</div>
+</div>
+<!-- Floating Action Button (FAB) -->
+<button class="fixed bottom-24 right-6 size-14 rounded-2xl shadow-lg shadow-primary/40 bg-gradient-to-br from-primary to-primary-light text-white flex items-center justify-center active:scale-95 transition-transform z-50">
+<span class="material-symbols-outlined text-[28px]">add_comment</span>
+</button>
+<!-- Bottom Navigation Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-50 ios-blur bg-background-light/90 dark:bg-background-dark/90 border-t border-gray-200 dark:border-border-dark px-4 pb-8 pt-2 max-w-md mx-auto">
+<div class="flex justify-around items-center">
+<div class="flex flex-col items-center gap-1 group cursor-pointer opacity-50">
+<span class="material-symbols-outlined text-[24px]">home</span>
+<span class="text-[10px] font-medium">Ana Sayfa</span>
+</div>
+<div class="flex flex-col items-center gap-1 group cursor-pointer opacity-50">
+<span class="material-symbols-outlined text-[24px]">explore</span>
+<span class="text-[10px] font-medium">Keşfet</span>
+</div>
+<div class="flex flex-col items-center gap-1 group cursor-pointer text-primary">
+<div class="relative">
+<span class="material-symbols-outlined text-[24px] font-bold" style="font-variation-settings: 'FILL' 1">chat_bubble</span>
+<div class="absolute -top-1 -right-1 size-2.5 bg-primary rounded-full border border-background-light dark:border-background-dark"></div>
+</div>
+<span class="text-[10px] font-bold">Mesajlar</span>
+</div>
+<div class="flex flex-col items-center gap-1 group cursor-pointer opacity-50">
+<span class="material-symbols-outlined text-[24px]">person</span>
+<span class="text-[10px] font-medium">Profil</span>
+</div>
+</div>
+</div>
+</div>
+</body></html>

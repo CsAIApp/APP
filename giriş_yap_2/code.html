@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Giriş Yap - Project Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-dark": "#004577",
+                        "primary-light": "#006699",
+                        "secondary": "#FF9933",
+                        "secondary-light": "#FFC266",
+                        "background-base": "#F8FAFC",
+                        "surface": "#FFFFFF",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        body {
+            min-height: 100dvh;
+        }
+        :root {
+            --primary-gradient: linear-gradient(135deg, #004577 0%, #006699 100%);
+            --secondary-gradient: linear-gradient(135deg, #FF9933 0%, #FFC266 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-base font-display min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-300">
+<div class="w-full max-w-md mx-auto flex flex-col h-full justify-between sm:h-auto sm:justify-center">
+<div class="flex flex-col items-center pt-8 pb-6">
+<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-dark to-primary-light flex items-center justify-center mb-6 shadow-xl shadow-primary-dark/20">
+<span class="material-symbols-outlined text-white text-3xl">rocket_launch</span>
+</div>
+<h1 class="text-3xl font-bold text-slate-900 tracking-tight text-center mb-2">Tekrar Hoşgeldin</h1>
+<p class="text-slate-500 text-center text-sm font-medium">Projelerini hayata geçirmek için giriş yap</p>
+</div>
+<div class="w-full space-y-4">
+<button class="w-full relative flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 shadow-sm">
+<span class="absolute left-4 flex items-center">
+<svg class="w-5 h-5" viewBox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+</svg>
+</span>
+<span>Google ile devam et</span>
+</button>
+</div>
+<div class="relative w-full py-6 flex items-center justify-center">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-slate-200"></div>
+</div>
+<div class="relative bg-background-base px-4 text-xs text-slate-400 font-bold uppercase tracking-widest">
+            veya
+        </div>
+</div>
+<form class="w-full space-y-5" onsubmit="event.preventDefault();">
+<div class="space-y-1.5">
+<label class="block text-sm font-semibold text-slate-700 ml-1" for="email">E-posta</label>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-slate-400 group-focus-within:text-primary-light transition-colors">mail</span>
+</div>
+<input class="block w-full pl-11 pr-3 py-3.5 border border-slate-200 rounded-xl bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-light/20 focus:border-primary-light transition-all duration-200 text-base" id="email" placeholder="ogrenci@universite.edu.tr" type="email"/>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between px-1">
+<label class="block text-sm font-semibold text-slate-700" for="password">Şifre</label>
+<a class="text-xs font-bold text-primary-light hover:text-primary-dark transition-colors duration-200" href="#">
+                    Şifremi Unuttum?
+                </a>
+</div>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-slate-400 group-focus-within:text-primary-light transition-colors">lock</span>
+</div>
+<input class="block w-full pl-11 pr-10 py-3.5 border border-slate-200 rounded-xl bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-light/20 focus:border-primary-light transition-all duration-200 text-base" id="password" placeholder="••••••••" type="password"/>
+<div class="absolute inset-y-0 right-0 pr-3.5 flex items-center cursor-pointer hover:text-slate-600 text-slate-400 transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility_off</span>
+</div>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-primary-dark to-primary-light hover:brightness-110 text-white font-bold py-4 px-4 rounded-xl shadow-lg shadow-primary-dark/20 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 mt-4" type="submit">
+<span>Giriş Yap</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</form>
+<div class="mt-8 text-center pb-6">
+<p class="text-slate-600 text-sm">
+            Hesabın yok mu? 
+            <a class="font-bold text-secondary hover:text-secondary-light ml-1 transition-colors duration-200 border-b-2 border-secondary/20 hover:border-secondary-light" href="#">Kayıt Ol</a>
+</p>
+</div>
+</div>
+<div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+<div class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] bg-primary-light/5 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-[-5%] right-[-5%] w-[45%] h-[45%] bg-secondary/10 rounded-full blur-[100px]"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] opacity-20"></div>
+</div>
+
+</body></html>
