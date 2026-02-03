@@ -3,6 +3,7 @@
  * 
  * Kullanıcı profil sayfası.
  * Ayarlar navbar'dan, projeler ve yetenekler gösterimi.
+ * Başvurularım sekmesi ile kullanıcının yaptığı başvuruları gösterir.
  */
 
 import React, { useState } from 'react';
@@ -13,6 +14,9 @@ import {
     ScrollView,
     TouchableOpacity,
     Linking,
+    Modal,
+    TextInput,
+    Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,8 +32,24 @@ import {
 } from '@/components';
 import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
 
+// Application status type
+type ApplicationStatus = 'pending' | 'accepted' | 'rejected';
+
+// Application interface
+interface Application {
+    id: string;
+    projectId: string;
+    projectTitle: string;
+    projectCategory: string;
+    technologies: string[];
+    ownerName: string;
+    ownerId: string;
+    status: ApplicationStatus;
+    appliedAt: string;
+}
+
 // Mock user data
-const mockUser = {
+const initialUserData = {
     name: 'Ahmet Yılmaz',
     title: 'Frontend Developer | React Enthusiast',
     location: 'İstanbul, Türkiye',
@@ -51,9 +71,46 @@ const mockProjects: Project[] = [
         description: 'Sürdürülebilirlik odaklı mobil uygulama geliştirme projesi.',
         category: 'mobil',
         technologies: ['React Native', 'Firebase'],
-        owner: { name: mockUser.name },
+        owner: { name: initialUserData.name },
         postedAt: 'Aktif',
         isRemote: true,
+    },
+];
+
+// Mock applications data
+const mockApplications: Application[] = [
+    {
+        id: 'app1',
+        projectId: 'proj1',
+        projectTitle: 'AI Health Check',
+        projectCategory: 'ai',
+        technologies: ['Python', 'TensorFlow', 'React'],
+        ownerName: 'Selin Demir',
+        ownerId: 'user1',
+        status: 'accepted',
+        appliedAt: '2 gün önce',
+    },
+    {
+        id: 'app2',
+        projectId: 'proj2',
+        projectTitle: 'Fintech Bridge',
+        projectCategory: 'yazilim',
+        technologies: ['Node.js', 'React', 'PostgreSQL'],
+        ownerName: 'Can Yılmaz',
+        ownerId: 'user2',
+        status: 'rejected',
+        appliedAt: '5 gün önce',
+    },
+    {
+        id: 'app3',
+        projectId: 'proj3',
+        projectTitle: 'Kampüs Etkinlik Ağı',
+        projectCategory: 'web',
+        technologies: ['React', 'Firebase', 'Tailwind'],
+        ownerName: 'Elif Yıldız',
+        ownerId: 'user3',
+        status: 'pending',
+        appliedAt: '1 gün önce',
     },
 ];
 
@@ -62,6 +119,8 @@ interface ProfileScreenProps {
     onEditProfile: () => void;
     onProjectPress: (project: Project) => void;
     onViewAllProjects: () => void;
+    onSimilarProjects?: (category: string, technologies: string[]) => void;
+    onContactOwner?: (ownerId: string, ownerName: string) => void;
 }
 
 export function ProfileScreen({
@@ -69,28 +128,157 @@ export function ProfileScreen({
     onEditProfile,
     onProjectPress,
     onViewAllProjects,
+    onSimilarProjects,
+    onContactOwner,
 }: ProfileScreenProps) {
     const insets = useSafeAreaInsets();
-    const [activeTab, setActiveTab] = useState<'about' | 'projects' | 'teams'>('about');
+    const [activeTab, setActiveTab] = useState<'about' | 'projects' | 'teams' | 'applications'>('about');
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [userData, setUserData] = useState(initialUserData);
+    const [editForm, setEditForm] = useState({
+        name: userData.name,
+        title: userData.title,
+        bio: userData.bio,
+        newSkill: '',
+    });
 
     const handleLinkedIn = () => {
-        Linking.openURL(`https://${mockUser.linkedin}`);
+        Linking.openURL(`https://${userData.linkedin}`);
+    };
+
+    const handleSaveProfile = () => {
+        setUserData(prev => ({
+            ...prev,
+            name: editForm.name,
+            title: editForm.title,
+            bio: editForm.bio,
+        }));
+        setShowEditModal(false);
+        Alert.alert('Başarılı', 'Profil bilgileriniz güncellendi!');
+    };
+
+    const handleOpenEdit = () => {
+        setEditForm({
+            name: userData.name,
+            title: userData.title,
+            bio: userData.bio,
+            newSkill: '',
+        });
+        setShowEditModal(true);
+    };
+
+    const handleSimilarProjects = (category: string, technologies: string[]) => {
+        if (onSimilarProjects) {
+            onSimilarProjects(category, technologies);
+        } else {
+            Alert.alert('Benzer Projeler', `${category} kategorisindeki projeler gösteriliyor...`);
+        }
+    };
+
+    const handleContactOwner = (ownerId: string, ownerName: string) => {
+        if (onContactOwner) {
+            onContactOwner(ownerId, ownerName);
+        } else {
+            Alert.alert('İletişim', `${ownerName} ile mesajlaşma başlatılıyor...`);
+        }
+    };
+
+    const getStatusColor = (status: ApplicationStatus) => {
+        switch (status) {
+            case 'accepted':
+                return Colors.semantic.success;
+            case 'rejected':
+                return Colors.semantic.error;
+            default:
+                return Colors.powerGold;
+        }
+    };
+
+    const getStatusText = (status: ApplicationStatus) => {
+        switch (status) {
+            case 'accepted':
+                return 'Kabul Edildi';
+            case 'rejected':
+                return 'Reddedildi';
+            default:
+                return 'Beklemede';
+        }
+    };
+
+    const getStatusIcon = (status: ApplicationStatus) => {
+        switch (status) {
+            case 'accepted':
+                return 'checkmark-circle';
+            case 'rejected':
+                return 'close-circle';
+            default:
+                return 'time';
+        }
     };
 
     const tabs = [
         { id: 'about' as const, label: 'Hakkında' },
         { id: 'projects' as const, label: 'Oluşturduğum' },
         { id: 'teams' as const, label: 'Katıldığım' },
+        { id: 'applications' as const, label: 'Başvurularım' },
     ];
 
     return (
         <View style={styles.container}>
+            {/* Edit Modal */}
+            <Modal
+                visible={showEditModal}
+                animationType="slide"
+                presentationStyle="pageSheet"
+                onRequestClose={() => setShowEditModal(false)}
+            >
+                <View style={styles.modalContainer}>
+                    <View style={styles.modalHeader}>
+                        <TouchableOpacity onPress={() => setShowEditModal(false)}>
+                            <Ionicons name="close" size={28} color={Colors.text.primary} />
+                        </TouchableOpacity>
+                        <Text style={styles.modalTitle}>Profili Düzenle</Text>
+                        <TouchableOpacity onPress={handleSaveProfile}>
+                            <Text style={styles.saveButton}>Kaydet</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    <ScrollView style={styles.modalContent}>
+                        <Text style={styles.inputLabel}>İsim</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            value={editForm.name}
+                            onChangeText={(text) => setEditForm(prev => ({ ...prev, name: text }))}
+                            placeholderTextColor={Colors.text.muted}
+                        />
+
+                        <Text style={styles.inputLabel}>Başlık</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            value={editForm.title}
+                            onChangeText={(text) => setEditForm(prev => ({ ...prev, title: text }))}
+                            placeholderTextColor={Colors.text.muted}
+                        />
+
+                        <Text style={styles.inputLabel}>Biyografi</Text>
+                        <TextInput
+                            style={[styles.textInput, styles.textArea]}
+                            value={editForm.bio}
+                            onChangeText={(text) => setEditForm(prev => ({ ...prev, bio: text }))}
+                            placeholderTextColor={Colors.text.muted}
+                            multiline
+                            numberOfLines={4}
+                        />
+                    </ScrollView>
+                </View>
+            </Modal>
+
             <LinearGradient colors={['#004577', '#002b4a']} style={styles.headerGradient}>
                 <Header
                     title="Profil"
                     transparent
                     rightActions={[
-                        { icon: 'create-outline', onPress: onEditProfile },
+                        { icon: 'create-outline', onPress: handleOpenEdit },
                         { icon: 'settings-outline', onPress: onSettingsPress },
                     ]}
                 />
@@ -98,22 +286,27 @@ export function ProfileScreen({
                 {/* Profile Header */}
                 <View style={styles.profileHeader}>
                     <UserAvatar
-                        source={mockUser.avatar}
-                        name={mockUser.name}
+                        source={userData.avatar}
+                        name={userData.name}
                         size="3xl"
                         showStatus
                         status="online"
                     />
-                    <Text style={styles.userName}>{mockUser.name}</Text>
-                    <Text style={styles.userTitle}>{mockUser.title}</Text>
+                    <Text style={styles.userName}>{userData.name}</Text>
+                    <Text style={styles.userTitle}>{userData.title}</Text>
                     <View style={styles.locationRow}>
                         <Ionicons name="location-outline" size={14} color={Colors.semantic.success} />
-                        <Text style={styles.locationText}>{mockUser.location}</Text>
+                        <Text style={styles.locationText}>{userData.location}</Text>
                     </View>
                 </View>
 
-                {/* Tabs */}
-                <View style={styles.tabsContainer}>
+                {/* Tabs - Horizontal Scroll */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.tabsContainer}
+                    contentContainerStyle={styles.tabsContent}
+                >
                     {tabs.map((tab) => (
                         <TouchableOpacity
                             key={tab.id}
@@ -125,7 +318,7 @@ export function ProfileScreen({
                             </Text>
                         </TouchableOpacity>
                     ))}
-                </View>
+                </ScrollView>
             </LinearGradient>
 
             <ScrollView
@@ -138,17 +331,17 @@ export function ProfileScreen({
                         {/* Bio Section */}
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>BİYOGRAFİ</Text>
-                            <Text style={styles.bioText}>{mockUser.bio}</Text>
+                            <Text style={styles.bioText}>{userData.bio}</Text>
                         </View>
 
                         {/* Skills Section */}
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>YETENEKLER</Text>
                             <View style={styles.skillsGrid}>
-                                {mockUser.skills.map((skill, index) => (
+                                {userData.skills.map((skill: string, index: number) => (
                                     <Badge key={index} label={skill} variant="skill" size="md" />
                                 ))}
-                                <TouchableOpacity style={styles.addSkillButton}>
+                                <TouchableOpacity style={styles.addSkillButton} onPress={handleOpenEdit}>
                                     <Ionicons name="add" size={18} color={Colors.text.secondary} />
                                 </TouchableOpacity>
                             </View>
@@ -157,17 +350,17 @@ export function ProfileScreen({
                         {/* Stats Section */}
                         <View style={styles.statsRow}>
                             <View style={styles.statItem}>
-                                <Text style={styles.statValue}>{mockUser.stats.projects}</Text>
+                                <Text style={styles.statValue}>{userData.stats.projects}</Text>
                                 <Text style={styles.statLabel}>Proje</Text>
                             </View>
                             <View style={styles.statDivider} />
                             <View style={styles.statItem}>
-                                <Text style={styles.statValue}>{mockUser.stats.teams}</Text>
+                                <Text style={styles.statValue}>{userData.stats.teams}</Text>
                                 <Text style={styles.statLabel}>Takım</Text>
                             </View>
                             <View style={styles.statDivider} />
                             <View style={styles.statItem}>
-                                <Text style={styles.statValue}>{mockUser.stats.applications}</Text>
+                                <Text style={styles.statValue}>{userData.stats.applications}</Text>
                                 <Text style={styles.statLabel}>Profil</Text>
                             </View>
                         </View>
@@ -175,7 +368,7 @@ export function ProfileScreen({
                         {/* LinkedIn */}
                         <TouchableOpacity onPress={handleLinkedIn} style={styles.linkedInButton}>
                             <Ionicons name="logo-linkedin" size={20} color={Colors.powerBlue} />
-                            <Text style={styles.linkedInText}>{mockUser.linkedin}</Text>
+                            <Text style={styles.linkedInText}>{userData.linkedin}</Text>
                         </TouchableOpacity>
                     </>
                 )}
@@ -209,6 +402,94 @@ export function ProfileScreen({
                             size="md"
                             fullWidth={false}
                         />
+                    </View>
+                )}
+
+                {activeTab === 'applications' && (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>BAŞVURULARIM</Text>
+
+                        {mockApplications.length === 0 ? (
+                            <View style={styles.emptyState}>
+                                <Ionicons name="document-text-outline" size={48} color={Colors.text.muted} />
+                                <Text style={styles.emptyText}>Henüz başvuru yapmadınız</Text>
+                                <GradientButton
+                                    title="Projeleri Keşfet"
+                                    onPress={() => handleSimilarProjects('all', [])}
+                                    size="md"
+                                    fullWidth={false}
+                                />
+                            </View>
+                        ) : (
+                            mockApplications.map((app) => (
+                                <GlassCard key={app.id} style={styles.applicationCard} padding="md">
+                                    {/* Application Header */}
+                                    <View style={styles.applicationHeader}>
+                                        <View style={styles.applicationInfo}>
+                                            <Text style={styles.applicationTitle}>{app.projectTitle}</Text>
+                                            <Text style={styles.applicationOwner}>by {app.ownerName}</Text>
+                                        </View>
+                                        <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(app.status)}20` }]}>
+                                            <Ionicons
+                                                name={getStatusIcon(app.status) as any}
+                                                size={14}
+                                                color={getStatusColor(app.status)}
+                                            />
+                                            <Text style={[styles.statusText, { color: getStatusColor(app.status) }]}>
+                                                {getStatusText(app.status)}
+                                            </Text>
+                                        </View>
+                                    </View>
+
+                                    {/* Technologies */}
+                                    <View style={styles.applicationTech}>
+                                        {app.technologies.slice(0, 3).map((tech, idx) => (
+                                            <Badge key={idx} label={tech} size="sm" variant="skill" />
+                                        ))}
+                                    </View>
+
+                                    {/* Applied date */}
+                                    <Text style={styles.applicationDate}>{app.appliedAt}</Text>
+
+                                    {/* Action Buttons based on status */}
+                                    <View style={styles.applicationActions}>
+                                        {app.status === 'accepted' && (
+                                            <>
+                                                <TouchableOpacity
+                                                    style={styles.actionButtonPrimary}
+                                                    onPress={() => handleContactOwner(app.ownerId, app.ownerName)}
+                                                >
+                                                    <Ionicons name="chatbubble" size={16} color={Colors.powerDark} />
+                                                    <Text style={styles.actionButtonPrimaryText}>İletişime Geç</Text>
+                                                </TouchableOpacity>
+                                                <TouchableOpacity
+                                                    style={styles.actionButtonSecondary}
+                                                    onPress={() => handleSimilarProjects(app.projectCategory, app.technologies)}
+                                                >
+                                                    <Ionicons name="search" size={16} color={Colors.powerOrange} />
+                                                    <Text style={styles.actionButtonSecondaryText}>Benzer Projeler</Text>
+                                                </TouchableOpacity>
+                                            </>
+                                        )}
+                                        {app.status === 'rejected' && (
+                                            <TouchableOpacity
+                                                style={styles.actionButtonSecondary}
+                                                onPress={() => handleSimilarProjects(app.projectCategory, app.technologies)}
+                                            >
+                                                <Ionicons name="search" size={16} color={Colors.powerOrange} />
+                                                <Text style={styles.actionButtonSecondaryText}>Benzer Projeler</Text>
+                                            </TouchableOpacity>
+                                        )}
+                                        {app.status === 'pending' && (
+                                            <View style={styles.pendingBadge}>
+                                                <Ionicons name="time-outline" size={14} color={Colors.powerGold} />
+                                                <Text style={styles.pendingText}>Başvurunuz değerlendiriliyor</Text>
+                                            </View>
+                                        )}
+                                    </View>
+                                </GlassCard>
+                            ))
+                        )}
                     </View>
                 )}
             </ScrollView>
@@ -255,7 +536,7 @@ const styles = StyleSheet.create({
         borderBottomColor: Colors.glass.border,
     },
     tab: {
-        flex: 1,
+        paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,
         alignItems: 'center',
     },
@@ -365,5 +646,154 @@ const styles = StyleSheet.create({
     emptyText: {
         ...Typography.body,
         color: Colors.text.muted,
+    },
+    // Modal Styles
+    modalContainer: {
+        flex: 1,
+        backgroundColor: Colors.background.primary,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.lg,
+        borderBottomWidth: 2,
+        borderBottomColor: Colors.glass.border,
+    },
+    modalTitle: {
+        ...Typography.h5,
+        color: Colors.text.primary,
+        fontWeight: '700',
+    },
+    saveButton: {
+        ...Typography.button,
+        color: Colors.powerOrange,
+        fontWeight: '700',
+    },
+    modalContent: {
+        flex: 1,
+        padding: Spacing.lg,
+    },
+    inputLabel: {
+        ...Typography.label,
+        color: Colors.text.secondary,
+        marginBottom: Spacing.sm,
+        marginTop: Spacing.lg,
+    },
+    textInput: {
+        backgroundColor: Colors.glass.background,
+        borderWidth: 2,
+        borderColor: Colors.glass.border,
+        borderRadius: BorderRadius.xl,
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.base,
+        color: Colors.text.primary,
+        fontSize: 16,
+    },
+    textArea: {
+        height: 120,
+        textAlignVertical: 'top',
+        paddingTop: Spacing.base,
+    },
+    // Horizontal scrollable tabs content
+    tabsContent: {
+        paddingHorizontal: Spacing.md,
+        gap: Spacing.sm,
+    },
+    // Application card styles
+    applicationCard: {
+        marginBottom: Spacing.md,
+    },
+    applicationHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginBottom: Spacing.sm,
+    },
+    applicationInfo: {
+        flex: 1,
+    },
+    applicationTitle: {
+        ...Typography.bodyMedium,
+        color: Colors.text.primary,
+        fontWeight: '600',
+        marginBottom: 2,
+    },
+    applicationOwner: {
+        ...Typography.caption,
+        color: Colors.text.muted,
+    },
+    statusBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: 4,
+        borderRadius: BorderRadius.full,
+    },
+    statusText: {
+        ...Typography.caption,
+        fontWeight: '600',
+    },
+    applicationTech: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: Spacing.xs,
+        marginBottom: Spacing.sm,
+    },
+    applicationDate: {
+        ...Typography.caption,
+        color: Colors.text.muted,
+        marginBottom: Spacing.md,
+    },
+    applicationActions: {
+        flexDirection: 'row',
+        gap: Spacing.sm,
+        flexWrap: 'wrap',
+    },
+    actionButtonPrimary: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.xs,
+        backgroundColor: Colors.powerOrange,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.full,
+    },
+    actionButtonPrimaryText: {
+        ...Typography.caption,
+        color: Colors.powerDark,
+        fontWeight: '600',
+    },
+    actionButtonSecondary: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.xs,
+        backgroundColor: Colors.glass.background,
+        borderWidth: 1,
+        borderColor: Colors.powerOrange,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.full,
+    },
+    actionButtonSecondaryText: {
+        ...Typography.caption,
+        color: Colors.powerOrange,
+        fontWeight: '600',
+    },
+    pendingBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.xs,
+        backgroundColor: `${Colors.powerGold}15`,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.full,
+    },
+    pendingText: {
+        ...Typography.caption,
+        color: Colors.powerGold,
+        fontWeight: '500',
     },
 });

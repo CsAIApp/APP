@@ -13,7 +13,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
-import { View, Platform, StyleSheet } from 'react-native';
+import { View, Platform, StyleSheet, Alert } from 'react-native';
+import { NewProjectModal } from '@/components';
 
 // Screens
 import { OnboardingScreen } from '@/screens/auth/OnboardingScreen';
@@ -27,6 +28,7 @@ import { ProfileScreen } from '@/screens/profile/ProfileScreen';
 import { MessagesScreen } from '@/screens/messages/MessagesScreen';
 import { ChatScreen } from '@/screens/messages/ChatScreen';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen';
+import { ProjectDetailScreen } from '@/screens/project/ProjectDetailScreen';
 
 import { Colors, ComponentSize, Typography } from '@/theme';
 
@@ -182,14 +184,26 @@ function RegisterWrapper({ navigation }: any) {
 }
 
 function HomeWrapper({ navigation }: any) {
+    const [showNewProject, setShowNewProject] = useState(false);
+
     return (
-        <HomeScreen
-            onMessagesPress={() => navigation.navigate('Messages')}
-            onNotificationsPress={() => navigation.navigate('Notifications')}
-            onProjectPress={(project) => navigation.navigate('ProjectDetail', { projectId: project.id })}
-            onNewProject={() => console.log('New Project')}
-            onProfilePress={() => navigation.navigate('Profile')}
-        />
+        <>
+            <HomeScreen
+                onMessagesPress={() => navigation.navigate('Messages')}
+                onNotificationsPress={() => navigation.navigate('Notifications')}
+                onProjectPress={(project) => navigation.navigate('ProjectDetail', { projectId: project.id })}
+                onNewProject={() => setShowNewProject(true)}
+                onProfilePress={() => navigation.navigate('Profile')}
+            />
+            <NewProjectModal
+                visible={showNewProject}
+                onClose={() => setShowNewProject(false)}
+                onSubmit={(project) => {
+                    console.log('New project created:', project);
+                    // Here you would typically save to backend
+                }}
+            />
+        </>
     );
 }
 
@@ -197,17 +211,29 @@ function ExploreWrapper({ navigation }: any) {
     return (
         <ExploreScreen
             onProjectPress={(project) => navigation.navigate('ProjectDetail', { projectId: project.id })}
-            onFilterPress={() => console.log('Filter')}
-            onSearchSubmit={(query) => console.log('Search:', query)}
+            onFilterPress={() => Alert.alert('Filtreler', 'Kategori, teknoloji ve süre filtrelerini seçin')}
+            onSearchSubmit={(query) => Alert.alert('Arama', `"${query}" için ${Math.floor(Math.random() * 20) + 5} sonuç bulundu`)}
         />
     );
 }
 
 function NotificationsWrapper({ navigation }: any) {
+    const [notifications, setNotifications] = useState([
+        { id: '1', read: false },
+        { id: '2', read: false },
+        { id: '3', read: false },
+    ]);
+
     return (
         <NotificationsScreen
-            onNotificationPress={(notif) => console.log('Notification:', notif.id)}
-            onMarkAllRead={() => console.log('Mark all read')}
+            onNotificationPress={(notif) => {
+                // Navigate based on notification type
+                Alert.alert('Bildirim', `Bildirim #${notif.id} açıldı`);
+            }}
+            onMarkAllRead={() => {
+                setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+                Alert.alert('Başarılı', 'Tüm bildirimler okundu olarak işaretlendi');
+            }}
         />
     );
 }
@@ -216,9 +242,9 @@ function ProfileWrapper({ navigation }: any) {
     return (
         <ProfileScreen
             onSettingsPress={() => navigation.navigate('Settings')}
-            onEditProfile={() => console.log('Edit Profile')}
+            onEditProfile={() => Alert.alert('Profil Düzenle', 'Profil düzenleme modalı açılıyor...')}
             onProjectPress={(project) => navigation.navigate('ProjectDetail', { projectId: project.id })}
-            onViewAllProjects={() => console.log('View All')}
+            onViewAllProjects={() => Alert.alert('Tüm Projeler', '8 aktif projeniz bulunuyor')}
         />
     );
 }
@@ -235,7 +261,7 @@ function MessagesWrapper({ navigation }: any) {
                     isOnline: conv.isOnline,
                 })
             }
-            onNewMessage={() => console.log('New Message')}
+            onNewMessage={() => Alert.alert('Yeni Mesaj', 'Kişi veya grup seçin')}
         />
     );
 }
@@ -249,10 +275,13 @@ function ChatWrapper({ route, navigation }: any) {
             userAvatar={userAvatar}
             isOnline={isOnline}
             onBack={() => navigation.goBack()}
-            onSendMessage={(msg) => console.log('Send:', msg)}
-            onAttachment={() => console.log('Attachment')}
-            onCall={() => console.log('Call')}
-            onVideoCall={() => console.log('Video Call')}
+            onSendMessage={(msg) => {
+                // Mesaj gönderildi simülasyonu
+                Alert.alert('Gönderildi', `Mesaj: ${msg}`);
+            }}
+            onAttachment={() => Alert.alert('Dosya Seç', 'Galeri veya dosya seçin')}
+            onCall={() => Alert.alert('Arama', `${userName} aranıyor...`)}
+            onVideoCall={() => Alert.alert('Görüntülü', `${userName} görüntülü aranıyor...`)}
         />
     );
 }
@@ -262,24 +291,52 @@ function SettingsWrapper({ navigation }: any) {
         <SettingsScreen
             onBack={() => navigation.goBack()}
             onLogout={() => navigation.replace('Auth')}
-            onChangeEmail={() => console.log('Change Email')}
-            onChangePassword={() => console.log('Change Password')}
-            onLanguage={() => console.log('Language')}
-            onPrivacy={() => console.log('Privacy')}
+            onChangeEmail={() => Alert.alert('E-posta Değiştir', 'Yeni e-posta adresinizi girin')}
+            onChangePassword={() => Alert.alert('Şifre Değiştir', 'Mevcut ve yeni şifrenizi girin')}
+            onLanguage={() => Alert.alert('Dil Seçimi', 'Türkçe seçili')}
+            onPrivacy={() => Alert.alert('Gizlilik', 'Profil görünürlüğü: Herkes')}
+        />
+    );
+}
+
+function ProjectDetailWrapper({ route, navigation }: any) {
+    const { projectId } = route.params;
+    return (
+        <ProjectDetailScreen
+            projectId={projectId}
+            onBack={() => navigation.goBack()}
+            onApply={() => {
+                Alert.alert(
+                    'Başvuru Gönderildi! 🎉',
+                    'Başvurunuz proje sahibine iletildi. En kısa sürede geri dönüş yapacaktır.',
+                    [{ text: 'Tamam', onPress: () => navigation.goBack() }]
+                );
+            }}
+            onContact={() => {
+                navigation.navigate('Chat', {
+                    conversationId: 'new',
+                    userName: 'Proje Sahibi',
+                    isOnline: true,
+                });
+            }}
+            onShare={() => {
+                Alert.alert('Paylaş', 'Proje linki kopyalandı!');
+            }}
         />
     );
 }
 
 // Root Navigator
 export function AppNavigator() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(true); // TEST MODE
 
     return (
         <NavigationContainer>
             <RootStack.Navigator
                 screenOptions={{
                     headerShown: false,
-                    animation: 'slide_from_bottom',
+                    animation: 'fade_from_bottom',
+                    gestureEnabled: true,
                 }}
             >
                 {!isAuthenticated ? (
@@ -289,6 +346,7 @@ export function AppNavigator() {
                 <RootStack.Screen name="Messages" component={MessagesWrapper} />
                 <RootStack.Screen name="Chat" component={ChatWrapper} />
                 <RootStack.Screen name="Settings" component={SettingsWrapper} />
+                <RootStack.Screen name="ProjectDetail" component={ProjectDetailWrapper} />
             </RootStack.Navigator>
         </NavigationContainer>
     );

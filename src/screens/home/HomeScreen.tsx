@@ -24,9 +24,11 @@ import {
     Badge,
     FloatingActionButton,
     UserAvatar,
+    BrandLogo,
     type Project,
 } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, Gradients, Typography, Spacing, BorderRadius, getColors } from '@/theme';
+import { useTheme } from '@/context';
 
 // Kategori filtreleri
 const categories = [
@@ -90,6 +92,9 @@ export function HomeScreen({
     onProfilePress,
 }: HomeScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -105,22 +110,22 @@ export function HomeScreen({
         : mockProjects.filter((p) => p.category === selectedCategory);
 
     return (
-        <View style={styles.container}>
-            <LinearGradient colors={['#004577', '#002b4a']} style={styles.headerGradient}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+            <LinearGradient
+                colors={isDarkMode ? ['#0052A3', '#001829'] : ['#FFFFFF', '#F8FAFC']}
+                style={styles.headerGradient}
+            >
                 {/* Custom Header with Logo & Actions */}
                 <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
                     <TouchableOpacity onPress={onProfilePress}>
                         <UserAvatar name="Kullanıcı" size="sm" showStatus status="online" />
                     </TouchableOpacity>
 
-                    <View style={styles.logoContainer}>
-                        <Ionicons name="flash" size={24} color={Colors.powerOrange} />
-                        <Text style={styles.logoText}>CampusConnect</Text>
-                    </View>
+                    <BrandLogo size="sm" />
 
                     <View style={styles.headerActions}>
                         <TouchableOpacity onPress={onMessagesPress} style={styles.headerButton}>
-                            <Ionicons name="mail-outline" size={24} color={Colors.text.primary} />
+                            <Ionicons name="mail-outline" size={24} color={themeColors.text.primary} />
                             <View style={styles.badgeDot} />
                         </TouchableOpacity>
                     </View>

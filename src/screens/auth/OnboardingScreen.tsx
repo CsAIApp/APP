@@ -11,13 +11,12 @@ import {
     Text,
     StyleSheet,
     TouchableOpacity,
-    Image,
     Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { GradientButton } from '@/components';
+import { GradientButton, BrandLogo } from '@/components';
 import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
 
 const { width } = Dimensions.get('window');
@@ -56,13 +55,7 @@ export function OnboardingScreen({
                 {/* Illustration */}
                 <View style={styles.illustrationContainer}>
                     <View style={styles.glowBackground} />
-                    <Image
-                        source={{
-                            uri: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDYG7xjM0DKA14LJK6EtaLXQO3QRgwCMsxwUxVRYnNgOweP9_b24Nt5HpAXGiYu04w0DxQOXNaZCcgKdcxHbWJzVAEY9IEcYl_I7Dz5N-QrMyZ2gob6JCOI0k1dCREHd_OzsbJu9hcpWuh1l5I6aw_He9spnhe2TUCVpnOCYTYm2G1cxeolOU5oyM2umdyRnprCncsFiPWKhkx1irjWxruZZmeJPeMjRvVJB3NwBzdcHp83XE5NK96IzC8T618Do2z93eZLl4WWlB8',
-                        }}
-                        style={styles.illustration}
-                        resizeMode="contain"
-                    />
+                    <BrandLogo size="xl" showText={false} />
 
                     {/* Floating Icons */}
                     <View style={[styles.floatingCard, styles.floatingTopRight]}>
@@ -193,7 +186,6 @@ const styles = StyleSheet.create({
         borderColor: Colors.glass.border,
         alignItems: 'center',
         justifyContent: 'center',
-        ...StyleSheet.absoluteFillObject,
     },
     floatingTopRight: {
         top: 20,

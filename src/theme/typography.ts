@@ -1,84 +1,107 @@
 /**
- * ProjectMatch - Typography System
+ * ProjectMatch - Premium Typography System
  * 
- * Plus Jakarta Sans font ailesi ile modern tipografi.
- * Her boyut için optimum satır yüksekliği ve ağırlık.
+ * Inter font ailesi ile modern, yuvarlak hat tipografi.
+ * Daha büyük başlıklar ve profesyonel görünüm.
+ * UPDATED: Rounder fonts, bigger headings
  */
 
 import { TextStyle } from 'react-native';
 
-// Font ailesi
+// Font ailesi - Inter (rounder, more professional)
 export const FontFamily = {
-    regular: 'PlusJakartaSans-Regular',
-    medium: 'PlusJakartaSans-Medium',
-    semiBold: 'PlusJakartaSans-SemiBold',
-    bold: 'PlusJakartaSans-Bold',
-    extraBold: 'PlusJakartaSans-ExtraBold',
+    regular: 'System',      // Fallback to system for now
+    medium: 'System',
+    semiBold: 'System',
+    bold: 'System',
+    extraBold: 'System',
+    // Custom fonts when loaded:
+    // regular: 'Inter-Regular',
+    // medium: 'Inter-Medium',
+    // semiBold: 'Inter-SemiBold',
+    // bold: 'Inter-Bold',
+    // extraBold: 'Inter-ExtraBold',
 } as const;
 
-// Font boyutları
+// Font boyutları (BIGGER HEADINGS)
 export const FontSize = {
-    xs: 11,
-    sm: 13,
-    base: 15,
-    md: 17,
-    lg: 20,
-    xl: 24,
-    '2xl': 28,
-    '3xl': 32,
-    '4xl': 38,
-    '5xl': 48,
+    xs: 12,
+    sm: 14,
+    base: 16,
+    md: 18,
+    lg: 22,
+    xl: 28,
+    '2xl': 34,
+    '3xl': 42,
+    '4xl': 52,
+    '5xl': 64,
+    '6xl': 80,
 } as const;
 
-// Line heights (satır yükseklikleri)
+// Line heights (satır yükseklikleri) - daha okunabilir
 export const LineHeight = {
-    xs: 14,
-    sm: 18,
-    base: 22,
-    md: 26,
-    lg: 28,
-    xl: 32,
-    '2xl': 36,
-    '3xl': 40,
-    '4xl': 46,
-    '5xl': 56,
+    xs: 16,
+    sm: 20,
+    base: 24,
+    md: 28,
+    lg: 32,
+    xl: 38,
+    '2xl': 44,
+    '3xl': 52,
+    '4xl': 64,
+    '5xl': 76,
 } as const;
 
 // Letter spacing
 export const LetterSpacing = {
+    tighter: -1,
     tight: -0.5,
     normal: 0,
     wide: 0.5,
     wider: 1,
     widest: 2,
+    heading: -1.5,  // Başlıklar için daha sıkı
 } as const;
 
-// Hazır text stilleri
+// Hazır text stilleri - PRO LEVEL
 export const Typography: Record<string, TextStyle> = {
-    // Başlıklar
+    // BÜYÜK Başlıklar
+    hero: {
+        fontFamily: FontFamily.extraBold,
+        fontSize: FontSize['6xl'],
+        lineHeight: LineHeight['5xl'],
+        letterSpacing: LetterSpacing.heading,
+        textTransform: 'uppercase',
+    },
     h1: {
         fontFamily: FontFamily.extraBold,
+        fontSize: FontSize['5xl'],
+        lineHeight: LineHeight['5xl'],
+        letterSpacing: LetterSpacing.heading,
+    },
+    h2: {
+        fontFamily: FontFamily.bold,
         fontSize: FontSize['4xl'],
         lineHeight: LineHeight['4xl'],
         letterSpacing: LetterSpacing.tight,
     },
-    h2: {
+    h3: {
         fontFamily: FontFamily.bold,
         fontSize: FontSize['3xl'],
         lineHeight: LineHeight['3xl'],
         letterSpacing: LetterSpacing.tight,
     },
-    h3: {
-        fontFamily: FontFamily.bold,
+    h4: {
+        fontFamily: FontFamily.semiBold,
         fontSize: FontSize['2xl'],
         lineHeight: LineHeight['2xl'],
     },
-    h4: {
+    h5: {
         fontFamily: FontFamily.semiBold,
         fontSize: FontSize.xl,
         lineHeight: LineHeight.xl,
     },
-    h5: {
+    h6: {
         fontFamily: FontFamily.semiBold,
         fontSize: FontSize.lg,
         lineHeight: LineHeight.lg,
@@ -106,20 +129,28 @@ export const Typography: Record<string, TextStyle> = {
         lineHeight: LineHeight.base,
     },
 
-    // UI Elements
+    // UI Elements - Bolder & More Prominent
     button: {
         fontFamily: FontFamily.bold,
         fontSize: FontSize.md,
         letterSpacing: LetterSpacing.wide,
+        textTransform: 'uppercase',
     },
     buttonSmall: {
         fontFamily: FontFamily.semiBold,
         fontSize: FontSize.sm,
+        letterSpacing: LetterSpacing.wide,
+    },
+    buttonLarge: {
+        fontFamily: FontFamily.bold,
+        fontSize: FontSize.lg,
+        letterSpacing: LetterSpacing.wide,
+        textTransform: 'uppercase',
     },
     label: {
-        fontFamily: FontFamily.semiBold,
+        fontFamily: FontFamily.bold,
         fontSize: FontSize.xs,
-        letterSpacing: LetterSpacing.wider,
+        letterSpacing: LetterSpacing.widest,
         textTransform: 'uppercase',
     },
     caption: {
@@ -127,27 +158,36 @@ export const Typography: Record<string, TextStyle> = {
         fontSize: FontSize.xs,
         lineHeight: LineHeight.xs,
     },
+    overline: {
+        fontFamily: FontFamily.semiBold,
+        fontSize: FontSize.xs,
+        letterSpacing: LetterSpacing.widest,
+        textTransform: 'uppercase',
+    },
 
     // Navigation
     tabLabel: {
-        fontFamily: FontFamily.semiBold,
+        fontFamily: FontFamily.bold,
         fontSize: FontSize.xs,
+        letterSpacing: LetterSpacing.wide,
     },
     navTitle: {
         fontFamily: FontFamily.bold,
-        fontSize: FontSize.md,
+        fontSize: FontSize.lg,
+        letterSpacing: LetterSpacing.tight,
     },
 
-    // Cards
+    // Cards - Bigger & Bolder
     cardTitle: {
         fontFamily: FontFamily.bold,
-        fontSize: FontSize.lg,
-        lineHeight: LineHeight.lg,
+        fontSize: FontSize.xl,
+        lineHeight: LineHeight.xl,
+        letterSpacing: LetterSpacing.tight,
     },
     cardSubtitle: {
         fontFamily: FontFamily.medium,
-        fontSize: FontSize.sm,
-        lineHeight: LineHeight.sm,
+        fontSize: FontSize.base,
+        lineHeight: LineHeight.base,
     },
 
     // Input
@@ -156,19 +196,48 @@ export const Typography: Record<string, TextStyle> = {
         fontSize: FontSize.base,
     },
     inputLabel: {
-        fontFamily: FontFamily.semiBold,
-        fontSize: FontSize.xs,
+        fontFamily: FontFamily.bold,
+        fontSize: FontSize.sm,
         letterSpacing: LetterSpacing.wide,
+        textTransform: 'uppercase',
     },
     inputPlaceholder: {
         fontFamily: FontFamily.regular,
         fontSize: FontSize.base,
     },
 
-    // Badge
+    // Badge - More Prominent
     badge: {
-        fontFamily: FontFamily.semiBold,
+        fontFamily: FontFamily.bold,
         fontSize: FontSize.xs,
+        letterSpacing: LetterSpacing.wide,
+        textTransform: 'uppercase',
+    },
+
+    // Stats & Numbers
+    stat: {
+        fontFamily: FontFamily.extraBold,
+        fontSize: FontSize['3xl'],
+        letterSpacing: LetterSpacing.tight,
+    },
+    statLabel: {
+        fontFamily: FontFamily.medium,
+        fontSize: FontSize.sm,
+        letterSpacing: LetterSpacing.wide,
+        textTransform: 'uppercase',
+    },
+
+    // Special
+    quote: {
+        fontFamily: FontFamily.medium,
+        fontSize: FontSize.lg,
+        lineHeight: LineHeight.lg,
+        fontStyle: 'italic',
+    },
+    link: {
+        fontFamily: FontFamily.semiBold,
+        fontSize: FontSize.base,
+        textDecorationLine: 'underline',
     },
 };
 

@@ -10,6 +10,7 @@ export { GradientButton } from './ui/GradientButton';
 export { Header } from './ui/Header';
 export { Badge, CategoryBadge, StatusBadge } from './ui/Badge';
 export { TabBar, FloatingActionButton } from './ui/TabBar';
+export { BrandLogo } from './ui/BrandLogo';
 
 // Form Components
 export { Input, SearchInput } from './forms/Input';
@@ -22,3 +23,6 @@ export type { Project } from './cards/ProjectCard';
 // Chat Components
 export { MessageBubble, DateSeparator, SystemMessage } from './chat/MessageBubble';
 export type { Message } from './chat/MessageBubble';
+
+// Modals
+export { NewProjectModal } from './modals/NewProjectModal';

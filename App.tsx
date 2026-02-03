@@ -1,7 +1,7 @@
 /**
  * ProjectMatch - App Entry Point
  * 
- * Font yükleme, SafeArea provider, Navigation container.
+ * ThemeProvider, SafeArea, Navigation container.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -9,12 +9,27 @@ import { StatusBar, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
-import * as Font from 'expo-font';
 import { AppNavigator } from './src/navigation/AppNavigator';
-import { Colors } from './src/theme';
+import { ThemeProvider, useTheme } from './src/context';
+import { getColors } from './src/theme';
 
 // Splash ekranını uygulama hazır olana kadar tut
 SplashScreen.preventAutoHideAsync();
+
+function AppContent() {
+    const { isDarkMode } = useTheme();
+    const Colors = getColors(isDarkMode);
+
+    return (
+        <View style={[styles.container, { backgroundColor: Colors.background.primary }]}>
+            <StatusBar
+                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+                backgroundColor={Colors.powerNavy}
+            />
+            <AppNavigator />
+        </View>
+    );
+}
 
 export default function App() {
     const [appIsReady, setAppIsReady] = useState(false);
@@ -22,16 +37,9 @@ export default function App() {
     useEffect(() => {
         async function prepare() {
             try {
-                // Font'ları yükle
-                await Font.loadAsync({
-                    'PlusJakartaSans-Regular': require('./assets/fonts/PlusJakartaSans-Regular.ttf'),
-                    'PlusJakartaSans-Medium': require('./assets/fonts/PlusJakartaSans-Medium.ttf'),
-                    'PlusJakartaSans-SemiBold': require('./assets/fonts/PlusJakartaSans-SemiBold.ttf'),
-                    'PlusJakartaSans-Bold': require('./assets/fonts/PlusJakartaSans-Bold.ttf'),
-                    'PlusJakartaSans-ExtraBold': require('./assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
-                });
+                // Initialization
             } catch (e) {
-                console.warn('Font loading error:', e);
+                console.warn('App preparation error:', e);
             } finally {
                 setAppIsReady(true);
             }
@@ -51,12 +59,11 @@ export default function App() {
     }
 
     return (
-        <GestureHandlerRootView style={styles.container}>
+        <GestureHandlerRootView style={styles.container} onLayout={onLayoutRootView}>
             <SafeAreaProvider>
-                <View style={styles.container} onLayout={onLayoutRootView}>
-                    <StatusBar barStyle="light-content" backgroundColor={Colors.powerNavy} />
-                    <AppNavigator />
-                </View>
+                <ThemeProvider>
+                    <AppContent />
+                </ThemeProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>
     );
@@ -65,6 +72,5 @@ export default function App() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
 });

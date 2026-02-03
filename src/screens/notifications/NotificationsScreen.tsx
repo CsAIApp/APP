@@ -27,6 +27,10 @@ interface Notification {
     isRead: boolean;
     avatar?: string;
     projectName?: string;
+    projectId?: string;
+    projectCategory?: string;
+    technologies?: string[];
+    ownerName?: string;
 }
 
 const notifications: Notification[] = [
@@ -55,6 +59,10 @@ const notifications: Notification[] = [
         description: '"AI Health Check" projesi için yaptığın başvuru onaylandı!',
         time: 'Dün, 14:20',
         isRead: true,
+        projectId: 'proj1',
+        projectCategory: 'ai',
+        technologies: ['Python', 'TensorFlow', 'React'],
+        ownerName: 'Selin Demir',
     },
     {
         id: '4',
@@ -63,6 +71,9 @@ const notifications: Notification[] = [
         description: '"Fintech Bridge" projesi ekibi şu an için dolu. Diğer fırsatlara göz at!',
         time: 'Dün, 09:12',
         isRead: true,
+        projectId: 'proj2',
+        projectCategory: 'yazilim',
+        technologies: ['Node.js', 'React', 'PostgreSQL'],
     },
     {
         id: '5',
@@ -101,11 +112,15 @@ const groupNotificationsByDate = (items: Notification[]) => {
 interface NotificationsScreenProps {
     onNotificationPress: (notification: Notification) => void;
     onMarkAllRead: () => void;
+    onSimilarProjects?: (category: string, technologies: string[]) => void;
+    onContactOwner?: (projectId: string, ownerName: string) => void;
 }
 
 export function NotificationsScreen({
     onNotificationPress,
     onMarkAllRead,
+    onSimilarProjects,
+    onContactOwner,
 }: NotificationsScreenProps) {
     const insets = useSafeAreaInsets();
     const sections = groupNotificationsByDate(notifications);
@@ -121,8 +136,21 @@ export function NotificationsScreen({
         return icons[type];
     };
 
+    const handleSimilarProjects = (category: string, technologies: string[]) => {
+        if (onSimilarProjects) {
+            onSimilarProjects(category, technologies);
+        }
+    };
+
+    const handleContactOwner = (projectId: string, ownerName: string) => {
+        if (onContactOwner) {
+            onContactOwner(projectId, ownerName);
+        }
+    };
+
     const renderNotification = ({ item }: { item: Notification }) => {
         const icon = getNotificationIcon(item.type);
+        const hasActions = item.type === 'accepted' || item.type === 'rejected';
 
         return (
             <TouchableOpacity
@@ -147,6 +175,30 @@ export function NotificationsScreen({
                                 {item.description}
                             </Text>
                             <Text style={styles.notificationTime}>{item.time}</Text>
+
+                            {/* Action Buttons for accepted/rejected */}
+                            {hasActions && (
+                                <View style={styles.actionButtons}>
+                                    {item.type === 'accepted' && item.ownerName && (
+                                        <TouchableOpacity
+                                            style={styles.actionButtonPrimary}
+                                            onPress={() => handleContactOwner(item.projectId || '', item.ownerName || '')}
+                                        >
+                                            <Ionicons name="chatbubble" size={14} color={Colors.powerDark} />
+                                            <Text style={styles.actionButtonPrimaryText}>İletişime Geç</Text>
+                                        </TouchableOpacity>
+                                    )}
+                                    {item.projectCategory && item.technologies && (
+                                        <TouchableOpacity
+                                            style={styles.actionButtonSecondary}
+                                            onPress={() => handleSimilarProjects(item.projectCategory || '', item.technologies || [])}
+                                        >
+                                            <Ionicons name="search" size={14} color={Colors.powerOrange} />
+                                            <Text style={styles.actionButtonSecondaryText}>Benzer Projeler</Text>
+                                        </TouchableOpacity>
+                                    )}
+                                </View>
+                            )}
                         </View>
                         {!item.isRead && <View style={styles.unreadDot} />}
                     </View>
@@ -271,5 +323,42 @@ const styles = StyleSheet.create({
         color: Colors.text.muted,
         textAlign: 'center',
         marginTop: Spacing.xl,
+    },
+    // Action button styles
+    actionButtons: {
+        flexDirection: 'row',
+        gap: Spacing.sm,
+        marginTop: Spacing.md,
+        flexWrap: 'wrap',
+    },
+    actionButtonPrimary: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: Colors.powerOrange,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: 6,
+        borderRadius: BorderRadius.full,
+    },
+    actionButtonPrimaryText: {
+        ...Typography.caption,
+        color: Colors.powerDark,
+        fontWeight: '600',
+    },
+    actionButtonSecondary: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: Colors.glass.background,
+        borderWidth: 1,
+        borderColor: Colors.powerOrange,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: 6,
+        borderRadius: BorderRadius.full,
+    },
+    actionButtonSecondaryText: {
+        ...Typography.caption,
+        color: Colors.powerOrange,
+        fontWeight: '600',
     },
 });

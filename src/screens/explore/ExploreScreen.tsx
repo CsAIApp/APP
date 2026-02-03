@@ -24,7 +24,8 @@ import {
     ProjectCard,
     type Project,
 } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, Gradients, Typography, Spacing, BorderRadius, getColors } from '@/theme';
+import { useTheme } from '@/context';
 
 // AI Önerileri
 const aiRecommendations: Project[] = [
@@ -55,25 +56,89 @@ const popularProjects: Array<{ id: string; title: string; category: string; memb
     { id: 'p3', title: 'AR Kampüs Turu', category: 'AR/VR', members: 8 },
 ];
 
+// All browsable projects for filtering
+const allProjects: Project[] = [
+    ...aiRecommendations,
+    {
+        id: 'proj1',
+        title: 'E-commerce Platform',
+        description: 'Modern bir e-ticaret platformu geliştiriyoruz.',
+        category: 'yazilim',
+        technologies: ['React', 'Node.js', 'MongoDB'],
+        owner: { name: 'Ali Kaya' },
+        postedAt: '1 gün önce',
+    },
+    {
+        id: 'proj2',
+        title: 'UI/UX Redesign',
+        description: 'Mobil uygulama için yeniden tasarım projesi.',
+        category: 'tasarim',
+        technologies: ['Figma', 'Adobe XD'],
+        owner: { name: 'Zeynep Yıldız' },
+        postedAt: '2 gün önce',
+    },
+    {
+        id: 'proj3',
+        title: 'Social Media Campaign',
+        description: 'Startup için sosyal medya pazarlama kampanyası.',
+        category: 'pazarlama',
+        technologies: ['Marketing', 'Social Media'],
+        owner: { name: 'Mehmet Öz' },
+        postedAt: '3 gün önce',
+    },
+    {
+        id: 'proj4',
+        title: 'AI Health Check',
+        description: 'Sağlık verilerini analiz eden yapay zeka projesi.',
+        category: 'ai',
+        technologies: ['Python', 'TensorFlow', 'React'],
+        owner: { name: 'Selin Demir' },
+        postedAt: '1 hafta önce',
+    },
+    {
+        id: 'proj5',
+        title: 'Fintech Bridge',
+        description: 'Finans teknolojileri için köprü platformu.',
+        category: 'yazilim',
+        technologies: ['Node.js', 'React', 'PostgreSQL'],
+        owner: { name: 'Can Yılmaz' },
+        postedAt: '5 gün önce',
+    },
+];
+
 interface ExploreScreenProps {
     onProjectPress: (project: Project) => void;
     onFilterPress: () => void;
     onSearchSubmit: (query: string) => void;
+    initialFilters?: {
+        category?: string;
+        technologies?: string[];
+    };
 }
 
 export function ExploreScreen({
     onProjectPress,
     onFilterPress,
     onSearchSubmit,
+    initialFilters,
 }: ExploreScreenProps) {
     const insets = useSafeAreaInsets();
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedFilters, setSelectedFilters] = useState<string[]>(['yazilim']);
+    const [selectedFilters, setSelectedFilters] = useState<string[]>(
+        initialFilters?.category ? [initialFilters.category] : []
+    );
+    const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>(
+        initialFilters?.technologies || []
+    );
+    const [filteredProjects, setFilteredProjects] = useState<Project[]>(allProjects);
+    const [isFiltersApplied, setIsFiltersApplied] = useState(false);
 
     const filterOptions = [
         { id: 'yazilim', label: 'Yazılım', icon: 'code-slash' as const },
         { id: 'tasarim', label: 'Tasarım', icon: 'color-palette' as const },
         { id: 'pazarlama', label: 'Pazarlama', icon: 'megaphone' as const },
+        { id: 'mobil', label: 'Mobil', icon: 'phone-portrait' as const },
+        { id: 'ai', label: 'Yapay Zeka', icon: 'hardware-chip' as const },
     ];
 
     const toggleFilter = (id: string) => {
@@ -81,6 +146,57 @@ export function ExploreScreen({
             prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
         );
     };
+
+    // Apply filters function
+    const applyFilters = () => {
+        let results = allProjects;
+
+        // Filter by category
+        if (selectedFilters.length > 0) {
+            results = results.filter((p) => selectedFilters.includes(p.category));
+        }
+
+        // Filter by technologies
+        if (selectedTechnologies.length > 0) {
+            results = results.filter((p) =>
+                p.technologies.some((tech) =>
+                    selectedTechnologies.some((selectedTech) =>
+                        tech.toLowerCase().includes(selectedTech.toLowerCase())
+                    )
+                )
+            );
+        }
+
+        // Filter by search query
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase();
+            results = results.filter(
+                (p) =>
+                    p.title.toLowerCase().includes(query) ||
+                    p.description.toLowerCase().includes(query) ||
+                    p.technologies.some((t) => t.toLowerCase().includes(query))
+            );
+        }
+
+        setFilteredProjects(results);
+        setIsFiltersApplied(true);
+    };
+
+    // Clear filters
+    const clearFilters = () => {
+        setSelectedFilters([]);
+        setSelectedTechnologies([]);
+        setSearchQuery('');
+        setFilteredProjects(allProjects);
+        setIsFiltersApplied(false);
+    };
+
+    // Apply initial filters on mount
+    React.useEffect(() => {
+        if (initialFilters?.category || initialFilters?.technologies?.length) {
+            applyFilters();
+        }
+    }, []);
 
     return (
         <View style={styles.container}>
@@ -90,7 +206,7 @@ export function ExploreScreen({
                         <Text style={styles.title}>Sana Özel</Text>
                         <Text style={styles.titleHighlight}>Projeler</Text>
                     </View>
-                    <TouchableOpacity onPress={onFilterPress} style={styles.clearButton}>
+                    <TouchableOpacity onPress={clearFilters} style={styles.clearButton}>
                         <Text style={styles.clearText}>Temizle</Text>
                     </TouchableOpacity>
                 </View>
@@ -101,7 +217,10 @@ export function ExploreScreen({
                         placeholder="Proje veya yetenek ara..."
                         value={searchQuery}
                         onChangeText={setSearchQuery}
-                        onSubmitEditing={() => onSearchSubmit(searchQuery)}
+                        onSubmitEditing={() => {
+                            applyFilters();
+                            onSearchSubmit(searchQuery);
+                        }}
                     />
                 </View>
             </LinearGradient>
@@ -116,7 +235,11 @@ export function ExploreScreen({
                     <Text style={styles.sectionLabel}>Filtrele</Text>
 
                     {/* Category Filters */}
-                    <View style={styles.filterRow}>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.filterRow}
+                    >
                         {filterOptions.map((filter) => (
                             <TouchableOpacity
                                 key={filter.id}
@@ -145,7 +268,7 @@ export function ExploreScreen({
                                 </View>
                             </TouchableOpacity>
                         ))}
-                    </View>
+                    </ScrollView>
 
                     {/* Duration Filter */}
                     <View style={styles.dropdownRow}>
@@ -161,11 +284,53 @@ export function ExploreScreen({
                     </View>
 
                     {/* Apply Filter Button */}
-                    <TouchableOpacity style={styles.applyButton} activeOpacity={0.8}>
+                    <TouchableOpacity style={styles.applyButton} activeOpacity={0.8} onPress={applyFilters}>
                         <Ionicons name="options" size={18} color={Colors.text.primary} />
                         <Text style={styles.applyButtonText}>Filtreleri Uygula</Text>
                     </TouchableOpacity>
                 </View>
+
+                {/* Filtered Results Section - Only show when filters are applied */}
+                {isFiltersApplied && (
+                    <View style={styles.section}>
+                        <View style={styles.sectionHeader}>
+                            <View style={styles.sectionTitleRow}>
+                                <Ionicons name="filter" size={18} color={Colors.powerGold} />
+                                <Text style={styles.sectionTitle}>Filtrelenmiş Sonuçlar ({filteredProjects.length})</Text>
+                            </View>
+                        </View>
+
+                        {filteredProjects.length === 0 ? (
+                            <GlassCard padding="lg" style={styles.emptyCard}>
+                                <Ionicons name="search-outline" size={40} color={Colors.text.muted} />
+                                <Text style={styles.emptyText}>Sonuç bulunamadı</Text>
+                                <Text style={styles.emptySubtext}>Farklı filtreler deneyin</Text>
+                            </GlassCard>
+                        ) : (
+                            filteredProjects.map((project) => (
+                                <TouchableOpacity
+                                    key={project.id}
+                                    activeOpacity={0.8}
+                                    onPress={() => onProjectPress(project)}
+                                >
+                                    <GlassCard style={styles.popularCard} padding="md">
+                                        <View style={styles.popularContent}>
+                                            <View style={styles.popularInfo}>
+                                                <Text style={styles.popularTitle}>{project.title}</Text>
+                                                <Text style={styles.projectDescription} numberOfLines={1}>{project.description}</Text>
+                                                <View style={styles.techTags}>
+                                                    {project.technologies.slice(0, 2).map((tech, i) => (
+                                                        <Badge key={i} label={tech} size="sm" variant="skill" />
+                                                    ))}
+                                                </View>
+                                            </View>
+                                        </View>
+                                    </GlassCard>
+                                </TouchableOpacity>
+                            ))
+                        )}
+                    </View>
+                )}
 
                 {/* AI Recommendations */}
                 <View style={styles.section}>
@@ -435,5 +600,27 @@ const styles = StyleSheet.create({
     popularMembers: {
         ...Typography.caption,
         color: Colors.text.muted,
+    },
+    // Empty state styles for filtered results
+    emptyCard: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: Spacing.md,
+    },
+    emptyText: {
+        ...Typography.bodyMedium,
+        color: Colors.text.secondary,
+        marginTop: Spacing.md,
+    },
+    emptySubtext: {
+        ...Typography.caption,
+        color: Colors.text.muted,
+        marginTop: Spacing.xs,
+    },
+    projectDescription: {
+        ...Typography.caption,
+        color: Colors.text.tertiary,
+        marginTop: 2,
+        marginBottom: Spacing.xs,
     },
 });

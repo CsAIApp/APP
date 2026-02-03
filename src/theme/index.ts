@@ -9,9 +9,9 @@ export * from './typography';
 export * from './spacing';
 
 // Convenience re-exports
-import { Colors, Gradients } from './colors';
+import { Colors, Gradients, getColors, Neutral, Orange, Blue, Gold } from './colors';
 import { Typography, FontFamily, FontSize } from './typography';
-import { Spacing, BorderRadius, Shadows, ComponentSize, ScreenPadding } from './spacing';
+import { Spacing, BorderRadius, Shadows, ComponentSize, ScreenPadding, AnimationDuration } from './spacing';
 
 export const theme = {
     colors: Colors,
@@ -24,6 +24,14 @@ export const theme = {
     shadows: Shadows,
     components: ComponentSize,
     screen: ScreenPadding,
+    animations: AnimationDuration,
+    scales: {
+        neutral: Neutral,
+        orange: Orange,
+        blue: Blue,
+        gold: Gold,
+    },
+    getColors,
 } as const;
 
 export type Theme = typeof theme;

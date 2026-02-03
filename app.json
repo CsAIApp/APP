@@ -1,38 +1,38 @@
 {
-    "expo": {
-        "name": "ProjectMatch",
-        "slug": "projectmatch",
-        "version": "1.0.0",
-        "orientation": "portrait",
-        "icon": "./assets/icon.png",
-        "userInterfaceStyle": "dark",
-        "scheme": "projectmatch",
-        "splash": {
-            "image": "./assets/splash.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#004577"
-        },
-        "assetBundlePatterns": [
-            "**/*"
-        ],
-        "ios": {
-            "supportsTablet": true,
-            "bundleIdentifier": "com.projectmatch.app",
-            "buildNumber": "1"
-        },
-        "android": {
-            "adaptiveIcon": {
-                "foregroundImage": "./assets/adaptive-icon.png",
-                "backgroundColor": "#004577"
-            },
-            "package": "com.projectmatch.app",
-            "versionCode": 1
-        },
-        "plugins": [
-            "expo-font"
-        ],
-        "experiments": {
-            "typedRoutes": true
-        }
+  "expo": {
+    "name": "ProjectMatch",
+    "slug": "projectmatch",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/logo.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "projectmatch",
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#001829"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.projectmatch.app",
+      "buildNumber": "1"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#001829"
+      },
+      "package": "com.projectmatch.app",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
+  }
 }

@@ -13,11 +13,13 @@ import {
     ScrollView,
     TouchableOpacity,
     Switch,
+    Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassCard } from '@/components';
-import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, getColors, Typography, Spacing, BorderRadius } from '@/theme';
+import { useTheme } from '@/context';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -56,9 +58,11 @@ export function SettingsScreen({
     onPrivacy,
 }: SettingsScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode, toggleTheme } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
     const [newProjectNotif, setNewProjectNotif] = useState(true);
     const [messageNotif, setMessageNotif] = useState(true);
-    const [darkMode, setDarkMode] = useState(false);
 
     const sections: SettingSection[] = [
         {
@@ -105,11 +109,17 @@ export function SettingsScreen({
             items: [
                 {
                     id: 'dark-mode',
-                    icon: 'moon-outline',
+                    icon: isDarkMode ? 'moon' : 'sunny-outline',
                     label: 'Karanlık Mod',
                     hasSwitch: true,
-                    switchValue: darkMode,
-                    onToggle: setDarkMode,
+                    switchValue: isDarkMode,
+                    onToggle: () => {
+                        toggleTheme();
+                        Alert.alert(
+                            'Tema Değiştirildi',
+                            isDarkMode ? 'Aydınlık mod aktif' : 'Karanlık mod aktif'
+                        );
+                    },
                 },
                 {
                     id: 'privacy',
