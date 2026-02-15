@@ -3,6 +3,7 @@
  * 
  * Email ve şifre ile giriş formu.
  * Google, LinkedIn, Apple ile hızlı giriş.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -19,7 +20,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassCard, GradientButton, Input } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
+import { Colors, Gradients, Typography, Spacing, BorderRadius, Shadows, getColors } from '@/theme';
+import { useTheme } from '@/context';
 
 interface LoginScreenProps {
     onBack?: () => void;
@@ -41,6 +43,9 @@ export function LoginScreen({
     onApple,
 }: LoginScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -55,11 +60,22 @@ export function LoginScreen({
         }
     };
 
+    // Light mode için farklı gradient
+    const backgroundGradient = isDarkMode
+        ? ['#004577', '#002b4a'] as const
+        : ['#FFFFFF', '#F0F4F8'] as const;
+
     return (
-        <LinearGradient colors={['#004577', '#002b4a']} style={styles.container}>
+        <LinearGradient colors={backgroundGradient} style={styles.container}>
             {/* Background Glows */}
-            <View style={styles.glowBlue} />
-            <View style={styles.glowOrange} />
+            <View style={[
+                styles.glowBlue,
+                { backgroundColor: isDarkMode ? Colors.powerBlue : '#DBEAFE' }
+            ]} />
+            <View style={[
+                styles.glowOrange,
+                { backgroundColor: isDarkMode ? Colors.powerOrange : '#FFEDD5' }
+            ]} />
 
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -75,43 +91,59 @@ export function LoginScreen({
                 >
                     {/* Logo */}
                     <View style={styles.logoContainer}>
-                        <View style={styles.logoBox}>
+                        <View style={[
+                            styles.logoBox,
+                            {
+                                backgroundColor: isDarkMode ? Colors.powerBlue : '#E0F2FE',
+                                borderColor: themeColors.glass.border,
+                            }
+                        ]}>
                             <View style={styles.logoOverlay} />
                             <Ionicons name="rocket" size={32} color={Colors.powerGold} />
                         </View>
-                        <Text style={styles.welcomeTitle}>Hoşgeldin</Text>
-                        <Text style={styles.welcomeSubtitle}>Power dünyasına giriş yap</Text>
+                        <Text style={[styles.welcomeTitle, { color: themeColors.text.primary }]}>
+                            Hoşgeldin
+                        </Text>
+                        <Text style={[styles.welcomeSubtitle, { color: themeColors.text.secondary }]}>
+                            Power dünyasına giriş yap
+                        </Text>
                     </View>
 
                     {/* Social Buttons */}
                     <View style={styles.socialButtons}>
                         <TouchableOpacity onPress={onGoogle} activeOpacity={0.8}>
                             <GlassCard style={styles.socialButton} padding="md">
-                                <Ionicons name="logo-google" size={20} color={Colors.text.primary} style={styles.socialIcon} />
-                                <Text style={styles.socialText}>Google ile devam et</Text>
+                                <Ionicons name="logo-google" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
+                                <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
+                                    Google ile devam et
+                                </Text>
                             </GlassCard>
                         </TouchableOpacity>
 
                         <TouchableOpacity onPress={onLinkedIn} activeOpacity={0.8}>
                             <GlassCard style={styles.socialButton} padding="md">
-                                <Ionicons name="logo-linkedin" size={20} color={Colors.text.primary} style={styles.socialIcon} />
-                                <Text style={styles.socialText}>LinkedIn ile devam et</Text>
+                                <Ionicons name="logo-linkedin" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
+                                <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
+                                    LinkedIn ile devam et
+                                </Text>
                             </GlassCard>
                         </TouchableOpacity>
 
                         <TouchableOpacity onPress={onApple} activeOpacity={0.8}>
                             <GlassCard style={styles.socialButton} padding="md">
-                                <Ionicons name="logo-apple" size={20} color={Colors.text.primary} style={styles.socialIcon} />
-                                <Text style={styles.socialText}>Apple ile devam et</Text>
+                                <Ionicons name="logo-apple" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
+                                <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
+                                    Apple ile devam et
+                                </Text>
                             </GlassCard>
                         </TouchableOpacity>
                     </View>
 
                     {/* Divider */}
                     <View style={styles.divider}>
-                        <View style={styles.dividerLine} />
-                        <Text style={styles.dividerText}>veya</Text>
-                        <View style={styles.dividerLine} />
+                        <View style={[styles.dividerLine, { backgroundColor: themeColors.glass.border }]} />
+                        <Text style={[styles.dividerText, { color: themeColors.text.muted }]}>veya</Text>
+                        <View style={[styles.dividerLine, { backgroundColor: themeColors.glass.border }]} />
                     </View>
 
                     {/* Form */}
@@ -137,7 +169,9 @@ export function LoginScreen({
                                 onChangeText={setPassword}
                             />
                             <TouchableOpacity onPress={onForgotPassword} style={styles.forgotButton}>
-                                <Text style={styles.forgotText}>Şifremi Unuttum?</Text>
+                                <Text style={[styles.forgotText, { color: themeColors.text.muted }]}>
+                                    Şifremi Unuttum?
+                                </Text>
                             </TouchableOpacity>
                         </View>
 
@@ -152,7 +186,9 @@ export function LoginScreen({
 
                     {/* Register Link */}
                     <View style={styles.registerContainer}>
-                        <Text style={styles.registerText}>Hesabın yok mu?</Text>
+                        <Text style={[styles.registerText, { color: themeColors.text.muted }]}>
+                            Hesabın yok mu?
+                        </Text>
                         <TouchableOpacity onPress={onRegister}>
                             <Text style={styles.registerLink}> Kayıt Ol</Text>
                         </TouchableOpacity>
@@ -174,8 +210,7 @@ const styles = StyleSheet.create({
         width: '70%',
         height: '50%',
         borderRadius: 999,
-        backgroundColor: Colors.powerBlue,
-        opacity: 0.15,
+        opacity: 0.3,
     },
     glowOrange: {
         position: 'absolute',
@@ -184,8 +219,7 @@ const styles = StyleSheet.create({
         width: '50%',
         height: '50%',
         borderRadius: 999,
-        backgroundColor: Colors.powerOrange,
-        opacity: 0.1,
+        opacity: 0.25,
     },
     keyboardView: {
         flex: 1,
@@ -203,14 +237,11 @@ const styles = StyleSheet.create({
         width: 64,
         height: 64,
         borderRadius: BorderRadius.lg,
-        backgroundColor: Colors.powerBlue,
         borderWidth: 1,
-        borderColor: Colors.glass.border,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: Spacing.base,
         ...Shadows.md,
-        shadowColor: Colors.powerBlue,
         position: 'relative',
         overflow: 'hidden',
     },
@@ -220,12 +251,10 @@ const styles = StyleSheet.create({
     },
     welcomeTitle: {
         ...Typography.h3,
-        color: Colors.text.primary,
         marginBottom: Spacing.xs,
     },
     welcomeSubtitle: {
         ...Typography.body,
-        color: Colors.text.secondary,
     },
     socialButtons: {
         gap: Spacing.md,
@@ -243,7 +272,6 @@ const styles = StyleSheet.create({
     },
     socialText: {
         ...Typography.bodySmall,
-        color: Colors.text.primary,
         fontWeight: '600',
     },
     divider: {
@@ -254,11 +282,9 @@ const styles = StyleSheet.create({
     dividerLine: {
         flex: 1,
         height: 1,
-        backgroundColor: Colors.glass.border,
     },
     dividerText: {
         ...Typography.caption,
-        color: Colors.text.muted,
         paddingHorizontal: Spacing.md,
         textTransform: 'uppercase',
         letterSpacing: 1,
@@ -275,7 +301,6 @@ const styles = StyleSheet.create({
     },
     forgotText: {
         ...Typography.caption,
-        color: Colors.text.muted,
     },
     registerContainer: {
         flexDirection: 'row',
@@ -285,7 +310,6 @@ const styles = StyleSheet.create({
     },
     registerText: {
         ...Typography.body,
-        color: Colors.text.muted,
     },
     registerLink: {
         ...Typography.body,

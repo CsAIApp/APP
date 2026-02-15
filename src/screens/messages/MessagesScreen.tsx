@@ -2,6 +2,7 @@
  * MessagesScreen
  * 
  * Mesajlar listesi - Home navbar'dan erişilir.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -15,7 +16,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassCard, UserAvatar, SearchInput } from '@/components';
-import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, getColors, Typography, Spacing, BorderRadius } from '@/theme';
+import { useTheme } from '@/context';
 
 interface Conversation {
     id: string;
@@ -92,6 +94,8 @@ export function MessagesScreen({
     onNewMessage,
 }: MessagesScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredConversations = searchQuery
@@ -115,15 +119,16 @@ export function MessagesScreen({
                 />
                 <View style={styles.conversationContent}>
                     <View style={styles.conversationHeader}>
-                        <Text style={styles.conversationName} numberOfLines={1}>
+                        <Text style={[styles.conversationName, { color: themeColors.text.primary }]} numberOfLines={1}>
                             {item.isGroup && (
-                                <Ionicons name="people" size={14} color={Colors.text.secondary} />
+                                <Ionicons name="people" size={14} color={themeColors.text.secondary} />
                             )}{' '}
                             {item.name}
                         </Text>
                         <Text
                             style={[
                                 styles.conversationTime,
+                                { color: themeColors.text.muted },
                                 item.unreadCount > 0 && styles.unreadTime,
                             ]}
                         >
@@ -131,7 +136,7 @@ export function MessagesScreen({
                         </Text>
                     </View>
                     <View style={styles.conversationFooter}>
-                        <Text style={styles.lastMessage} numberOfLines={1}>
+                        <Text style={[styles.lastMessage, { color: themeColors.text.secondary }]} numberOfLines={1}>
                             {item.lastMessage}
                         </Text>
                         {item.unreadCount > 0 && (
@@ -146,7 +151,7 @@ export function MessagesScreen({
     );
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             <Header
                 title="Mesajlar"
                 showBack
@@ -175,11 +180,11 @@ export function MessagesScreen({
                     { paddingBottom: insets.bottom + Spacing.xl },
                 ]}
                 showsVerticalScrollIndicator={false}
-                ItemSeparatorComponent={() => <View style={styles.separator} />}
+                ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: themeColors.glass.border }]} />}
                 ListEmptyComponent={
                     <View style={styles.emptyState}>
-                        <Ionicons name="chatbubbles-outline" size={48} color={Colors.text.muted} />
-                        <Text style={styles.emptyText}>Henüz mesajınız yok</Text>
+                        <Ionicons name="chatbubbles-outline" size={48} color={themeColors.text.muted} />
+                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Henüz mesajınız yok</Text>
                     </View>
                 }
             />
@@ -190,8 +195,8 @@ export function MessagesScreen({
                 onPress={onNewMessage}
                 activeOpacity={0.9}
             >
-                <Ionicons name="chatbubble" size={24} color={Colors.text.primary} />
-                <View style={styles.fabPlus}>
+                <Ionicons name="chatbubble" size={24} color={isDarkMode ? Colors.text.primary : '#FFFFFF'} />
+                <View style={[styles.fabPlus, { backgroundColor: isDarkMode ? Colors.text.primary : '#FFFFFF' }]}>
                     <Ionicons name="add" size={12} color={Colors.powerOrange} />
                 </View>
             </TouchableOpacity>
@@ -202,7 +207,6 @@ export function MessagesScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     searchContainer: {
         paddingHorizontal: Spacing.base,
@@ -228,13 +232,11 @@ const styles = StyleSheet.create({
     },
     conversationName: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         flex: 1,
         marginRight: Spacing.sm,
     },
     conversationTime: {
         ...Typography.caption,
-        color: Colors.text.muted,
     },
     unreadTime: {
         color: Colors.powerOrange,
@@ -247,7 +249,6 @@ const styles = StyleSheet.create({
     },
     lastMessage: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
         flex: 1,
         marginRight: Spacing.sm,
     },
@@ -262,13 +263,12 @@ const styles = StyleSheet.create({
     },
     unreadCount: {
         ...Typography.caption,
-        color: Colors.text.inverse,
+        color: '#FFFFFF',
         fontWeight: '700',
         fontSize: 11,
     },
     separator: {
         height: 1,
-        backgroundColor: Colors.glass.border,
         marginLeft: 60,
     },
     emptyState: {
@@ -279,7 +279,6 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         ...Typography.body,
-        color: Colors.text.muted,
     },
     fab: {
         position: 'absolute',
@@ -300,7 +299,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 8,
         right: 8,
-        backgroundColor: Colors.text.primary,
         borderRadius: 8,
         width: 16,
         height: 16,

@@ -3,13 +3,15 @@
  * 
  * Ekran başlığı bileşeni.
  * Geri butonu, başlık, ve aksiyon butonları ile.
+ * Light/Dark mode uyumlu.
  */
 
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Typography, Spacing, ComponentSize } from '@/theme';
+import { Colors, getColors, Typography, Spacing, ComponentSize } from '@/theme';
+import { useTheme } from '@/context';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -44,6 +46,8 @@ export function Header({
     titleComponent,
 }: HeaderProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
 
     const renderAction = (action: HeaderAction, index: number) => (
         <TouchableOpacity
@@ -55,7 +59,7 @@ export function Header({
             <Ionicons
                 name={action.icon}
                 size={24}
-                color={action.color || Colors.text.primary}
+                color={action.color || themeColors.text.primary}
             />
             {action.badge !== undefined && action.badge > 0 && (
                 <View style={styles.badge}>
@@ -69,12 +73,12 @@ export function Header({
 
     return (
         <>
-            <StatusBar barStyle="light-content" />
+            <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
             <View
                 style={[
                     styles.container,
                     { paddingTop: insets.top + Spacing.sm },
-                    !transparent && styles.solidBackground,
+                    !transparent && { backgroundColor: themeColors.background.primary },
                 ]}
             >
                 {/* Left Side */}
@@ -85,7 +89,7 @@ export function Header({
                             style={styles.backButton}
                             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                         >
-                            <Ionicons name="chevron-back" size={28} color={Colors.text.primary} />
+                            <Ionicons name="chevron-back" size={28} color={themeColors.text.primary} />
                         </TouchableOpacity>
                     )}
                     {leftAction && renderAction(leftAction, -1)}
@@ -98,12 +102,12 @@ export function Header({
                     ) : (
                         <View style={styles.titleWrapper}>
                             {title && (
-                                <Text style={styles.title} numberOfLines={1}>
+                                <Text style={[styles.title, { color: themeColors.text.primary }]} numberOfLines={1}>
                                     {title}
                                 </Text>
                             )}
                             {subtitle && (
-                                <Text style={styles.subtitle} numberOfLines={1}>
+                                <Text style={[styles.subtitle, { color: themeColors.text.secondary }]} numberOfLines={1}>
                                     {subtitle}
                                 </Text>
                             )}
@@ -128,9 +132,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.base,
         paddingBottom: Spacing.sm,
         minHeight: ComponentSize.headerHeight,
-    },
-    solidBackground: {
-        backgroundColor: Colors.background.primary,
     },
     leftContainer: {
         flexDirection: 'row',
@@ -169,11 +170,9 @@ const styles = StyleSheet.create({
     },
     title: {
         ...Typography.navTitle,
-        color: Colors.text.primary,
     },
     subtitle: {
         ...Typography.caption,
-        color: Colors.text.secondary,
         marginTop: 2,
     },
     badge: {
@@ -189,7 +188,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 4,
     },
     badgeText: {
-        color: Colors.text.inverse,
+        color: '#FFFFFF',
         fontSize: 10,
         fontWeight: '700',
     },

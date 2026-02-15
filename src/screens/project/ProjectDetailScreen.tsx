@@ -1,7 +1,8 @@
 /**
  * ProjectDetailScreen
  * 
- * Proje detay sayfası - Proje bilgileri, başvuru yapma
+ * Proje detay sayfası - Proje bilgileri, başvuru yapma.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -23,7 +24,8 @@ import {
     UserAvatar,
     GradientButton,
 } from '@/components';
-import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
+import { Colors, getColors, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
+import { useTheme } from '@/context';
 
 // Mock proje verisi
 const mockProjectDetail = {
@@ -71,10 +73,17 @@ export function ProjectDetailScreen({
     onShare,
 }: ProjectDetailScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const [isLiked, setIsLiked] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
 
     const project = mockProjectDetail;
+
+    // Light mode için farklı gradient
+    const headerGradient = isDarkMode
+        ? ['#0052A3', '#001829'] as const
+        : ['#FFFFFF', '#F0F4F8'] as const;
 
     const webEvents = Platform.OS === 'web' ? {
         onMouseEnter: () => setIsHovered(true),
@@ -82,8 +91,8 @@ export function ProjectDetailScreen({
     } : {};
 
     return (
-        <View style={styles.container}>
-            <LinearGradient colors={['#0052A3', '#001829']} style={styles.headerGradient}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+            <LinearGradient colors={headerGradient} style={styles.headerGradient}>
                 <Header
                     title=""
                     transparent
@@ -111,34 +120,34 @@ export function ProjectDetailScreen({
                         variant="premium"
                         size="md"
                     />
-                    <Text style={styles.title}>{project.title}</Text>
+                    <Text style={[styles.title, { color: themeColors.text.primary }]}>{project.title}</Text>
                     <View style={styles.metaRow}>
                         {project.isRemote && (
                             <View style={styles.metaItem}>
                                 <Ionicons name="globe-outline" size={18} color={Colors.powerCyan} />
-                                <Text style={styles.metaText}>Uzaktan</Text>
+                                <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>Uzaktan</Text>
                             </View>
                         )}
                         <View style={styles.metaItem}>
                             <Ionicons name="time-outline" size={18} color={Colors.powerGold} />
-                            <Text style={styles.metaText}>{project.duration}</Text>
+                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.duration}</Text>
                         </View>
                         <View style={styles.metaItem}>
                             <Ionicons name="people-outline" size={18} color={Colors.powerOrange} />
-                            <Text style={styles.metaText}>{project.applicationsCount} başvuru</Text>
+                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.applicationsCount} başvuru</Text>
                         </View>
                     </View>
                 </View>
 
                 {/* Description */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>PROJE AÇIKLAMASI</Text>
-                    <Text style={styles.description}>{project.description}</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>PROJE AÇIKLAMASI</Text>
+                    <Text style={[styles.description, { color: themeColors.text.secondary }]}>{project.description}</Text>
                 </View>
 
                 {/* Technologies */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>TEKNOLOJİLER</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>TEKNOLOJİLER</Text>
                     <View style={styles.techGrid}>
                         {project.technologies.map((tech, index) => (
                             <Badge key={index} label={tech} variant="skill" size="md" />
@@ -148,7 +157,7 @@ export function ProjectDetailScreen({
 
                 {/* Open Positions */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>AÇIK POZİSYONLAR</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>AÇIK POZİSYONLAR</Text>
                     {project.openPositions.map((position, index) => (
                         <GlassCard
                             key={index}
@@ -158,8 +167,8 @@ export function ProjectDetailScreen({
                         >
                             <View style={styles.positionRow}>
                                 <Ionicons name="briefcase-outline" size={20} color={Colors.powerOrange} />
-                                <Text style={styles.positionText}>{position}</Text>
-                                <Ionicons name="chevron-forward" size={20} color={Colors.text.muted} />
+                                <Text style={[styles.positionText, { color: themeColors.text.primary }]}>{position}</Text>
+                                <Ionicons name="chevron-forward" size={20} color={themeColors.text.muted} />
                             </View>
                         </GlassCard>
                     ))}
@@ -167,18 +176,18 @@ export function ProjectDetailScreen({
 
                 {/* Requirements */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>GEREKSİNİMLER</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>GEREKSİNİMLER</Text>
                     {project.requirements.map((req, index) => (
                         <View key={index} style={styles.requirementRow}>
                             <Ionicons name="checkmark-circle" size={20} color={Colors.semantic.success} />
-                            <Text style={styles.requirementText}>{req}</Text>
+                            <Text style={[styles.requirementText, { color: themeColors.text.secondary }]}>{req}</Text>
                         </View>
                     ))}
                 </View>
 
                 {/* Project Owner */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>PROJE SAHİBİ</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>PROJE SAHİBİ</Text>
                     <GlassCard padding="lg" variant="light">
                         <View style={styles.ownerRow}>
                             <UserAvatar
@@ -189,13 +198,13 @@ export function ProjectDetailScreen({
                                 status="online"
                             />
                             <View style={styles.ownerInfo}>
-                                <Text style={styles.ownerName}>{project.owner.name}</Text>
-                                <Text style={styles.ownerRole}>{project.owner.role}</Text>
-                                <Text style={styles.ownerUniversity}>{project.owner.university}</Text>
+                                <Text style={[styles.ownerName, { color: themeColors.text.primary }]}>{project.owner.name}</Text>
+                                <Text style={[styles.ownerRole, { color: themeColors.text.secondary }]}>{project.owner.role}</Text>
+                                <Text style={[styles.ownerUniversity, { color: themeColors.text.muted }]}>{project.owner.university}</Text>
                             </View>
                             <Pressable
                                 onPress={onContact}
-                                style={styles.contactButton}
+                                style={[styles.contactButton, { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.border }]}
                                 {...webEvents}
                             >
                                 <Ionicons name="chatbubble-outline" size={22} color={Colors.powerOrange} />
@@ -207,12 +216,12 @@ export function ProjectDetailScreen({
                 {/* Team Members */}
                 {project.members.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>MEVCUT EKİP</Text>
+                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>MEVCUT EKİP</Text>
                         <View style={styles.membersGrid}>
                             {project.members.map((member, index) => (
                                 <View key={index} style={styles.memberItem}>
                                     <UserAvatar source={member.avatar} name={member.name} size="md" />
-                                    <Text style={styles.memberName}>{member.name}</Text>
+                                    <Text style={[styles.memberName, { color: themeColors.text.secondary }]}>{member.name}</Text>
                                 </View>
                             ))}
                         </View>
@@ -221,7 +230,14 @@ export function ProjectDetailScreen({
             </ScrollView>
 
             {/* Fixed Apply Button */}
-            <View style={[styles.applyContainer, { paddingBottom: insets.bottom + Spacing.lg }]}>
+            <View style={[
+                styles.applyContainer,
+                {
+                    paddingBottom: insets.bottom + Spacing.lg,
+                    backgroundColor: themeColors.background.primary,
+                    borderTopColor: themeColors.glass.border,
+                }
+            ]}>
                 <GradientButton
                     title="Başvur"
                     icon="send"
@@ -236,7 +252,6 @@ export function ProjectDetailScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     headerGradient: {
         paddingBottom: Spacing.lg,
@@ -250,7 +265,6 @@ const styles = StyleSheet.create({
     },
     title: {
         ...Typography.h3,
-        color: Colors.text.primary,
         marginTop: Spacing.md,
         marginBottom: Spacing.lg,
     },
@@ -265,7 +279,6 @@ const styles = StyleSheet.create({
     },
     metaText: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
         fontWeight: '600',
     },
     section: {
@@ -274,12 +287,10 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         ...Typography.label,
-        color: Colors.text.muted,
         marginBottom: Spacing.lg,
     },
     description: {
         ...Typography.body,
-        color: Colors.text.secondary,
         lineHeight: 26,
     },
     techGrid: {
@@ -297,7 +308,6 @@ const styles = StyleSheet.create({
     },
     positionText: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         flex: 1,
     },
     requirementRow: {
@@ -308,7 +318,6 @@ const styles = StyleSheet.create({
     },
     requirementText: {
         ...Typography.body,
-        color: Colors.text.secondary,
     },
     ownerRow: {
         flexDirection: 'row',
@@ -320,25 +329,20 @@ const styles = StyleSheet.create({
     },
     ownerName: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         fontWeight: '700',
     },
     ownerRole: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
     },
     ownerUniversity: {
         ...Typography.caption,
-        color: Colors.text.muted,
         marginTop: 2,
     },
     contactButton: {
         width: 48,
         height: 48,
         borderRadius: BorderRadius.full,
-        backgroundColor: Colors.glass.background,
         borderWidth: 2,
-        borderColor: Colors.glass.border,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -353,18 +357,15 @@ const styles = StyleSheet.create({
     },
     memberName: {
         ...Typography.caption,
-        color: Colors.text.secondary,
     },
     applyContainer: {
         position: 'absolute',
         bottom: 0,
         left: 0,
         right: 0,
-        backgroundColor: Colors.background.primary,
         paddingHorizontal: Spacing.xl,
         paddingTop: Spacing.lg,
         borderTopWidth: 2,
-        borderTopColor: Colors.glass.border,
         ...Shadows.lg,
     },
 });

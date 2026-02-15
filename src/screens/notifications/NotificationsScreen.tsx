@@ -2,6 +2,7 @@
  * NotificationsScreen
  * 
  * Bildirimler sayfası - Başvurular, mesajlar, sistem bildirimleri.
+ * Light/Dark mode uyumlu.
  */
 
 import React from 'react';
@@ -16,7 +17,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassCard, UserAvatar } from '@/components';
-import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, getColors, Typography, Spacing, BorderRadius } from '@/theme';
+import { useTheme } from '@/context';
 
 interface Notification {
     id: string;
@@ -123,7 +125,14 @@ export function NotificationsScreen({
     onContactOwner,
 }: NotificationsScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const sections = groupNotificationsByDate(notifications);
+
+    // Light mode için farklı gradient
+    const headerGradient = isDarkMode
+        ? ['#004577', '#002b4a'] as const
+        : ['#FFFFFF', '#F0F4F8'] as const;
 
     const getNotificationIcon = (type: Notification['type']) => {
         const icons: Record<string, { name: keyof typeof Ionicons.glyphMap; color: string; bg: string }> = {
@@ -131,7 +140,7 @@ export function NotificationsScreen({
             message: { name: 'chatbubble', color: Colors.powerOrange, bg: `${Colors.powerOrange}20` },
             accepted: { name: 'checkmark-circle', color: Colors.semantic.success, bg: `${Colors.semantic.success}20` },
             rejected: { name: 'close-circle', color: Colors.semantic.error, bg: `${Colors.semantic.error}20` },
-            system: { name: 'notifications', color: Colors.text.secondary, bg: Colors.glass.background },
+            system: { name: 'notifications', color: themeColors.text.secondary, bg: themeColors.glass.background },
         };
         return icons[type];
     };
@@ -170,11 +179,11 @@ export function NotificationsScreen({
                             </View>
                         )}
                         <View style={styles.textContent}>
-                            <Text style={styles.notificationTitle}>{item.title}</Text>
-                            <Text style={styles.notificationDescription} numberOfLines={2}>
+                            <Text style={[styles.notificationTitle, { color: themeColors.text.primary }]}>{item.title}</Text>
+                            <Text style={[styles.notificationDescription, { color: themeColors.text.secondary }]} numberOfLines={2}>
                                 {item.description}
                             </Text>
-                            <Text style={styles.notificationTime}>{item.time}</Text>
+                            <Text style={[styles.notificationTime, { color: themeColors.text.muted }]}>{item.time}</Text>
 
                             {/* Action Buttons for accepted/rejected */}
                             {hasActions && (
@@ -190,7 +199,7 @@ export function NotificationsScreen({
                                     )}
                                     {item.projectCategory && item.technologies && (
                                         <TouchableOpacity
-                                            style={styles.actionButtonSecondary}
+                                            style={[styles.actionButtonSecondary, { backgroundColor: themeColors.glass.background }]}
                                             onPress={() => handleSimilarProjects(item.projectCategory || '', item.technologies || [])}
                                         >
                                             <Ionicons name="search" size={14} color={Colors.powerOrange} />
@@ -208,8 +217,8 @@ export function NotificationsScreen({
     };
 
     return (
-        <View style={styles.container}>
-            <LinearGradient colors={['#004577', '#002b4a']} style={styles.headerBg}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+            <LinearGradient colors={headerGradient} style={styles.headerBg}>
                 <Header
                     title="Bildirimler"
                     transparent
@@ -232,7 +241,7 @@ export function NotificationsScreen({
                 keyExtractor={(item) => item.id}
                 renderItem={renderNotification}
                 renderSectionHeader={({ section }) => (
-                    <Text style={styles.sectionHeader}>{section.title}</Text>
+                    <Text style={[styles.sectionHeader, { color: themeColors.text.muted }]}>{section.title}</Text>
                 )}
                 contentContainerStyle={[
                     styles.listContent,
@@ -241,7 +250,7 @@ export function NotificationsScreen({
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
                 ListFooterComponent={
-                    <Text style={styles.footerText}>Tüm bildirimleri gördünüz ✓</Text>
+                    <Text style={[styles.footerText, { color: themeColors.text.muted }]}>Tüm bildirimleri gördünüz ✓</Text>
                 }
             />
         </View>
@@ -251,7 +260,6 @@ export function NotificationsScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     headerBg: {
         paddingBottom: Spacing.sm,
@@ -269,7 +277,6 @@ const styles = StyleSheet.create({
     },
     sectionHeader: {
         ...Typography.label,
-        color: Colors.text.muted,
         marginTop: Spacing.lg,
         marginBottom: Spacing.sm,
         marginLeft: Spacing.xs,
@@ -298,18 +305,15 @@ const styles = StyleSheet.create({
     },
     notificationTitle: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         marginBottom: 4,
     },
     notificationDescription: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
         lineHeight: 20,
         marginBottom: 6,
     },
     notificationTime: {
         ...Typography.caption,
-        color: Colors.text.muted,
     },
     unreadDot: {
         width: 8,
@@ -320,7 +324,6 @@ const styles = StyleSheet.create({
     },
     footerText: {
         ...Typography.caption,
-        color: Colors.text.muted,
         textAlign: 'center',
         marginTop: Spacing.xl,
     },
@@ -349,7 +352,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        backgroundColor: Colors.glass.background,
         borderWidth: 1,
         borderColor: Colors.powerOrange,
         paddingHorizontal: Spacing.sm,

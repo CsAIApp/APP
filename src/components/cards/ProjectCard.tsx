@@ -3,6 +3,7 @@
  * 
  * Ana sayfada proje listesi için premium kart bileşeni.
  * Hover efektleri, glow, daha kalın kenarlar ve canlı renkler.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -11,7 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { GlassCard } from '../ui/GlassCard';
 import { Badge, CategoryBadge } from '../ui/Badge';
 import { UserAvatar, AvatarGroup } from './UserAvatar';
-import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
+import { Colors, getColors, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
+import { useTheme } from '@/context';
 
 export interface Project {
     id: string;
@@ -50,6 +52,8 @@ export function ProjectCard({
     onSimilarProjects,
     variant = 'default',
 }: ProjectCardProps) {
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const [isHovered, setIsHovered] = useState(false);
     const [isPressed, setIsPressed] = useState(false);
     const [isLikeHovered, setIsLikeHovered] = useState(false);
@@ -92,14 +96,15 @@ export function ProjectCard({
             >
                 <View style={[
                     styles.compactCard,
-                    isHovered && styles.cardHovered,
+                    { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.border },
+                    isHovered && [styles.cardHovered, { backgroundColor: themeColors.glass.backgroundHover }],
                     isPressed && styles.cardPressed,
                 ]}>
                     <View style={styles.compactHeader}>
                         <CategoryBadge category={category} />
-                        <Text style={styles.timeText}>{postedAt}</Text>
+                        <Text style={[styles.timeText, { color: themeColors.text.muted }]}>{postedAt}</Text>
                     </View>
-                    <Text style={styles.compactTitle} numberOfLines={2}>{title}</Text>
+                    <Text style={[styles.compactTitle, { color: themeColors.text.primary }]} numberOfLines={2}>{title}</Text>
                     <View style={styles.techRow}>
                         {technologies.slice(0, 2).map((tech, index) => (
                             <Badge key={index} label={tech} size="sm" variant="skill" />
@@ -120,6 +125,7 @@ export function ProjectCard({
             >
                 <View style={[
                     styles.featuredCard,
+                    { borderColor: themeColors.glass.border },
                     isHovered && styles.featuredHovered,
                     isPressed && styles.cardPressed,
                 ]}>
@@ -130,8 +136,8 @@ export function ProjectCard({
                     <View style={styles.featuredGlow} />
                     <View style={styles.featuredContent}>
                         <CategoryBadge category={category} />
-                        <Text style={styles.featuredTitle} numberOfLines={2}>{title}</Text>
-                        <Text style={styles.featuredDescription} numberOfLines={2}>
+                        <Text style={[styles.featuredTitle, { color: themeColors.text.primary }]} numberOfLines={2}>{title}</Text>
+                        <Text style={[styles.featuredDescription, { color: themeColors.text.secondary }]} numberOfLines={2}>
                             {description}
                         </Text>
                     </View>
@@ -149,7 +155,8 @@ export function ProjectCard({
         >
             <View style={[
                 styles.card,
-                isHovered && styles.cardHovered,
+                { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.border },
+                isHovered && [styles.cardHovered, { backgroundColor: themeColors.glass.backgroundHover }],
                 isPressed && styles.cardPressed,
                 isClosed && styles.cardClosed,
             ]}>
@@ -160,7 +167,7 @@ export function ProjectCard({
                             <Ionicons
                                 name={status === 'rejected' ? 'close-circle' : 'lock-closed'}
                                 size={16}
-                                color={Colors.text.primary}
+                                color="#FFFFFF"
                             />
                             <Text style={styles.closedText}>
                                 {status === 'rejected' ? 'Reddedildi' : 'Kapatıldı'}
@@ -184,17 +191,17 @@ export function ProjectCard({
                         <Ionicons
                             name={isLiked ? 'heart' : 'heart-outline'}
                             size={24}
-                            color={isLiked ? Colors.semantic.error : isLikeHovered ? Colors.powerOrange : Colors.text.secondary}
+                            color={isLiked ? Colors.semantic.error : isLikeHovered ? Colors.powerOrange : themeColors.text.secondary}
                         />
                         {likesCount > 0 && (
-                            <Text style={styles.likesCount}>{likesCount}</Text>
+                            <Text style={[styles.likesCount, { color: themeColors.text.secondary }]}>{likesCount}</Text>
                         )}
                     </Pressable>
                 </View>
 
                 {/* Title & Description */}
-                <Text style={styles.title} numberOfLines={2}>{title}</Text>
-                <Text style={styles.description} numberOfLines={3}>{description}</Text>
+                <Text style={[styles.title, { color: themeColors.text.primary }]} numberOfLines={2}>{title}</Text>
+                <Text style={[styles.description, { color: themeColors.text.secondary }]} numberOfLines={3}>{description}</Text>
 
                 {/* Technologies */}
                 <View style={styles.techRow}>
@@ -212,35 +219,35 @@ export function ProjectCard({
                         {isRemote && (
                             <View style={styles.metaItem}>
                                 <Ionicons name="globe-outline" size={16} color={Colors.powerCyan} />
-                                <Text style={styles.metaText}>Uzaktan</Text>
+                                <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>Uzaktan</Text>
                             </View>
                         )}
                         {duration && (
                             <View style={styles.metaItem}>
                                 <Ionicons name="time-outline" size={16} color={Colors.powerGold} />
-                                <Text style={styles.metaText}>{duration}</Text>
+                                <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{duration}</Text>
                             </View>
                         )}
                     </View>
                 )}
 
                 {/* Footer: Owner & Time */}
-                <View style={styles.footer}>
+                <View style={[styles.footer, { borderTopColor: themeColors.glass.border }]}>
                     <View style={styles.ownerRow}>
                         <UserAvatar source={owner.avatar} name={owner.name} size="sm" />
                         <View style={styles.ownerInfo}>
-                            <Text style={styles.ownerName}>{owner.name}</Text>
-                            {owner.role && <Text style={styles.ownerRole}>{owner.role}</Text>}
+                            <Text style={[styles.ownerName, { color: themeColors.text.primary }]}>{owner.name}</Text>
+                            {owner.role && <Text style={[styles.ownerRole, { color: themeColors.text.tertiary }]}>{owner.role}</Text>}
                         </View>
                     </View>
-                    <Text style={styles.timeText}>{postedAt}</Text>
+                    <Text style={[styles.timeText, { color: themeColors.text.muted }]}>{postedAt}</Text>
                 </View>
 
                 {/* Team Members (if any) */}
                 {members.length > 0 && (
                     <View style={styles.membersRow}>
                         <AvatarGroup users={members} max={4} size="xs" />
-                        <Text style={styles.membersText}>
+                        <Text style={[styles.membersText, { color: themeColors.text.tertiary }]}>
                             {members.length} kişi ekipte
                         </Text>
                     </View>
@@ -250,7 +257,7 @@ export function ProjectCard({
                 {isClosed && onSimilarProjects && (
                     <Pressable
                         onPress={onSimilarProjects}
-                        style={styles.similarButton}
+                        style={[styles.similarButton, { backgroundColor: themeColors.glass.background }]}
                     >
                         <Ionicons name="search-outline" size={18} color={Colors.powerOrange} />
                         <Text style={styles.similarButtonText}>Benzer Projeleri Gör</Text>
@@ -265,16 +272,13 @@ export function ProjectCard({
 const styles = StyleSheet.create({
     // Default Card - Premium Styling
     card: {
-        backgroundColor: Colors.glass.background,
         borderRadius: BorderRadius['2xl'],
         borderWidth: 2,
-        borderColor: Colors.glass.border,
         padding: Spacing.xl,
         marginBottom: Spacing.lg,
         ...Shadows.card,
     },
     cardHovered: {
-        backgroundColor: Colors.glass.backgroundHover,
         borderColor: Colors.powerOrange,
         ...Shadows.cardHover,
         transform: [{ scale: 1.01 }],
@@ -303,7 +307,7 @@ const styles = StyleSheet.create({
     },
     closedText: {
         ...Typography.badge,
-        color: Colors.text.primary,
+        color: '#FFFFFF',
         fontSize: 11,
     },
     header: {
@@ -324,17 +328,14 @@ const styles = StyleSheet.create({
     },
     likesCount: {
         ...Typography.caption,
-        color: Colors.text.secondary,
         fontWeight: '600',
     },
     title: {
         ...Typography.cardTitle,
-        color: Colors.text.primary,
         marginBottom: Spacing.sm,
     },
     description: {
         ...Typography.body,
-        color: Colors.text.secondary,
         marginBottom: Spacing.lg,
         lineHeight: 24,
     },
@@ -356,7 +357,6 @@ const styles = StyleSheet.create({
     },
     metaText: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
         fontWeight: '500',
     },
     footer: {
@@ -365,7 +365,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingTop: Spacing.lg,
         borderTopWidth: 2,
-        borderTopColor: Colors.glass.border,
     },
     ownerRow: {
         flexDirection: 'row',
@@ -377,16 +376,13 @@ const styles = StyleSheet.create({
     },
     ownerName: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         fontWeight: '700',
     },
     ownerRole: {
         ...Typography.caption,
-        color: Colors.text.tertiary,
     },
     timeText: {
         ...Typography.caption,
-        color: Colors.text.muted,
         fontWeight: '500',
     },
     membersRow: {
@@ -398,7 +394,6 @@ const styles = StyleSheet.create({
     },
     membersText: {
         ...Typography.bodySmall,
-        color: Colors.text.tertiary,
         fontWeight: '500',
     },
     similarButton: {
@@ -409,7 +404,6 @@ const styles = StyleSheet.create({
         marginTop: Spacing.lg,
         paddingVertical: Spacing.md,
         paddingHorizontal: Spacing.lg,
-        backgroundColor: Colors.interactive.hover,
         borderRadius: BorderRadius.lg,
         borderWidth: 1,
         borderColor: Colors.powerOrange,
@@ -425,10 +419,8 @@ const styles = StyleSheet.create({
     compactCard: {
         width: 220,
         marginRight: Spacing.lg,
-        backgroundColor: Colors.glass.background,
         borderRadius: BorderRadius.xl,
         borderWidth: 2,
-        borderColor: Colors.glass.border,
         padding: Spacing.lg,
         ...Shadows.sm,
     },
@@ -440,7 +432,6 @@ const styles = StyleSheet.create({
     },
     compactTitle: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         marginBottom: Spacing.md,
         fontWeight: '700',
     },
@@ -452,7 +443,6 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         marginBottom: Spacing.lg,
         borderWidth: 2,
-        borderColor: Colors.glass.border,
         ...Shadows.lg,
     },
     featuredHovered: {
@@ -483,12 +473,10 @@ const styles = StyleSheet.create({
     },
     featuredTitle: {
         ...Typography.h4,
-        color: Colors.text.primary,
         marginTop: Spacing.md,
         marginBottom: Spacing.sm,
     },
     featuredDescription: {
         ...Typography.body,
-        color: Colors.text.secondary,
     },
 });

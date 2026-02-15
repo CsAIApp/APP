@@ -150,11 +150,11 @@ export function HomeScreen({
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
                                 >
-                                    <Text style={styles.categoryTextActive}>{category.label}</Text>
+                                    <Text style={[styles.categoryTextActive, { color: themeColors.text.inverse }]}>{category.label}</Text>
                                 </LinearGradient>
                             ) : (
-                                <View style={styles.categoryPillInactive}>
-                                    <Text style={styles.categoryText}>{category.label}</Text>
+                                <View style={[styles.categoryPillInactive, { backgroundColor: themeColors.glass.background }]}>
+                                    <Text style={[styles.categoryText, { color: themeColors.text.secondary }]}>{category.label}</Text>
                                 </View>
                             )}
                         </TouchableOpacity>
@@ -185,12 +185,12 @@ export function HomeScreen({
                     />
                 }
                 ListHeaderComponent={
-                    <Text style={styles.sectionTitle}>Son Projeler</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Son Projeler</Text>
                 }
                 ListEmptyComponent={
                     <View style={styles.emptyState}>
-                        <Ionicons name="folder-open-outline" size={48} color={Colors.text.muted} />
-                        <Text style={styles.emptyText}>Bu kategoride proje bulunamadı</Text>
+                        <Ionicons name="folder-open-outline" size={48} color={themeColors.text.muted} />
+                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Bu kategoride proje bulunamadı</Text>
                     </View>
                 }
             />

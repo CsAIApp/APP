@@ -3,6 +3,7 @@
  * 
  * Ayarlar sayfası - Profile navbar'dan erişilir.
  * Hesap, bildirimler, tercihler ve çıkış.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -145,17 +146,20 @@ export function SettingsScreen({
             onPress={item.onPress}
             disabled={item.hasSwitch}
             activeOpacity={0.7}
-            style={[styles.settingItem, !isLast && styles.settingItemBorder]}
+            style={[
+                styles.settingItem,
+                !isLast && { borderBottomWidth: 1, borderBottomColor: themeColors.glass.border }
+            ]}
         >
             <View style={styles.settingLeft}>
-                <View style={[styles.iconContainer, item.color && { backgroundColor: `${item.color}20` }]}>
+                <View style={[styles.iconContainer, { backgroundColor: `${item.color || Colors.powerBlue}20` }]}>
                     <Ionicons
                         name={item.icon}
                         size={20}
                         color={item.color || Colors.powerBlue}
                     />
                 </View>
-                <Text style={styles.settingLabel}>{item.label}</Text>
+                <Text style={[styles.settingLabel, { color: themeColors.text.primary }]}>{item.label}</Text>
             </View>
 
             <View style={styles.settingRight}>
@@ -163,13 +167,13 @@ export function SettingsScreen({
                     <Switch
                         value={item.switchValue}
                         onValueChange={item.onToggle}
-                        trackColor={{ false: Colors.glass.background, true: Colors.powerBlue }}
-                        thumbColor={Colors.text.primary}
+                        trackColor={{ false: themeColors.glass.background, true: Colors.powerBlue }}
+                        thumbColor={isDarkMode ? Colors.text.primary : '#FFFFFF'}
                     />
                 ) : (
                     <>
-                        {item.value && <Text style={styles.settingValue}>{item.value}</Text>}
-                        <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} />
+                        {item.value && <Text style={[styles.settingValue, { color: themeColors.text.muted }]}>{item.value}</Text>}
+                        <Ionicons name="chevron-forward" size={18} color={themeColors.text.muted} />
                     </>
                 )}
             </View>
@@ -177,7 +181,7 @@ export function SettingsScreen({
     );
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             <Header title="Ayarlar" showBack onBack={onBack} />
 
             <ScrollView
@@ -187,7 +191,7 @@ export function SettingsScreen({
             >
                 {sections.map((section) => (
                     <View key={section.title} style={styles.section}>
-                        <Text style={styles.sectionTitle}>{section.title}</Text>
+                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{section.title}</Text>
                         <GlassCard padding="none" borderRadius="xl">
                             {section.items.map((item, index) =>
                                 renderSettingItem(item, index === section.items.length - 1)
@@ -203,7 +207,7 @@ export function SettingsScreen({
                 </TouchableOpacity>
 
                 {/* Version */}
-                <Text style={styles.versionText}>Power App v2.4.0</Text>
+                <Text style={[styles.versionText, { color: themeColors.text.muted }]}>Power App v2.4.0</Text>
             </ScrollView>
         </View>
     );
@@ -212,7 +216,6 @@ export function SettingsScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     scrollView: {
         flex: 1,
@@ -223,7 +226,6 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         ...Typography.label,
-        color: Colors.text.muted,
         marginBottom: Spacing.sm,
         marginLeft: Spacing.xs,
     },
@@ -234,10 +236,6 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.base,
         paddingHorizontal: Spacing.base,
     },
-    settingItemBorder: {
-        borderBottomWidth: 1,
-        borderBottomColor: Colors.glass.border,
-    },
     settingLeft: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -247,13 +245,11 @@ const styles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: BorderRadius.md,
-        backgroundColor: `${Colors.powerBlue}20`,
         alignItems: 'center',
         justifyContent: 'center',
     },
     settingLabel: {
         ...Typography.body,
-        color: Colors.text.primary,
     },
     settingRight: {
         flexDirection: 'row',
@@ -262,7 +258,6 @@ const styles = StyleSheet.create({
     },
     settingValue: {
         ...Typography.bodySmall,
-        color: Colors.text.muted,
     },
     logoutButton: {
         flexDirection: 'row',
@@ -282,7 +277,6 @@ const styles = StyleSheet.create({
     },
     versionText: {
         ...Typography.caption,
-        color: Colors.text.muted,
         textAlign: 'center',
         marginTop: Spacing.xl,
     },

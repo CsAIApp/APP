@@ -2,6 +2,7 @@
  * ExploreScreen
  * 
  * Keşfet sayfası - AI önerileri, filtreleme, popüler projeler.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -123,6 +124,9 @@ export function ExploreScreen({
     initialFilters,
 }: ExploreScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedFilters, setSelectedFilters] = useState<string[]>(
         initialFilters?.category ? [initialFilters.category] : []
@@ -132,6 +136,11 @@ export function ExploreScreen({
     );
     const [filteredProjects, setFilteredProjects] = useState<Project[]>(allProjects);
     const [isFiltersApplied, setIsFiltersApplied] = useState(false);
+
+    // Light mode için farklı gradient
+    const headerGradient = isDarkMode
+        ? ['#004577', '#002b4a'] as const
+        : ['#FFFFFF', '#F0F4F8'] as const;
 
     const filterOptions = [
         { id: 'yazilim', label: 'Yazılım', icon: 'code-slash' as const },
@@ -199,11 +208,11 @@ export function ExploreScreen({
     }, []);
 
     return (
-        <View style={styles.container}>
-            <LinearGradient colors={['#004577', '#002b4a']} style={styles.headerGradient}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+            <LinearGradient colors={headerGradient} style={styles.headerGradient}>
                 <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
                     <View>
-                        <Text style={styles.title}>Sana Özel</Text>
+                        <Text style={[styles.title, { color: themeColors.text.primary }]}>Sana Özel</Text>
                         <Text style={styles.titleHighlight}>Projeler</Text>
                     </View>
                     <TouchableOpacity onPress={clearFilters} style={styles.clearButton}>
@@ -232,7 +241,7 @@ export function ExploreScreen({
             >
                 {/* Filter Section */}
                 <View style={styles.filterSection}>
-                    <Text style={styles.sectionLabel}>Filtrele</Text>
+                    <Text style={[styles.sectionLabel, { color: themeColors.text.primary }]}>Filtrele</Text>
 
                     {/* Category Filters */}
                     <ScrollView
@@ -249,17 +258,22 @@ export function ExploreScreen({
                                 <View
                                     style={[
                                         styles.filterChip,
+                                        {
+                                            backgroundColor: themeColors.glass.background,
+                                            borderColor: themeColors.glass.border,
+                                        },
                                         selectedFilters.includes(filter.id) && styles.filterChipActive,
                                     ]}
                                 >
                                     <Ionicons
                                         name={filter.icon}
                                         size={16}
-                                        color={selectedFilters.includes(filter.id) ? Colors.powerDark : Colors.text.secondary}
+                                        color={selectedFilters.includes(filter.id) ? Colors.powerDark : themeColors.text.secondary}
                                     />
                                     <Text
                                         style={[
                                             styles.filterChipText,
+                                            { color: themeColors.text.secondary },
                                             selectedFilters.includes(filter.id) && styles.filterChipTextActive,
                                         ]}
                                     >
@@ -272,20 +286,20 @@ export function ExploreScreen({
 
                     {/* Duration Filter */}
                     <View style={styles.dropdownRow}>
-                        <Text style={styles.filterLabel}>Kategori Seçiniz</Text>
+                        <Text style={[styles.filterLabel, { color: themeColors.text.secondary }]}>Kategori Seçiniz</Text>
                         <TouchableOpacity style={styles.dropdown}>
-                            <Ionicons name="chevron-down" size={18} color={Colors.text.secondary} />
+                            <Ionicons name="chevron-down" size={18} color={themeColors.text.secondary} />
                         </TouchableOpacity>
                     </View>
 
                     <View style={styles.sliderRow}>
-                        <Text style={styles.filterLabel}>Proje Süresi</Text>
+                        <Text style={[styles.filterLabel, { color: themeColors.text.secondary }]}>Proje Süresi</Text>
                         <Text style={styles.filterValue}>1 Hafta - 3 Ay</Text>
                     </View>
 
                     {/* Apply Filter Button */}
                     <TouchableOpacity style={styles.applyButton} activeOpacity={0.8} onPress={applyFilters}>
-                        <Ionicons name="options" size={18} color={Colors.text.primary} />
+                        <Ionicons name="options" size={18} color="#FFFFFF" />
                         <Text style={styles.applyButtonText}>Filtreleri Uygula</Text>
                     </TouchableOpacity>
                 </View>
@@ -296,15 +310,15 @@ export function ExploreScreen({
                         <View style={styles.sectionHeader}>
                             <View style={styles.sectionTitleRow}>
                                 <Ionicons name="filter" size={18} color={Colors.powerGold} />
-                                <Text style={styles.sectionTitle}>Filtrelenmiş Sonuçlar ({filteredProjects.length})</Text>
+                                <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Filtrelenmiş Sonuçlar ({filteredProjects.length})</Text>
                             </View>
                         </View>
 
                         {filteredProjects.length === 0 ? (
                             <GlassCard padding="lg" style={styles.emptyCard}>
-                                <Ionicons name="search-outline" size={40} color={Colors.text.muted} />
-                                <Text style={styles.emptyText}>Sonuç bulunamadı</Text>
-                                <Text style={styles.emptySubtext}>Farklı filtreler deneyin</Text>
+                                <Ionicons name="search-outline" size={40} color={themeColors.text.muted} />
+                                <Text style={[styles.emptyText, { color: themeColors.text.secondary }]}>Sonuç bulunamadı</Text>
+                                <Text style={[styles.emptySubtext, { color: themeColors.text.muted }]}>Farklı filtreler deneyin</Text>
                             </GlassCard>
                         ) : (
                             filteredProjects.map((project) => (
@@ -316,8 +330,8 @@ export function ExploreScreen({
                                     <GlassCard style={styles.popularCard} padding="md">
                                         <View style={styles.popularContent}>
                                             <View style={styles.popularInfo}>
-                                                <Text style={styles.popularTitle}>{project.title}</Text>
-                                                <Text style={styles.projectDescription} numberOfLines={1}>{project.description}</Text>
+                                                <Text style={[styles.popularTitle, { color: themeColors.text.primary }]}>{project.title}</Text>
+                                                <Text style={[styles.projectDescription, { color: themeColors.text.tertiary }]} numberOfLines={1}>{project.description}</Text>
                                                 <View style={styles.techTags}>
                                                     {project.technologies.slice(0, 2).map((tech, i) => (
                                                         <Badge key={i} label={tech} size="sm" variant="skill" />
@@ -339,7 +353,7 @@ export function ExploreScreen({
                             <View style={styles.aiTag}>
                                 <Text style={styles.aiTagText}>AI ESLEŞMESİ</Text>
                             </View>
-                            <Text style={styles.sectionTitle}>AI Önerilen Projeler</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>AI Önerilen Projeler</Text>
                         </View>
                         <TouchableOpacity>
                             <Text style={styles.seeAllText}>Tümünü Gör</Text>
@@ -357,10 +371,10 @@ export function ExploreScreen({
                                     <View style={styles.matchBadge}>
                                         <Text style={styles.matchPercent}>98%</Text>
                                     </View>
-                                    <Text style={styles.aiCardTitle} numberOfLines={2}>
+                                    <Text style={[styles.aiCardTitle, { color: themeColors.text.primary }]} numberOfLines={2}>
                                         {project.title}
                                     </Text>
-                                    <Text style={styles.aiCardDescription} numberOfLines={2}>
+                                    <Text style={[styles.aiCardDescription, { color: themeColors.text.tertiary }]} numberOfLines={2}>
                                         {project.description}
                                     </Text>
                                     <View style={styles.techTags}>
@@ -379,7 +393,7 @@ export function ExploreScreen({
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionTitleRow}>
                             <Ionicons name="trending-up" size={18} color={Colors.powerOrange} />
-                            <Text style={styles.sectionTitle}>Popüler Projeler</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Popüler Projeler</Text>
                         </View>
                     </View>
 
@@ -388,10 +402,10 @@ export function ExploreScreen({
                             <GlassCard style={styles.popularCard} padding="md">
                                 <View style={styles.popularContent}>
                                     <View style={styles.popularInfo}>
-                                        <Text style={styles.popularTitle}>{project.title}</Text>
+                                        <Text style={[styles.popularTitle, { color: themeColors.text.primary }]}>{project.title}</Text>
                                         <Badge label={project.category} size="sm" variant="category" />
                                     </View>
-                                    <Text style={styles.popularMembers}>{project.members} başvuru</Text>
+                                    <Text style={[styles.popularMembers, { color: themeColors.text.muted }]}>{project.members} başvuru</Text>
                                 </View>
                             </GlassCard>
                         </TouchableOpacity>
@@ -405,7 +419,6 @@ export function ExploreScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     headerGradient: {
         paddingBottom: Spacing.lg,
@@ -419,7 +432,6 @@ const styles = StyleSheet.create({
     },
     title: {
         ...Typography.h2,
-        color: Colors.text.primary,
     },
     titleHighlight: {
         ...Typography.h2,
@@ -444,7 +456,6 @@ const styles = StyleSheet.create({
     },
     sectionLabel: {
         ...Typography.h5,
-        color: Colors.text.primary,
     },
     filterRow: {
         flexDirection: 'row',
@@ -457,9 +468,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
         borderRadius: BorderRadius.full,
-        backgroundColor: Colors.glass.background,
         borderWidth: 1,
-        borderColor: Colors.glass.border,
     },
     filterChipActive: {
         backgroundColor: Colors.powerOrange,
@@ -467,7 +476,6 @@ const styles = StyleSheet.create({
     },
     filterChipText: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
     },
     filterChipTextActive: {
         color: Colors.powerDark,
@@ -480,7 +488,6 @@ const styles = StyleSheet.create({
     },
     filterLabel: {
         ...Typography.body,
-        color: Colors.text.secondary,
     },
     dropdown: {
         padding: Spacing.sm,
@@ -505,7 +512,7 @@ const styles = StyleSheet.create({
     },
     applyButtonText: {
         ...Typography.button,
-        color: Colors.text.primary,
+        color: '#FFFFFF',
     },
     section: {
         marginTop: Spacing.lg,
@@ -524,7 +531,6 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         ...Typography.h5,
-        color: Colors.text.primary,
     },
     seeAllText: {
         ...Typography.bodySmall,
@@ -568,12 +574,10 @@ const styles = StyleSheet.create({
     },
     aiCardTitle: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         marginBottom: Spacing.xs,
     },
     aiCardDescription: {
         ...Typography.caption,
-        color: Colors.text.tertiary,
         marginBottom: Spacing.sm,
     },
     techTags: {
@@ -595,11 +599,9 @@ const styles = StyleSheet.create({
     },
     popularTitle: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
     },
     popularMembers: {
         ...Typography.caption,
-        color: Colors.text.muted,
     },
     // Empty state styles for filtered results
     emptyCard: {
@@ -609,17 +611,14 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         ...Typography.bodyMedium,
-        color: Colors.text.secondary,
         marginTop: Spacing.md,
     },
     emptySubtext: {
         ...Typography.caption,
-        color: Colors.text.muted,
         marginTop: Spacing.xs,
     },
     projectDescription: {
         ...Typography.caption,
-        color: Colors.text.tertiary,
         marginTop: 2,
         marginBottom: Spacing.xs,
     },

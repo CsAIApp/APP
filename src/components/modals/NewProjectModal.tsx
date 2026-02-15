@@ -19,7 +19,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { GradientButton, Badge } from '@/components';
+import { GradientButton } from '../ui/GradientButton';
+import { Badge } from '../ui/Badge';
 import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
 
 interface NewProjectModalProps {

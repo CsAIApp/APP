@@ -3,6 +3,7 @@
  * 
  * Glass efektli premium input alanı.
  * İkon, label, hata durumu ve password toggle desteği.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -17,7 +18,8 @@ import {
     StyleProp,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Typography, BorderRadius, Spacing } from '@/theme';
+import { Colors, getColors, Typography, BorderRadius, Spacing } from '@/theme';
+import { useTheme } from '@/context';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -44,6 +46,8 @@ export function Input({
     secureTextEntry,
     ...props
 }: InputProps) {
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const [isFocused, setIsFocused] = useState(false);
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -59,14 +63,18 @@ export function Input({
     return (
         <View style={[styles.container, containerStyle]}>
             {label && (
-                <Text style={styles.label}>{label}</Text>
+                <Text style={[styles.label, { color: themeColors.text.secondary }]}>{label}</Text>
             )}
 
             <View
                 style={[
                     styles.inputContainer,
-                    { height: heights[size] },
-                    isFocused && styles.inputFocused,
+                    {
+                        height: heights[size],
+                        backgroundColor: themeColors.glass.background,
+                        borderColor: themeColors.glass.border,
+                    },
+                    isFocused && [styles.inputFocused, { backgroundColor: themeColors.glass.backgroundHover }],
                     error && styles.inputError,
                 ]}
             >
@@ -75,7 +83,7 @@ export function Input({
                         <Ionicons
                             name={leftIcon}
                             size={20}
-                            color={isFocused ? Colors.powerOrange : Colors.text.muted}
+                            color={isFocused ? Colors.powerOrange : themeColors.text.muted}
                         />
                     </View>
                 )}
@@ -83,10 +91,11 @@ export function Input({
                 <TextInput
                     style={[
                         styles.input,
+                        { color: themeColors.text.primary },
                         leftIcon && styles.inputWithLeftIcon,
                         (rightIcon || isPassword) && styles.inputWithRightIcon,
                     ]}
-                    placeholderTextColor={Colors.text.muted}
+                    placeholderTextColor={themeColors.text.muted}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     secureTextEntry={isPassword && !showPassword}
@@ -101,7 +110,7 @@ export function Input({
                         <Ionicons
                             name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                             size={20}
-                            color={Colors.text.muted}
+                            color={themeColors.text.muted}
                         />
                     </TouchableOpacity>
                 )}
@@ -115,14 +124,14 @@ export function Input({
                         <Ionicons
                             name={rightIcon}
                             size={20}
-                            color={Colors.text.muted}
+                            color={themeColors.text.muted}
                         />
                     </TouchableOpacity>
                 )}
             </View>
 
             {(error || hint) && (
-                <Text style={[styles.helperText, error && styles.errorText]}>
+                <Text style={[styles.helperText, { color: themeColors.text.muted }, error && styles.errorText]}>
                     {error || hint}
                 </Text>
             )}
@@ -157,20 +166,16 @@ const styles = StyleSheet.create({
     },
     label: {
         ...Typography.inputLabel,
-        color: Colors.text.secondary,
         marginBottom: Spacing.sm,
         marginLeft: 2,
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: Colors.glass.background,
         borderRadius: BorderRadius.xl,
         borderWidth: 1,
-        borderColor: Colors.glass.border,
     },
     inputFocused: {
-        backgroundColor: Colors.glass.backgroundHover,
         borderColor: Colors.powerOrange,
     },
     inputError: {
@@ -181,7 +186,6 @@ const styles = StyleSheet.create({
         height: '100%',
         paddingHorizontal: Spacing.base,
         ...Typography.inputText,
-        color: Colors.text.primary,
     },
     inputWithLeftIcon: {
         paddingLeft: Spacing.xs,
@@ -198,7 +202,6 @@ const styles = StyleSheet.create({
     },
     helperText: {
         ...Typography.caption,
-        color: Colors.text.muted,
         marginTop: Spacing.xs,
         marginLeft: 2,
     },

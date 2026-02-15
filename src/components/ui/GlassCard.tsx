@@ -3,11 +3,13 @@
  * 
  * Premium görünümlü cam efektli kart bileşeni.
  * Enhanced borders, glow efekti ve hover desteği ile.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp, Pressable, Platform } from 'react-native';
-import { Colors, BorderRadius, Shadows, Spacing } from '@/theme';
+import { Colors, getColors, BorderRadius, Shadows, Spacing } from '@/theme';
+import { useTheme } from '@/context';
 
 interface GlassCardProps {
     children: React.ReactNode;
@@ -30,6 +32,8 @@ export function GlassCard({
     onPress,
     hoverEffect = true,
 }: GlassCardProps) {
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const [isHovered, setIsHovered] = useState(false);
     const [isPressed, setIsPressed] = useState(false);
 
@@ -49,21 +53,26 @@ export function GlassCard({
         '3xl': BorderRadius['3xl'],
     };
 
+    // Light mode için farklı arka plan renkleri
     const backgroundColors = {
-        default: Colors.glass.background,
-        light: Colors.glass.backgroundHover,
-        dark: 'rgba(0, 0, 0, 0.4)',
-        accent: 'rgba(255, 122, 0, 0.12)',
-        premium: 'rgba(255, 179, 71, 0.08)',
+        default: themeColors.glass.background,
+        light: themeColors.glass.backgroundHover,
+        dark: isDarkMode ? 'rgba(0, 0, 0, 0.4)' : 'rgba(0, 0, 0, 0.05)',
+        accent: isDarkMode ? 'rgba(255, 122, 0, 0.12)' : 'rgba(255, 122, 0, 0.08)',
+        premium: isDarkMode ? 'rgba(255, 179, 71, 0.08)' : 'rgba(255, 179, 71, 0.1)',
     };
 
     const borderColors = {
-        default: Colors.glass.border,
-        light: Colors.glass.borderLight,
-        dark: 'rgba(255, 255, 255, 0.08)',
-        accent: Colors.glass.borderAccent,
-        premium: 'rgba(255, 179, 71, 0.25)',
+        default: themeColors.glass.border,
+        light: themeColors.glass.borderLight,
+        dark: isDarkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)',
+        accent: themeColors.glass.borderAccent,
+        premium: isDarkMode ? 'rgba(255, 179, 71, 0.25)' : 'rgba(255, 179, 71, 0.3)',
     };
+
+    const hoverBackgroundColor = isDarkMode
+        ? themeColors.glass.backgroundHover
+        : 'rgba(0, 0, 0, 0.04)';
 
     const webEvents = Platform.OS === 'web' && hoverEffect ? {
         onMouseEnter: () => setIsHovered(true),
@@ -74,13 +83,13 @@ export function GlassCard({
         styles.container,
         {
             backgroundColor: isHovered
-                ? Colors.glass.backgroundHover
+                ? hoverBackgroundColor
                 : backgroundColors[variant],
             padding: paddingValues[padding],
             borderRadius: radiusValues[borderRadius],
             borderWidth: hasBorder ? 2 : 0,
             borderColor: isHovered
-                ? Colors.glass.borderLight
+                ? themeColors.glass.borderLight
                 : borderColors[variant],
         },
         isHovered && hoverEffect && styles.hovered,

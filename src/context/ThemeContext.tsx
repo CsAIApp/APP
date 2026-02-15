@@ -23,7 +23,7 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-    const [isDarkMode, setIsDarkMode] = useState(true); // Default: Dark mode
+    const [isDarkMode, setIsDarkMode] = useState(false); // Default: Light mode
 
     // Load saved theme preference
     useEffect(() => {

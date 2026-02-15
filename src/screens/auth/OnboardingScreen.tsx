@@ -2,7 +2,7 @@
  * OnboardingScreen
  * 
  * Uygulamaya ilk giriş hoş geldin ekranı.
- * Premium gradient arka plan, animasyonlu ilustrasyon.
+ * Light/Dark mode uyumlu, premium tasarım.
  */
 
 import React from 'react';
@@ -17,7 +17,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { GradientButton, BrandLogo } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, Gradients, Typography, Spacing, BorderRadius, getColors } from '@/theme';
+import { useTheme } from '@/context';
 
 const { width } = Dimensions.get('window');
 
@@ -33,35 +34,79 @@ export function OnboardingScreen({
     onSkip,
 }: OnboardingScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
+    // Light mode için farklı gradient
+    const backgroundGradient = isDarkMode
+        ? ['#0052A3', '#001829'] as const
+        : ['#FFFFFF', '#F0F4F8'] as const;
 
     return (
-        <LinearGradient colors={Gradients.primary} style={styles.container}>
+        <LinearGradient colors={backgroundGradient} style={styles.container}>
             {/* Background Decorations */}
             <View style={styles.decorations}>
-                <View style={[styles.glowCircle, styles.glowTop]} />
-                <View style={[styles.glowCircle, styles.glowBottom]} />
+                <View style={[
+                    styles.glowCircle,
+                    styles.glowTop,
+                    { backgroundColor: isDarkMode ? Colors.powerBlue : '#E0F2FE' }
+                ]} />
+                <View style={[
+                    styles.glowCircle,
+                    styles.glowBottom,
+                    { backgroundColor: isDarkMode ? Colors.powerOrange : '#FFEDD5' }
+                ]} />
             </View>
 
             {/* Header with Skip */}
             <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
                 <View style={{ width: 60 }} />
                 <TouchableOpacity onPress={onSkip} style={styles.skipButton}>
-                    <Text style={styles.skipText}>Atla</Text>
+                    <Text style={[styles.skipText, { color: themeColors.text.tertiary }]}>Atla</Text>
                 </TouchableOpacity>
             </View>
 
             {/* Main Content */}
             <View style={styles.main}>
-                {/* Illustration */}
+                {/* Logo Area - Sadece logo, yazı aşağıda */}
                 <View style={styles.illustrationContainer}>
-                    <View style={styles.glowBackground} />
-                    <BrandLogo size="xl" showText={false} />
+                    <View style={[
+                        styles.glowBackground,
+                        { backgroundColor: isDarkMode ? Colors.powerBlue : '#DBEAFE' }
+                    ]} />
+
+                    {/* Büyük Logo */}
+                    <View style={styles.logoWrapper}>
+                        <BrandLogo size="xxl" showText={false} />
+
+                        {/* ProjectMatch yazısı - Logo altında */}
+                        <View style={styles.brandTextContainer}>
+                            <Text style={[styles.brandName, { color: themeColors.text.primary }]}>
+                                <Text style={{ color: '#FF7A00' }}>Project</Text>
+                                <Text style={{ color: '#0080CC' }}>Match</Text>
+                            </Text>
+                        </View>
+                    </View>
 
                     {/* Floating Icons */}
-                    <View style={[styles.floatingCard, styles.floatingTopRight]}>
+                    <View style={[
+                        styles.floatingCard,
+                        styles.floatingTopRight,
+                        {
+                            backgroundColor: themeColors.glass.background,
+                            borderColor: themeColors.glass.border,
+                        }
+                    ]}>
                         <Ionicons name="link" size={20} color={Colors.powerGold} />
                     </View>
-                    <View style={[styles.floatingCard, styles.floatingBottomLeft]}>
+                    <View style={[
+                        styles.floatingCard,
+                        styles.floatingBottomLeft,
+                        {
+                            backgroundColor: themeColors.glass.background,
+                            borderColor: themeColors.glass.border,
+                        }
+                    ]}>
                         <Ionicons name="people" size={18} color={Colors.powerOrange} />
                     </View>
                 </View>
@@ -76,18 +121,20 @@ export function OnboardingScreen({
                             end={{ x: 1, y: 0 }}
                             style={styles.activeIndicator}
                         />
-                        <View style={styles.inactiveIndicator} />
-                        <View style={styles.inactiveIndicator} />
+                        <View style={[styles.inactiveIndicator, { backgroundColor: themeColors.text.muted }]} />
+                        <View style={[styles.inactiveIndicator, { backgroundColor: themeColors.text.muted }]} />
                     </View>
 
                     {/* Title */}
                     <View style={styles.titleContainer}>
-                        <Text style={styles.title}>ProjectMatch'e</Text>
+                        <Text style={[styles.title, { color: themeColors.text.primary }]}>
+                            ProjectMatch'e
+                        </Text>
                         <Text style={styles.titleHighlight}>Hoş Geldin</Text>
                     </View>
 
                     {/* Subtitle */}
-                    <Text style={styles.subtitle}>
+                    <Text style={[styles.subtitle, { color: themeColors.text.secondary }]}>
                         Hayalindeki projeler için doğru ekibi kur ve profesyonel ağını genişlet.
                     </Text>
 
@@ -101,7 +148,9 @@ export function OnboardingScreen({
 
                     {/* Login Link */}
                     <View style={styles.loginContainer}>
-                        <Text style={styles.loginText}>Zaten hesabın var mı?</Text>
+                        <Text style={[styles.loginText, { color: themeColors.text.tertiary }]}>
+                            Zaten hesabın var mı?
+                        </Text>
                         <TouchableOpacity onPress={onLogin}>
                             <Text style={styles.loginLink}> Giriş Yap</Text>
                         </TouchableOpacity>
@@ -128,8 +177,7 @@ const styles = StyleSheet.create({
         width: 300,
         height: 300,
         borderRadius: 150,
-        backgroundColor: Colors.powerBlue,
-        opacity: 0.15,
+        opacity: 0.4,
     },
     glowTop: {
         top: -100,
@@ -138,8 +186,7 @@ const styles = StyleSheet.create({
     glowBottom: {
         bottom: 100,
         right: -100,
-        backgroundColor: Colors.powerOrange,
-        opacity: 0.1,
+        opacity: 0.3,
     },
     header: {
         flexDirection: 'row',
@@ -153,7 +200,6 @@ const styles = StyleSheet.create({
     },
     skipText: {
         ...Typography.bodySmall,
-        color: Colors.text.tertiary,
         fontWeight: '600',
     },
     main: {
@@ -171,8 +217,21 @@ const styles = StyleSheet.create({
         width: 250,
         height: 250,
         borderRadius: 125,
-        backgroundColor: Colors.powerBlue,
         opacity: 0.3,
+    },
+    logoWrapper: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10,
+    },
+    brandTextContainer: {
+        marginTop: Spacing.lg,
+        alignItems: 'center',
+    },
+    brandName: {
+        fontSize: 32,
+        fontWeight: '800',
+        letterSpacing: 1,
     },
     illustration: {
         width: width * 0.72,
@@ -181,9 +240,7 @@ const styles = StyleSheet.create({
     },
     floatingCard: {
         position: 'absolute',
-        backgroundColor: Colors.glass.background,
         borderWidth: 1,
-        borderColor: Colors.glass.border,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -226,7 +283,6 @@ const styles = StyleSheet.create({
         height: 6,
         width: 6,
         borderRadius: 3,
-        backgroundColor: Colors.text.muted,
     },
     titleContainer: {
         alignItems: 'center',
@@ -234,7 +290,6 @@ const styles = StyleSheet.create({
     },
     title: {
         ...Typography.h1,
-        color: Colors.text.primary,
         textAlign: 'center',
     },
     titleHighlight: {
@@ -244,7 +299,6 @@ const styles = StyleSheet.create({
     },
     subtitle: {
         ...Typography.bodyLarge,
-        color: Colors.text.secondary,
         textAlign: 'center',
         maxWidth: 300,
         marginBottom: Spacing['3xl'],
@@ -256,7 +310,6 @@ const styles = StyleSheet.create({
     },
     loginText: {
         ...Typography.body,
-        color: Colors.text.tertiary,
     },
     loginLink: {
         ...Typography.body,

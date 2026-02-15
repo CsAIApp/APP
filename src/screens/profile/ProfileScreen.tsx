@@ -3,7 +3,7 @@
  * 
  * Kullanıcı profil sayfası.
  * Ayarlar navbar'dan, projeler ve yetenekler gösterimi.
- * Başvurularım sekmesi ile kullanıcının yaptığı başvuruları gösterir.
+ * Light/Dark mode uyumlu.
  */
 
 import React, { useState } from 'react';
@@ -30,7 +30,8 @@ import {
     ProjectCard,
     type Project,
 } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, getColors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
+import { useTheme } from '@/context';
 
 // Application status type
 type ApplicationStatus = 'pending' | 'accepted' | 'rejected';
@@ -132,6 +133,9 @@ export function ProfileScreen({
     onContactOwner,
 }: ProfileScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
     const [activeTab, setActiveTab] = useState<'about' | 'projects' | 'teams' | 'applications'>('about');
     const [showEditModal, setShowEditModal] = useState(false);
     const [userData, setUserData] = useState(initialUserData);
@@ -141,6 +145,11 @@ export function ProfileScreen({
         bio: userData.bio,
         newSkill: '',
     });
+
+    // Light mode için farklı gradient
+    const headerGradient = isDarkMode
+        ? ['#004577', '#002b4a'] as const
+        : ['#FFFFFF', '#F0F4F8'] as const;
 
     const handleLinkedIn = () => {
         Linking.openURL(`https://${userData.linkedin}`);
@@ -224,7 +233,7 @@ export function ProfileScreen({
     ];
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             {/* Edit Modal */}
             <Modal
                 visible={showEditModal}
@@ -232,40 +241,52 @@ export function ProfileScreen({
                 presentationStyle="pageSheet"
                 onRequestClose={() => setShowEditModal(false)}
             >
-                <View style={styles.modalContainer}>
-                    <View style={styles.modalHeader}>
+                <View style={[styles.modalContainer, { backgroundColor: themeColors.background.primary }]}>
+                    <View style={[styles.modalHeader, { borderBottomColor: themeColors.glass.border }]}>
                         <TouchableOpacity onPress={() => setShowEditModal(false)}>
-                            <Ionicons name="close" size={28} color={Colors.text.primary} />
+                            <Ionicons name="close" size={28} color={themeColors.text.primary} />
                         </TouchableOpacity>
-                        <Text style={styles.modalTitle}>Profili Düzenle</Text>
+                        <Text style={[styles.modalTitle, { color: themeColors.text.primary }]}>Profili Düzenle</Text>
                         <TouchableOpacity onPress={handleSaveProfile}>
                             <Text style={styles.saveButton}>Kaydet</Text>
                         </TouchableOpacity>
                     </View>
 
                     <ScrollView style={styles.modalContent}>
-                        <Text style={styles.inputLabel}>İsim</Text>
+                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>İsim</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[styles.textInput, {
+                                backgroundColor: themeColors.glass.background,
+                                borderColor: themeColors.glass.border,
+                                color: themeColors.text.primary,
+                            }]}
                             value={editForm.name}
                             onChangeText={(text) => setEditForm(prev => ({ ...prev, name: text }))}
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={themeColors.text.muted}
                         />
 
-                        <Text style={styles.inputLabel}>Başlık</Text>
+                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>Başlık</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[styles.textInput, {
+                                backgroundColor: themeColors.glass.background,
+                                borderColor: themeColors.glass.border,
+                                color: themeColors.text.primary,
+                            }]}
                             value={editForm.title}
                             onChangeText={(text) => setEditForm(prev => ({ ...prev, title: text }))}
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={themeColors.text.muted}
                         />
 
-                        <Text style={styles.inputLabel}>Biyografi</Text>
+                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>Biyografi</Text>
                         <TextInput
-                            style={[styles.textInput, styles.textArea]}
+                            style={[styles.textInput, styles.textArea, {
+                                backgroundColor: themeColors.glass.background,
+                                borderColor: themeColors.glass.border,
+                                color: themeColors.text.primary,
+                            }]}
                             value={editForm.bio}
                             onChangeText={(text) => setEditForm(prev => ({ ...prev, bio: text }))}
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={themeColors.text.muted}
                             multiline
                             numberOfLines={4}
                         />
@@ -273,7 +294,7 @@ export function ProfileScreen({
                 </View>
             </Modal>
 
-            <LinearGradient colors={['#004577', '#002b4a']} style={styles.headerGradient}>
+            <LinearGradient colors={headerGradient} style={styles.headerGradient}>
                 <Header
                     title="Profil"
                     transparent
@@ -292,11 +313,11 @@ export function ProfileScreen({
                         showStatus
                         status="online"
                     />
-                    <Text style={styles.userName}>{userData.name}</Text>
-                    <Text style={styles.userTitle}>{userData.title}</Text>
+                    <Text style={[styles.userName, { color: themeColors.text.primary }]}>{userData.name}</Text>
+                    <Text style={[styles.userTitle, { color: themeColors.text.secondary }]}>{userData.title}</Text>
                     <View style={styles.locationRow}>
                         <Ionicons name="location-outline" size={14} color={Colors.semantic.success} />
-                        <Text style={styles.locationText}>{userData.location}</Text>
+                        <Text style={[styles.locationText, { color: themeColors.text.tertiary }]}>{userData.location}</Text>
                     </View>
                 </View>
 
@@ -304,7 +325,7 @@ export function ProfileScreen({
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    style={styles.tabsContainer}
+                    style={[styles.tabsContainer, { borderBottomColor: themeColors.glass.border }]}
                     contentContainerStyle={styles.tabsContent}
                 >
                     {tabs.map((tab) => (
@@ -313,7 +334,11 @@ export function ProfileScreen({
                             onPress={() => setActiveTab(tab.id)}
                             style={[styles.tab, activeTab === tab.id && styles.tabActive]}
                         >
-                            <Text style={[styles.tabText, activeTab === tab.id && styles.tabTextActive]}>
+                            <Text style={[
+                                styles.tabText,
+                                { color: themeColors.text.muted },
+                                activeTab === tab.id && [styles.tabTextActive, { color: themeColors.text.primary }]
+                            ]}>
                                 {tab.label}
                             </Text>
                         </TouchableOpacity>
@@ -330,45 +355,45 @@ export function ProfileScreen({
                     <>
                         {/* Bio Section */}
                         <View style={styles.section}>
-                            <Text style={styles.sectionTitle}>BİYOGRAFİ</Text>
-                            <Text style={styles.bioText}>{userData.bio}</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>BİYOGRAFİ</Text>
+                            <Text style={[styles.bioText, { color: themeColors.text.secondary }]}>{userData.bio}</Text>
                         </View>
 
                         {/* Skills Section */}
                         <View style={styles.section}>
-                            <Text style={styles.sectionTitle}>YETENEKLER</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>YETENEKLER</Text>
                             <View style={styles.skillsGrid}>
                                 {userData.skills.map((skill: string, index: number) => (
                                     <Badge key={index} label={skill} variant="skill" size="md" />
                                 ))}
-                                <TouchableOpacity style={styles.addSkillButton} onPress={handleOpenEdit}>
-                                    <Ionicons name="add" size={18} color={Colors.text.secondary} />
+                                <TouchableOpacity style={[styles.addSkillButton, { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.border }]} onPress={handleOpenEdit}>
+                                    <Ionicons name="add" size={18} color={themeColors.text.secondary} />
                                 </TouchableOpacity>
                             </View>
                         </View>
 
                         {/* Stats Section */}
-                        <View style={styles.statsRow}>
+                        <View style={[styles.statsRow, { backgroundColor: themeColors.glass.background }]}>
                             <View style={styles.statItem}>
-                                <Text style={styles.statValue}>{userData.stats.projects}</Text>
-                                <Text style={styles.statLabel}>Proje</Text>
+                                <Text style={[styles.statValue, { color: themeColors.text.primary }]}>{userData.stats.projects}</Text>
+                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>Proje</Text>
                             </View>
-                            <View style={styles.statDivider} />
+                            <View style={[styles.statDivider, { backgroundColor: themeColors.glass.border }]} />
                             <View style={styles.statItem}>
-                                <Text style={styles.statValue}>{userData.stats.teams}</Text>
-                                <Text style={styles.statLabel}>Takım</Text>
+                                <Text style={[styles.statValue, { color: themeColors.text.primary }]}>{userData.stats.teams}</Text>
+                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>Takım</Text>
                             </View>
-                            <View style={styles.statDivider} />
+                            <View style={[styles.statDivider, { backgroundColor: themeColors.glass.border }]} />
                             <View style={styles.statItem}>
-                                <Text style={styles.statValue}>{userData.stats.applications}</Text>
-                                <Text style={styles.statLabel}>Profil</Text>
+                                <Text style={[styles.statValue, { color: themeColors.text.primary }]}>{userData.stats.applications}</Text>
+                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>Profil</Text>
                             </View>
                         </View>
 
                         {/* LinkedIn */}
-                        <TouchableOpacity onPress={handleLinkedIn} style={styles.linkedInButton}>
+                        <TouchableOpacity onPress={handleLinkedIn} style={[styles.linkedInButton, { backgroundColor: themeColors.glass.background }]}>
                             <Ionicons name="logo-linkedin" size={20} color={Colors.powerBlue} />
-                            <Text style={styles.linkedInText}>{userData.linkedin}</Text>
+                            <Text style={[styles.linkedInText, { color: themeColors.text.secondary }]}>{userData.linkedin}</Text>
                         </TouchableOpacity>
                     </>
                 )}
@@ -376,7 +401,7 @@ export function ProfileScreen({
                 {activeTab === 'projects' && (
                     <View style={styles.section}>
                         <View style={styles.sectionHeader}>
-                            <Text style={styles.sectionTitle}>SON PROJELERİM</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>SON PROJELERİM</Text>
                             <TouchableOpacity onPress={onViewAllProjects}>
                                 <Text style={styles.seeAllText}>TÜMÜNÜ GÖR</Text>
                             </TouchableOpacity>
@@ -394,8 +419,8 @@ export function ProfileScreen({
 
                 {activeTab === 'teams' && (
                     <View style={styles.emptyState}>
-                        <Ionicons name="people-outline" size={48} color={Colors.text.muted} />
-                        <Text style={styles.emptyText}>Henüz bir takıma katılmadınız</Text>
+                        <Ionicons name="people-outline" size={48} color={themeColors.text.muted} />
+                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Henüz bir takıma katılmadınız</Text>
                         <GradientButton
                             title="Projeleri Keşfet"
                             onPress={() => { }}
@@ -407,12 +432,12 @@ export function ProfileScreen({
 
                 {activeTab === 'applications' && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>BAŞVURULARIM</Text>
+                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>BAŞVURULARIM</Text>
 
                         {mockApplications.length === 0 ? (
                             <View style={styles.emptyState}>
-                                <Ionicons name="document-text-outline" size={48} color={Colors.text.muted} />
-                                <Text style={styles.emptyText}>Henüz başvuru yapmadınız</Text>
+                                <Ionicons name="document-text-outline" size={48} color={themeColors.text.muted} />
+                                <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Henüz başvuru yapmadınız</Text>
                                 <GradientButton
                                     title="Projeleri Keşfet"
                                     onPress={() => handleSimilarProjects('all', [])}
@@ -426,8 +451,8 @@ export function ProfileScreen({
                                     {/* Application Header */}
                                     <View style={styles.applicationHeader}>
                                         <View style={styles.applicationInfo}>
-                                            <Text style={styles.applicationTitle}>{app.projectTitle}</Text>
-                                            <Text style={styles.applicationOwner}>by {app.ownerName}</Text>
+                                            <Text style={[styles.applicationTitle, { color: themeColors.text.primary }]}>{app.projectTitle}</Text>
+                                            <Text style={[styles.applicationOwner, { color: themeColors.text.muted }]}>by {app.ownerName}</Text>
                                         </View>
                                         <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(app.status)}20` }]}>
                                             <Ionicons
@@ -449,7 +474,7 @@ export function ProfileScreen({
                                     </View>
 
                                     {/* Applied date */}
-                                    <Text style={styles.applicationDate}>{app.appliedAt}</Text>
+                                    <Text style={[styles.applicationDate, { color: themeColors.text.muted }]}>{app.appliedAt}</Text>
 
                                     {/* Action Buttons based on status */}
                                     <View style={styles.applicationActions}>
@@ -463,7 +488,7 @@ export function ProfileScreen({
                                                     <Text style={styles.actionButtonPrimaryText}>İletişime Geç</Text>
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
-                                                    style={styles.actionButtonSecondary}
+                                                    style={[styles.actionButtonSecondary, { backgroundColor: themeColors.glass.background }]}
                                                     onPress={() => handleSimilarProjects(app.projectCategory, app.technologies)}
                                                 >
                                                     <Ionicons name="search" size={16} color={Colors.powerOrange} />
@@ -473,7 +498,7 @@ export function ProfileScreen({
                                         )}
                                         {app.status === 'rejected' && (
                                             <TouchableOpacity
-                                                style={styles.actionButtonSecondary}
+                                                style={[styles.actionButtonSecondary, { backgroundColor: themeColors.glass.background }]}
                                                 onPress={() => handleSimilarProjects(app.projectCategory, app.technologies)}
                                             >
                                                 <Ionicons name="search" size={16} color={Colors.powerOrange} />
@@ -500,7 +525,6 @@ export function ProfileScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     headerGradient: {
         paddingBottom: 0,
@@ -511,12 +535,10 @@ const styles = StyleSheet.create({
     },
     userName: {
         ...Typography.h3,
-        color: Colors.text.primary,
         marginTop: Spacing.md,
     },
     userTitle: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
         marginTop: Spacing.xs,
     },
     locationRow: {
@@ -527,13 +549,11 @@ const styles = StyleSheet.create({
     },
     locationText: {
         ...Typography.caption,
-        color: Colors.text.tertiary,
     },
     tabsContainer: {
         flexDirection: 'row',
         marginTop: Spacing.lg,
         borderBottomWidth: 1,
-        borderBottomColor: Colors.glass.border,
     },
     tab: {
         paddingHorizontal: Spacing.lg,
@@ -546,11 +566,9 @@ const styles = StyleSheet.create({
     },
     tabText: {
         ...Typography.bodySmall,
-        color: Colors.text.muted,
         fontWeight: '500',
     },
     tabTextActive: {
-        color: Colors.text.primary,
         fontWeight: '600',
     },
     scrollView: {
@@ -567,12 +585,10 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         ...Typography.label,
-        color: Colors.text.muted,
         marginBottom: Spacing.md,
     },
     bioText: {
         ...Typography.body,
-        color: Colors.text.secondary,
         lineHeight: 24,
     },
     skillsGrid: {
@@ -584,9 +600,7 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: Colors.glass.background,
         borderWidth: 1,
-        borderColor: Colors.glass.border,
         borderStyle: 'dashed',
         alignItems: 'center',
         justifyContent: 'center',
@@ -597,7 +611,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingVertical: Spacing.lg,
         marginHorizontal: Spacing.lg,
-        backgroundColor: Colors.glass.background,
         borderRadius: BorderRadius.xl,
     },
     statItem: {
@@ -606,17 +619,14 @@ const styles = StyleSheet.create({
     },
     statValue: {
         ...Typography.h3,
-        color: Colors.text.primary,
     },
     statLabel: {
         ...Typography.caption,
-        color: Colors.text.muted,
         marginTop: 4,
     },
     statDivider: {
         width: 1,
         height: 40,
-        backgroundColor: Colors.glass.border,
     },
     linkedInButton: {
         flexDirection: 'row',
@@ -626,12 +636,10 @@ const styles = StyleSheet.create({
         marginHorizontal: Spacing.lg,
         marginTop: Spacing.lg,
         padding: Spacing.md,
-        backgroundColor: Colors.glass.background,
         borderRadius: BorderRadius.lg,
     },
     linkedInText: {
         ...Typography.bodySmall,
-        color: Colors.text.secondary,
     },
     seeAllText: {
         ...Typography.label,
@@ -645,12 +653,10 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         ...Typography.body,
-        color: Colors.text.muted,
     },
     // Modal Styles
     modalContainer: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     modalHeader: {
         flexDirection: 'row',
@@ -659,11 +665,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.lg,
         borderBottomWidth: 2,
-        borderBottomColor: Colors.glass.border,
     },
     modalTitle: {
         ...Typography.h5,
-        color: Colors.text.primary,
         fontWeight: '700',
     },
     saveButton: {
@@ -677,18 +681,14 @@ const styles = StyleSheet.create({
     },
     inputLabel: {
         ...Typography.label,
-        color: Colors.text.secondary,
         marginBottom: Spacing.sm,
         marginTop: Spacing.lg,
     },
     textInput: {
-        backgroundColor: Colors.glass.background,
         borderWidth: 2,
-        borderColor: Colors.glass.border,
         borderRadius: BorderRadius.xl,
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.base,
-        color: Colors.text.primary,
         fontSize: 16,
     },
     textArea: {
@@ -716,13 +716,11 @@ const styles = StyleSheet.create({
     },
     applicationTitle: {
         ...Typography.bodyMedium,
-        color: Colors.text.primary,
         fontWeight: '600',
         marginBottom: 2,
     },
     applicationOwner: {
         ...Typography.caption,
-        color: Colors.text.muted,
     },
     statusBadge: {
         flexDirection: 'row',
@@ -744,7 +742,6 @@ const styles = StyleSheet.create({
     },
     applicationDate: {
         ...Typography.caption,
-        color: Colors.text.muted,
         marginBottom: Spacing.md,
     },
     applicationActions: {
@@ -770,7 +767,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.xs,
-        backgroundColor: Colors.glass.background,
         borderWidth: 1,
         borderColor: Colors.powerOrange,
         paddingHorizontal: Spacing.md,
