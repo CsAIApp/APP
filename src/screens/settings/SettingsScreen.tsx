@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -59,6 +60,7 @@ export function SettingsScreen({
     onPrivacy,
 }: SettingsScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode, toggleTheme } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -67,30 +69,30 @@ export function SettingsScreen({
 
     const sections: SettingSection[] = [
         {
-            title: 'HESAP AYARLARI',
+            title: t('settings.accountSettings'),
             items: [
                 {
                     id: 'email',
                     icon: 'mail-outline',
-                    label: 'E-posta',
+                    label: t('settings.email'),
                     value: 'ahmet@univ.edu',
                     onPress: onChangeEmail,
                 },
                 {
                     id: 'password',
                     icon: 'lock-closed-outline',
-                    label: 'Şifre Değiştir',
+                    label: t('settings.changePassword'),
                     onPress: onChangePassword,
                 },
             ],
         },
         {
-            title: 'BİLDİRİMLER',
+            title: t('settings.notifications'),
             items: [
                 {
                     id: 'project-notif',
                     icon: 'notifications-outline',
-                    label: 'Yeni Proje Bildirimleri',
+                    label: t('settings.newProjectNotifs'),
                     hasSwitch: true,
                     switchValue: newProjectNotif,
                     onToggle: setNewProjectNotif,
@@ -98,7 +100,7 @@ export function SettingsScreen({
                 {
                     id: 'message-notif',
                     icon: 'chatbubble-outline',
-                    label: 'Mesaj Bildirimleri',
+                    label: t('settings.messageNotifs'),
                     hasSwitch: true,
                     switchValue: messageNotif,
                     onToggle: setMessageNotif,
@@ -106,34 +108,34 @@ export function SettingsScreen({
             ],
         },
         {
-            title: 'TERCİHLER',
+            title: t('settings.preferences'),
             items: [
                 {
                     id: 'dark-mode',
                     icon: isDarkMode ? 'moon' : 'sunny-outline',
-                    label: 'Karanlık Mod',
+                    label: t('settings.darkMode'),
                     hasSwitch: true,
                     switchValue: isDarkMode,
                     onToggle: () => {
                         toggleTheme();
                         Alert.alert(
-                            'Tema Değiştirildi',
-                            isDarkMode ? 'Aydınlık mod aktif' : 'Karanlık mod aktif'
+                            t('settings.themeChanged'),
+                            isDarkMode ? t('settings.lightModeActive') : t('settings.darkModeActive')
                         );
                     },
                 },
                 {
                     id: 'privacy',
                     icon: 'eye-outline',
-                    label: 'Profil Görünürlüğü',
-                    value: 'Herkes',
+                    label: t('settings.profileVisibility'),
+                    value: t('settings.everyone'),
                     onPress: onPrivacy,
                 },
                 {
                     id: 'language',
                     icon: 'globe-outline',
-                    label: 'Uygulama Dili',
-                    value: 'Türkçe',
+                    label: t('settings.appLanguage'),
+                    value: t('settings.turkish'),
                     onPress: onLanguage,
                 },
             ],
@@ -182,7 +184,7 @@ export function SettingsScreen({
 
     return (
         <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
-            <Header title="Ayarlar" showBack onBack={onBack} />
+            <Header title={t('settings.title')} showBack onBack={onBack} />
 
             <ScrollView
                 style={styles.scrollView}
@@ -203,7 +205,7 @@ export function SettingsScreen({
                 {/* Logout Button */}
                 <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
                     <Ionicons name="log-out-outline" size={20} color={Colors.semantic.error} />
-                    <Text style={styles.logoutText}>Çıkış Yap</Text>
+                    <Text style={styles.logoutText}>{t('settings.logout')}</Text>
                 </TouchableOpacity>
 
                 {/* Version */}

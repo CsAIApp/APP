@@ -6,6 +6,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -73,6 +74,7 @@ export function ProjectDetailScreen({
     onShare,
 }: ProjectDetailScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     const [isLiked, setIsLiked] = useState(false);
@@ -125,7 +127,7 @@ export function ProjectDetailScreen({
                         {project.isRemote && (
                             <View style={styles.metaItem}>
                                 <Ionicons name="globe-outline" size={18} color={Colors.powerCyan} />
-                                <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>Uzaktan</Text>
+                                <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{t('remote')}</Text>
                             </View>
                         )}
                         <View style={styles.metaItem}>
@@ -134,20 +136,20 @@ export function ProjectDetailScreen({
                         </View>
                         <View style={styles.metaItem}>
                             <Ionicons name="people-outline" size={18} color={Colors.powerOrange} />
-                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.applicationsCount} başvuru</Text>
+                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.applicationsCount} {t('applications')}</Text>
                         </View>
                     </View>
                 </View>
 
                 {/* Description */}
                 <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>PROJE AÇIKLAMASI</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.description')}</Text>
                     <Text style={[styles.description, { color: themeColors.text.secondary }]}>{project.description}</Text>
                 </View>
 
                 {/* Technologies */}
                 <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>TEKNOLOJİLER</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.technologies')}</Text>
                     <View style={styles.techGrid}>
                         {project.technologies.map((tech, index) => (
                             <Badge key={index} label={tech} variant="skill" size="md" />
@@ -157,7 +159,7 @@ export function ProjectDetailScreen({
 
                 {/* Open Positions */}
                 <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>AÇIK POZİSYONLAR</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.openPositions')}</Text>
                     {project.openPositions.map((position, index) => (
                         <GlassCard
                             key={index}
@@ -176,7 +178,7 @@ export function ProjectDetailScreen({
 
                 {/* Requirements */}
                 <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>GEREKSİNİMLER</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.requirements')}</Text>
                     {project.requirements.map((req, index) => (
                         <View key={index} style={styles.requirementRow}>
                             <Ionicons name="checkmark-circle" size={20} color={Colors.semantic.success} />
@@ -187,7 +189,7 @@ export function ProjectDetailScreen({
 
                 {/* Project Owner */}
                 <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>PROJE SAHİBİ</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.projectOwner')}</Text>
                     <GlassCard padding="lg" variant="light">
                         <View style={styles.ownerRow}>
                             <UserAvatar
@@ -216,7 +218,7 @@ export function ProjectDetailScreen({
                 {/* Team Members */}
                 {project.members.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>MEVCUT EKİP</Text>
+                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.currentTeam')}</Text>
                         <View style={styles.membersGrid}>
                             {project.members.map((member, index) => (
                                 <View key={index} style={styles.memberItem}>
@@ -239,7 +241,7 @@ export function ProjectDetailScreen({
                 }
             ]}>
                 <GradientButton
-                    title="Başvur"
+                    title={t('projectDetail.applyButton')}
                     icon="send"
                     onPress={onApply}
                     size="xl"

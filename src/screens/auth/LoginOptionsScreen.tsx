@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -38,6 +39,7 @@ export function LoginOptionsScreen({
     onPrivacy,
 }: LoginOptionsScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
 
     return (
         <LinearGradient colors={['#002b4a', '#002e50']} style={styles.container}>
@@ -68,10 +70,10 @@ export function LoginOptionsScreen({
                         <Ionicons name="sparkles" size={48} color={Colors.powerGold} />
                     </View>
                     <Text style={styles.title}>
-                        Bağlanmaya <Text style={styles.titleHighlight}>Hazır mısın?</Text>
+                        {t('loginOptions.readyToConnect')}<Text style={styles.titleHighlight}>{t('loginOptions.connect')}</Text>
                     </Text>
                     <Text style={styles.subtitle}>
-                        Hayalindeki projeyi bulmak ve networkünü genişletmek için ilk adımı at.
+                        {t('loginOptions.subtitle')}
                     </Text>
                 </View>
 
@@ -91,7 +93,7 @@ export function LoginOptionsScreen({
                         >
                             <View style={styles.buttonContent}>
                                 <Ionicons name="school" size={22} color={Colors.text.primary} />
-                                <Text style={styles.primaryButtonText}>Üniversite E-postası ile Devam Et</Text>
+                                <Text style={styles.primaryButtonText}>{t('loginOptions.universityEmail')}</Text>
                             </View>
                             <Ionicons name="chevron-forward" size={18} color={Colors.text.tertiary} />
                         </LinearGradient>
@@ -103,7 +105,7 @@ export function LoginOptionsScreen({
                             <View style={styles.optionContent}>
                                 <View style={styles.buttonContent}>
                                     <Ionicons name="logo-linkedin" size={22} color={Colors.powerBlue} />
-                                    <Text style={styles.optionText}>LinkedIn ile Devam Et</Text>
+                                    <Text style={styles.optionText}>{t('loginOptions.linkedin')}</Text>
                                 </View>
                                 <Ionicons name="chevron-forward" size={18} color={Colors.text.tertiary} />
                             </View>
@@ -113,7 +115,7 @@ export function LoginOptionsScreen({
                     {/* Divider */}
                     <View style={styles.divider}>
                         <View style={styles.dividerLine} />
-                        <Text style={styles.dividerText}>VEYA</Text>
+                        <Text style={styles.dividerText}>{t('or').toUpperCase()}</Text>
                         <View style={styles.dividerLine} />
                     </View>
 
@@ -136,15 +138,15 @@ export function LoginOptionsScreen({
                 {/* Terms */}
                 <View style={styles.termsContainer}>
                     <Text style={styles.termsText}>
-                        Devam ederek{' '}
+                        {t('loginOptions.continueTerms')}
                         <Text style={styles.termsLink} onPress={onTerms}>
-                            Kullanım Koşulları
+                            {t('loginOptions.termsOfService')}
                         </Text>
-                        'nı ve{'\n'}
+                        {t('loginOptions.and')}
                         <Text style={styles.termsLink} onPress={onPrivacy}>
-                            Gizlilik Politikası
+                            {t('loginOptions.privacyPolicy')}
                         </Text>
-                        'nı kabul etmiş olursunuz.
+                        {t('loginOptions.acceptSuffix')}
                     </Text>
                 </View>
             </ScrollView>

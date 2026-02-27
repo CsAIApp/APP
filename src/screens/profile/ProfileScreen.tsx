@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -133,6 +134,7 @@ export function ProfileScreen({
     onContactOwner,
 }: ProfileScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -163,7 +165,7 @@ export function ProfileScreen({
             bio: editForm.bio,
         }));
         setShowEditModal(false);
-        Alert.alert('Başarılı', 'Profil bilgileriniz güncellendi!');
+        Alert.alert(t('profile.saveSuccess'), t('profile.profileUpdated'));
     };
 
     const handleOpenEdit = () => {
@@ -206,11 +208,11 @@ export function ProfileScreen({
     const getStatusText = (status: ApplicationStatus) => {
         switch (status) {
             case 'accepted':
-                return 'Kabul Edildi';
+                return t('profile.accepted');
             case 'rejected':
-                return 'Reddedildi';
+                return t('profile.rejected');
             default:
-                return 'Beklemede';
+                return t('profile.pending');
         }
     };
 
@@ -226,10 +228,10 @@ export function ProfileScreen({
     };
 
     const tabs = [
-        { id: 'about' as const, label: 'Hakkında' },
-        { id: 'projects' as const, label: 'Oluşturduğum' },
-        { id: 'teams' as const, label: 'Katıldığım' },
-        { id: 'applications' as const, label: 'Başvurularım' },
+        { id: 'about' as const, label: t('profile.tabs.about') },
+        { id: 'projects' as const, label: t('profile.tabs.created') },
+        { id: 'teams' as const, label: t('profile.tabs.joined') },
+        { id: 'applications' as const, label: t('profile.tabs.applications') },
     ];
 
     return (
@@ -246,14 +248,14 @@ export function ProfileScreen({
                         <TouchableOpacity onPress={() => setShowEditModal(false)}>
                             <Ionicons name="close" size={28} color={themeColors.text.primary} />
                         </TouchableOpacity>
-                        <Text style={[styles.modalTitle, { color: themeColors.text.primary }]}>Profili Düzenle</Text>
+                        <Text style={[styles.modalTitle, { color: themeColors.text.primary }]}>{t('profile.editProfile')}</Text>
                         <TouchableOpacity onPress={handleSaveProfile}>
-                            <Text style={styles.saveButton}>Kaydet</Text>
+                            <Text style={styles.saveButton}>{t('save')}</Text>
                         </TouchableOpacity>
                     </View>
 
                     <ScrollView style={styles.modalContent}>
-                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>İsim</Text>
+                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>{t('profile.nameLabel')}</Text>
                         <TextInput
                             style={[styles.textInput, {
                                 backgroundColor: themeColors.glass.background,
@@ -265,7 +267,7 @@ export function ProfileScreen({
                             placeholderTextColor={themeColors.text.muted}
                         />
 
-                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>Başlık</Text>
+                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>{t('profile.titleLabel')}</Text>
                         <TextInput
                             style={[styles.textInput, {
                                 backgroundColor: themeColors.glass.background,
@@ -277,7 +279,7 @@ export function ProfileScreen({
                             placeholderTextColor={themeColors.text.muted}
                         />
 
-                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>Biyografi</Text>
+                        <Text style={[styles.inputLabel, { color: themeColors.text.secondary }]}>{t('profile.bioLabel')}</Text>
                         <TextInput
                             style={[styles.textInput, styles.textArea, {
                                 backgroundColor: themeColors.glass.background,
@@ -296,7 +298,7 @@ export function ProfileScreen({
 
             <LinearGradient colors={headerGradient} style={styles.headerGradient}>
                 <Header
-                    title="Profil"
+                    title={t('profile.title')}
                     transparent
                     rightActions={[
                         { icon: 'create-outline', onPress: handleOpenEdit },
@@ -355,13 +357,13 @@ export function ProfileScreen({
                     <>
                         {/* Bio Section */}
                         <View style={styles.section}>
-                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>BİYOGRAFİ</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('profile.biography')}</Text>
                             <Text style={[styles.bioText, { color: themeColors.text.secondary }]}>{userData.bio}</Text>
                         </View>
 
                         {/* Skills Section */}
                         <View style={styles.section}>
-                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>YETENEKLER</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('profile.skills')}</Text>
                             <View style={styles.skillsGrid}>
                                 {userData.skills.map((skill: string, index: number) => (
                                     <Badge key={index} label={skill} variant="skill" size="md" />
@@ -376,17 +378,17 @@ export function ProfileScreen({
                         <View style={[styles.statsRow, { backgroundColor: themeColors.glass.background }]}>
                             <View style={styles.statItem}>
                                 <Text style={[styles.statValue, { color: themeColors.text.primary }]}>{userData.stats.projects}</Text>
-                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>Proje</Text>
+                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>{t('profile.project')}</Text>
                             </View>
                             <View style={[styles.statDivider, { backgroundColor: themeColors.glass.border }]} />
                             <View style={styles.statItem}>
                                 <Text style={[styles.statValue, { color: themeColors.text.primary }]}>{userData.stats.teams}</Text>
-                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>Takım</Text>
+                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>{t('profile.team')}</Text>
                             </View>
                             <View style={[styles.statDivider, { backgroundColor: themeColors.glass.border }]} />
                             <View style={styles.statItem}>
                                 <Text style={[styles.statValue, { color: themeColors.text.primary }]}>{userData.stats.applications}</Text>
-                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>Profil</Text>
+                                <Text style={[styles.statLabel, { color: themeColors.text.muted }]}>{t('profile.profileStat')}</Text>
                             </View>
                         </View>
 
@@ -401,9 +403,9 @@ export function ProfileScreen({
                 {activeTab === 'projects' && (
                     <View style={styles.section}>
                         <View style={styles.sectionHeader}>
-                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>SON PROJELERİM</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('profile.myProjects')}</Text>
                             <TouchableOpacity onPress={onViewAllProjects}>
-                                <Text style={styles.seeAllText}>TÜMÜNÜ GÖR</Text>
+                                <Text style={styles.seeAllText}>{t('viewAll')}</Text>
                             </TouchableOpacity>
                         </View>
 
@@ -420,9 +422,9 @@ export function ProfileScreen({
                 {activeTab === 'teams' && (
                     <View style={styles.emptyState}>
                         <Ionicons name="people-outline" size={48} color={themeColors.text.muted} />
-                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Henüz bir takıma katılmadınız</Text>
+                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>{t('profile.noTeam')}</Text>
                         <GradientButton
-                            title="Projeleri Keşfet"
+                            title={t('profile.exploreProjects')}
                             onPress={() => { }}
                             size="md"
                             fullWidth={false}
@@ -432,14 +434,14 @@ export function ProfileScreen({
 
                 {activeTab === 'applications' && (
                     <View style={styles.section}>
-                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>BAŞVURULARIM</Text>
+                        <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('profile.myApplications')}</Text>
 
                         {mockApplications.length === 0 ? (
                             <View style={styles.emptyState}>
                                 <Ionicons name="document-text-outline" size={48} color={themeColors.text.muted} />
-                                <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Henüz başvuru yapmadınız</Text>
+                                <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>{t('profile.noApplications')}</Text>
                                 <GradientButton
-                                    title="Projeleri Keşfet"
+                                    title={t('profile.exploreProjects')}
                                     onPress={() => handleSimilarProjects('all', [])}
                                     size="md"
                                     fullWidth={false}
@@ -485,14 +487,14 @@ export function ProfileScreen({
                                                     onPress={() => handleContactOwner(app.ownerId, app.ownerName)}
                                                 >
                                                     <Ionicons name="chatbubble" size={16} color={Colors.powerDark} />
-                                                    <Text style={styles.actionButtonPrimaryText}>İletişime Geç</Text>
+                                                    <Text style={styles.actionButtonPrimaryText}>{t('profile.contactOwner')}</Text>
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
                                                     style={[styles.actionButtonSecondary, { backgroundColor: themeColors.glass.background }]}
                                                     onPress={() => handleSimilarProjects(app.projectCategory, app.technologies)}
                                                 >
                                                     <Ionicons name="search" size={16} color={Colors.powerOrange} />
-                                                    <Text style={styles.actionButtonSecondaryText}>Benzer Projeler</Text>
+                                                    <Text style={styles.actionButtonSecondaryText}>{t('profile.similarProjects')}</Text>
                                                 </TouchableOpacity>
                                             </>
                                         )}
@@ -502,13 +504,13 @@ export function ProfileScreen({
                                                 onPress={() => handleSimilarProjects(app.projectCategory, app.technologies)}
                                             >
                                                 <Ionicons name="search" size={16} color={Colors.powerOrange} />
-                                                <Text style={styles.actionButtonSecondaryText}>Benzer Projeler</Text>
+                                                <Text style={styles.actionButtonSecondaryText}>{t('profile.similarProjects')}</Text>
                                             </TouchableOpacity>
                                         )}
                                         {app.status === 'pending' && (
                                             <View style={styles.pendingBadge}>
                                                 <Ionicons name="time-outline" size={14} color={Colors.powerGold} />
-                                                <Text style={styles.pendingText}>Başvurunuz değerlendiriliyor</Text>
+                                                <Text style={styles.pendingText}>{t('profile.applicationPending')}</Text>
                                             </View>
                                         )}
                                     </View>

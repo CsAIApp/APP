@@ -6,6 +6,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -94,6 +95,7 @@ export function MessagesScreen({
     onNewMessage,
 }: MessagesScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     const [searchQuery, setSearchQuery] = useState('');
@@ -153,7 +155,7 @@ export function MessagesScreen({
     return (
         <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             <Header
-                title="Mesajlar"
+                title={t('messages.title')}
                 showBack
                 onBack={onBack}
                 rightActions={[
@@ -165,7 +167,7 @@ export function MessagesScreen({
             {/* Search */}
             <View style={styles.searchContainer}>
                 <SearchInput
-                    placeholder="Mesajlarda ara..."
+                    placeholder={t('messages.searchPlaceholder')}
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                 />
@@ -184,7 +186,7 @@ export function MessagesScreen({
                 ListEmptyComponent={
                     <View style={styles.emptyState}>
                         <Ionicons name="chatbubbles-outline" size={48} color={themeColors.text.muted} />
-                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Henüz mesajınız yok</Text>
+                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>{t('messages.noMessages')}</Text>
                     </View>
                 }
             />

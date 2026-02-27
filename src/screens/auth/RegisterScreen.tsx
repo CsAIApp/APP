@@ -6,6 +6,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -37,6 +38,7 @@ export function RegisterScreen({
     onPrivacy,
 }: RegisterScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -59,7 +61,7 @@ export function RegisterScreen({
     return (
         <LinearGradient colors={Gradients.primary} style={styles.container}>
             <Header
-                title="Kayıt Ol"
+                title={t('register.title')}
                 showBack
                 onBack={onBack}
                 transparent
@@ -79,17 +81,17 @@ export function RegisterScreen({
                 >
                     {/* Welcome Text */}
                     <View style={styles.welcomeSection}>
-                        <Text style={styles.title}>Aramıza Katıl!</Text>
+                        <Text style={styles.title}>{t('register.joinUs')}</Text>
                         <Text style={styles.subtitle}>
-                            Hesabını oluştur ve hayalindeki projeyi bulmaya başla.
+                            {t('register.subtitle')}
                         </Text>
                     </View>
 
                     {/* Form */}
                     <View style={styles.form}>
                         <Input
-                            label="AD SOYAD"
-                            placeholder="Ahmet Yılmaz"
+                            label={t('register.nameLabel')}
+                            placeholder={t('register.namePlaceholder')}
                             leftIcon="person-outline"
                             autoCapitalize="words"
                             value={name}
@@ -97,33 +99,33 @@ export function RegisterScreen({
                         />
 
                         <Input
-                            label="E-POSTA"
-                            placeholder="ahmet@universite.edu.tr"
+                            label={t('register.emailLabel')}
+                            placeholder={t('register.emailPlaceholder')}
                             leftIcon="mail-outline"
                             keyboardType="email-address"
                             autoCapitalize="none"
                             autoComplete="email"
                             value={email}
                             onChangeText={setEmail}
-                            hint="Üniversite e-postası ile kayıt ol"
+                            hint={t('register.emailHint')}
                         />
 
                         <Input
-                            label="ÜNİVERSİTE"
-                            placeholder="İstanbul Teknik Üniversitesi"
+                            label={t('register.universityLabel')}
+                            placeholder={t('register.universityPlaceholder')}
                             leftIcon="school-outline"
                             value={university}
                             onChangeText={setUniversity}
                         />
 
                         <Input
-                            label="ŞİFRE"
-                            placeholder="En az 8 karakter"
+                            label={t('register.passwordLabel')}
+                            placeholder={t('register.passwordPlaceholder')}
                             leftIcon="lock-closed-outline"
                             secureTextEntry
                             value={password}
                             onChangeText={setPassword}
-                            hint="En az 8 karakter, 1 büyük harf ve 1 rakam"
+                            hint={t('register.passwordHint')}
                         />
 
                         {/* Terms Checkbox */}
@@ -139,18 +141,18 @@ export function RegisterScreen({
                             </View>
                             <Text style={styles.termsText}>
                                 <Text style={styles.termsLink} onPress={onTerms}>
-                                    Kullanım Koşulları
+                                    {t('register.termsOfService')}
                                 </Text>
-                                'nı ve{' '}
+                                {t('loginOptions.and')}
                                 <Text style={styles.termsLink} onPress={onPrivacy}>
-                                    Gizlilik Politikası
+                                    {t('register.privacyPolicy')}
                                 </Text>
-                                'nı okudum ve kabul ediyorum.
+                                {t('register.termsAccept')}
                             </Text>
                         </TouchableOpacity>
 
                         <GradientButton
-                            title="Kayıt Ol"
+                            title={t('register.registerButton')}
                             onPress={handleRegister}
                             icon="arrow-forward"
                             loading={isLoading}
@@ -160,9 +162,9 @@ export function RegisterScreen({
 
                     {/* Login Link */}
                     <View style={styles.loginContainer}>
-                        <Text style={styles.loginText}>Zaten hesabın var mı?</Text>
+                        <Text style={styles.loginText}>{t('register.haveAccount')}</Text>
                         <TouchableOpacity onPress={onLogin}>
-                            <Text style={styles.loginLink}> Giriş Yap</Text>
+                            <Text style={styles.loginLink}>{t('register.login')}</Text>
                         </TouchableOpacity>
                     </View>
                 </ScrollView>

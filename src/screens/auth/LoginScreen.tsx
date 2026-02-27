@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -43,6 +44,7 @@ export function LoginScreen({
     onApple,
 }: LoginScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -102,10 +104,10 @@ export function LoginScreen({
                             <Ionicons name="rocket" size={32} color={Colors.powerGold} />
                         </View>
                         <Text style={[styles.welcomeTitle, { color: themeColors.text.primary }]}>
-                            Hoşgeldin
+                            {t('login.welcomeBack')}
                         </Text>
                         <Text style={[styles.welcomeSubtitle, { color: themeColors.text.secondary }]}>
-                            Power dünyasına giriş yap
+                            {t('login.enterWorld')}
                         </Text>
                     </View>
 
@@ -115,7 +117,7 @@ export function LoginScreen({
                             <GlassCard style={styles.socialButton} padding="md">
                                 <Ionicons name="logo-google" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
                                 <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
-                                    Google ile devam et
+                                    {t('login.googleContinue')}
                                 </Text>
                             </GlassCard>
                         </TouchableOpacity>
@@ -124,7 +126,7 @@ export function LoginScreen({
                             <GlassCard style={styles.socialButton} padding="md">
                                 <Ionicons name="logo-linkedin" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
                                 <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
-                                    LinkedIn ile devam et
+                                    {t('login.linkedinContinue')}
                                 </Text>
                             </GlassCard>
                         </TouchableOpacity>
@@ -133,7 +135,7 @@ export function LoginScreen({
                             <GlassCard style={styles.socialButton} padding="md">
                                 <Ionicons name="logo-apple" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
                                 <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
-                                    Apple ile devam et
+                                    {t('login.appleContinue')}
                                 </Text>
                             </GlassCard>
                         </TouchableOpacity>
@@ -142,15 +144,15 @@ export function LoginScreen({
                     {/* Divider */}
                     <View style={styles.divider}>
                         <View style={[styles.dividerLine, { backgroundColor: themeColors.glass.border }]} />
-                        <Text style={[styles.dividerText, { color: themeColors.text.muted }]}>veya</Text>
+                        <Text style={[styles.dividerText, { color: themeColors.text.muted }]}>{t('or')}</Text>
                         <View style={[styles.dividerLine, { backgroundColor: themeColors.glass.border }]} />
                     </View>
 
                     {/* Form */}
                     <View style={styles.form}>
                         <Input
-                            label="E-POSTA"
-                            placeholder="ogrenci@universite.edu.tr"
+                            label={t('login.emailLabel')}
+                            placeholder={t('login.emailPlaceholder')}
                             leftIcon="mail-outline"
                             keyboardType="email-address"
                             autoCapitalize="none"
@@ -161,7 +163,7 @@ export function LoginScreen({
 
                         <View style={styles.passwordContainer}>
                             <Input
-                                label="ŞİFRE"
+                                label={t('login.passwordLabel')}
                                 placeholder="••••••••"
                                 leftIcon="lock-closed-outline"
                                 secureTextEntry
@@ -170,13 +172,13 @@ export function LoginScreen({
                             />
                             <TouchableOpacity onPress={onForgotPassword} style={styles.forgotButton}>
                                 <Text style={[styles.forgotText, { color: themeColors.text.muted }]}>
-                                    Şifremi Unuttum?
+                                    {t('login.forgotPassword')}
                                 </Text>
                             </TouchableOpacity>
                         </View>
 
                         <GradientButton
-                            title="Giriş Yap"
+                            title={t('login.loginButton')}
                             onPress={handleLogin}
                             icon="arrow-forward"
                             loading={isLoading}
@@ -187,10 +189,10 @@ export function LoginScreen({
                     {/* Register Link */}
                     <View style={styles.registerContainer}>
                         <Text style={[styles.registerText, { color: themeColors.text.muted }]}>
-                            Hesabın yok mu?
+                            {t('login.noAccount')}
                         </Text>
                         <TouchableOpacity onPress={onRegister}>
-                            <Text style={styles.registerLink}> Kayıt Ol</Text>
+                            <Text style={styles.registerLink}>{t('login.register')}</Text>
                         </TouchableOpacity>
                     </View>
                 </ScrollView>

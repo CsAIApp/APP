@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -125,6 +126,7 @@ export function NotificationsScreen({
     onContactOwner,
 }: NotificationsScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     const sections = groupNotificationsByDate(notifications);
@@ -194,7 +196,7 @@ export function NotificationsScreen({
                                             onPress={() => handleContactOwner(item.projectId || '', item.ownerName || '')}
                                         >
                                             <Ionicons name="chatbubble" size={14} color={Colors.powerDark} />
-                                            <Text style={styles.actionButtonPrimaryText}>İletişime Geç</Text>
+                                            <Text style={styles.actionButtonPrimaryText}>{t('notifications.contactOwner')}</Text>
                                         </TouchableOpacity>
                                     )}
                                     {item.projectCategory && item.technologies && (
@@ -203,7 +205,7 @@ export function NotificationsScreen({
                                             onPress={() => handleSimilarProjects(item.projectCategory || '', item.technologies || [])}
                                         >
                                             <Ionicons name="search" size={14} color={Colors.powerOrange} />
-                                            <Text style={styles.actionButtonSecondaryText}>Benzer Projeler</Text>
+                                            <Text style={styles.actionButtonSecondaryText}>{t('notifications.similarProjects')}</Text>
                                         </TouchableOpacity>
                                     )}
                                 </View>
@@ -220,7 +222,7 @@ export function NotificationsScreen({
         <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             <LinearGradient colors={headerGradient} style={styles.headerBg}>
                 <Header
-                    title="Bildirimler"
+                    title={t('notifications.title')}
                     transparent
                     rightActions={[
                         {
@@ -230,7 +232,7 @@ export function NotificationsScreen({
                     ]}
                     titleComponent={
                         <TouchableOpacity onPress={onMarkAllRead}>
-                            <Text style={styles.markAllRead}>Tümünü oku</Text>
+                            <Text style={styles.markAllRead}>{t('notifications.markAllRead')}</Text>
                         </TouchableOpacity>
                     }
                 />
@@ -250,7 +252,7 @@ export function NotificationsScreen({
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
                 ListFooterComponent={
-                    <Text style={[styles.footerText, { color: themeColors.text.muted }]}>Tüm bildirimleri gördünüz ✓</Text>
+                    <Text style={[styles.footerText, { color: themeColors.text.muted }]}>{t('notifications.allSeen')}</Text>
                 }
             />
         </View>

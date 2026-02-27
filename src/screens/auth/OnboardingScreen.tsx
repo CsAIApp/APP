@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -34,6 +35,7 @@ export function OnboardingScreen({
     onSkip,
 }: OnboardingScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -62,7 +64,7 @@ export function OnboardingScreen({
             <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
                 <View style={{ width: 60 }} />
                 <TouchableOpacity onPress={onSkip} style={styles.skipButton}>
-                    <Text style={[styles.skipText, { color: themeColors.text.tertiary }]}>Atla</Text>
+                    <Text style={[styles.skipText, { color: themeColors.text.tertiary }]}>{t('skip')}</Text>
                 </TouchableOpacity>
             </View>
 
@@ -128,19 +130,19 @@ export function OnboardingScreen({
                     {/* Title */}
                     <View style={styles.titleContainer}>
                         <Text style={[styles.title, { color: themeColors.text.primary }]}>
-                            ProjectMatch'e
+                            {t('onboarding.welcomeTo')}
                         </Text>
-                        <Text style={styles.titleHighlight}>Hoş Geldin</Text>
+                        <Text style={styles.titleHighlight}>{t('onboarding.welcomeTitle')}</Text>
                     </View>
 
                     {/* Subtitle */}
                     <Text style={[styles.subtitle, { color: themeColors.text.secondary }]}>
-                        Hayalindeki projeler için doğru ekibi kur ve profesyonel ağını genişlet.
+                        {t('onboarding.subtitle')}
                     </Text>
 
                     {/* CTA */}
                     <GradientButton
-                        title="Hadi Başlayalım"
+                        title={t('onboarding.getStarted')}
                         onPress={onGetStarted}
                         icon="arrow-forward"
                         size="xl"
@@ -149,10 +151,10 @@ export function OnboardingScreen({
                     {/* Login Link */}
                     <View style={styles.loginContainer}>
                         <Text style={[styles.loginText, { color: themeColors.text.tertiary }]}>
-                            Zaten hesabın var mı?
+                            {t('onboarding.haveAccount')}
                         </Text>
                         <TouchableOpacity onPress={onLogin}>
-                            <Text style={styles.loginLink}> Giriş Yap</Text>
+                            <Text style={styles.loginLink}>{t('onboarding.login')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

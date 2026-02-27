@@ -6,6 +6,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -124,6 +125,7 @@ export function ExploreScreen({
     initialFilters,
 }: ExploreScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -143,11 +145,11 @@ export function ExploreScreen({
         : ['#FFFFFF', '#F0F4F8'] as const;
 
     const filterOptions = [
-        { id: 'yazilim', label: 'Yazılım', icon: 'code-slash' as const },
-        { id: 'tasarim', label: 'Tasarım', icon: 'color-palette' as const },
-        { id: 'pazarlama', label: 'Pazarlama', icon: 'megaphone' as const },
-        { id: 'mobil', label: 'Mobil', icon: 'phone-portrait' as const },
-        { id: 'ai', label: 'Yapay Zeka', icon: 'hardware-chip' as const },
+        { id: 'yazilim', label: t('explore.software'), icon: 'code-slash' as const },
+        { id: 'tasarim', label: t('explore.design'), icon: 'color-palette' as const },
+        { id: 'pazarlama', label: t('explore.marketing'), icon: 'megaphone' as const },
+        { id: 'mobil', label: t('explore.mobile'), icon: 'phone-portrait' as const },
+        { id: 'ai', label: t('explore.ai'), icon: 'hardware-chip' as const },
     ];
 
     const toggleFilter = (id: string) => {
@@ -212,18 +214,18 @@ export function ExploreScreen({
             <LinearGradient colors={headerGradient} style={styles.headerGradient}>
                 <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
                     <View>
-                        <Text style={[styles.title, { color: themeColors.text.primary }]}>Sana Özel</Text>
-                        <Text style={styles.titleHighlight}>Projeler</Text>
+                        <Text style={[styles.title, { color: themeColors.text.primary }]}>{t('explore.forYou')}</Text>
+                        <Text style={styles.titleHighlight}>{t('explore.projects')}</Text>
                     </View>
                     <TouchableOpacity onPress={clearFilters} style={styles.clearButton}>
-                        <Text style={styles.clearText}>Temizle</Text>
+                        <Text style={styles.clearText}>{t('clear')}</Text>
                     </TouchableOpacity>
                 </View>
 
                 {/* Search */}
                 <View style={styles.searchContainer}>
                     <SearchInput
-                        placeholder="Proje veya yetenek ara..."
+                        placeholder={t('explore.searchPlaceholder')}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
                         onSubmitEditing={() => {
@@ -241,7 +243,7 @@ export function ExploreScreen({
             >
                 {/* Filter Section */}
                 <View style={styles.filterSection}>
-                    <Text style={[styles.sectionLabel, { color: themeColors.text.primary }]}>Filtrele</Text>
+                    <Text style={[styles.sectionLabel, { color: themeColors.text.primary }]}>{t('explore.filter')}</Text>
 
                     {/* Category Filters */}
                     <ScrollView
@@ -286,21 +288,21 @@ export function ExploreScreen({
 
                     {/* Duration Filter */}
                     <View style={styles.dropdownRow}>
-                        <Text style={[styles.filterLabel, { color: themeColors.text.secondary }]}>Kategori Seçiniz</Text>
+                        <Text style={[styles.filterLabel, { color: themeColors.text.secondary }]}>{t('explore.selectCategory')}</Text>
                         <TouchableOpacity style={styles.dropdown}>
                             <Ionicons name="chevron-down" size={18} color={themeColors.text.secondary} />
                         </TouchableOpacity>
                     </View>
 
                     <View style={styles.sliderRow}>
-                        <Text style={[styles.filterLabel, { color: themeColors.text.secondary }]}>Proje Süresi</Text>
-                        <Text style={styles.filterValue}>1 Hafta - 3 Ay</Text>
+                        <Text style={[styles.filterLabel, { color: themeColors.text.secondary }]}>{t('explore.projectDuration')}</Text>
+                        <Text style={styles.filterValue}>{t('explore.durationRange')}</Text>
                     </View>
 
                     {/* Apply Filter Button */}
                     <TouchableOpacity style={styles.applyButton} activeOpacity={0.8} onPress={applyFilters}>
                         <Ionicons name="options" size={18} color="#FFFFFF" />
-                        <Text style={styles.applyButtonText}>Filtreleri Uygula</Text>
+                        <Text style={styles.applyButtonText}>{t('explore.applyFilters')}</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -310,15 +312,15 @@ export function ExploreScreen({
                         <View style={styles.sectionHeader}>
                             <View style={styles.sectionTitleRow}>
                                 <Ionicons name="filter" size={18} color={Colors.powerGold} />
-                                <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Filtrelenmiş Sonuçlar ({filteredProjects.length})</Text>
+                                <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>{t('explore.filteredResults')} ({filteredProjects.length})</Text>
                             </View>
                         </View>
 
                         {filteredProjects.length === 0 ? (
                             <GlassCard padding="lg" style={styles.emptyCard}>
                                 <Ionicons name="search-outline" size={40} color={themeColors.text.muted} />
-                                <Text style={[styles.emptyText, { color: themeColors.text.secondary }]}>Sonuç bulunamadı</Text>
-                                <Text style={[styles.emptySubtext, { color: themeColors.text.muted }]}>Farklı filtreler deneyin</Text>
+                                <Text style={[styles.emptyText, { color: themeColors.text.secondary }]}>{t('explore.noResults')}</Text>
+                                <Text style={[styles.emptySubtext, { color: themeColors.text.muted }]}>{t('explore.tryDifferent')}</Text>
                             </GlassCard>
                         ) : (
                             filteredProjects.map((project) => (
@@ -351,12 +353,12 @@ export function ExploreScreen({
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionTitleRow}>
                             <View style={styles.aiTag}>
-                                <Text style={styles.aiTagText}>AI ESLEŞMESİ</Text>
+                                <Text style={styles.aiTagText}>{t('explore.aiMatch')}</Text>
                             </View>
-                            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>AI Önerilen Projeler</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>{t('explore.aiRecommended')}</Text>
                         </View>
                         <TouchableOpacity>
-                            <Text style={styles.seeAllText}>Tümünü Gör</Text>
+                            <Text style={styles.seeAllText}>{t('seeAll')}</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -393,7 +395,7 @@ export function ExploreScreen({
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionTitleRow}>
                             <Ionicons name="trending-up" size={18} color={Colors.powerOrange} />
-                            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Popüler Projeler</Text>
+                            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>{t('explore.popularProjects')}</Text>
                         </View>
                     </View>
 

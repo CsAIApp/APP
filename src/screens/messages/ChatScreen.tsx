@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -84,6 +85,7 @@ export function ChatScreen({
     onVideoCall,
 }: ChatScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const [message, setMessage] = useState('');
     const flatListRef = useRef<FlatList>(null);
 
@@ -123,7 +125,7 @@ export function ChatScreen({
                         <View style={styles.headerInfo}>
                             <Text style={styles.headerName}>{userName}</Text>
                             <Text style={styles.headerStatus}>
-                                {isOnline ? 'Çevrimiçi' : 'Son görülme: 2s önce'}
+                                {isOnline ? t('chat.online') : t('chat.lastSeen')}
                             </Text>
                         </View>
                     </TouchableOpacity>
@@ -160,7 +162,7 @@ export function ChatScreen({
                     <View style={styles.textInputWrapper}>
                         <TextInput
                             style={styles.textInput}
-                            placeholder="Mesajınızı yazın..."
+                            placeholder={t('chat.messagePlaceholder')}
                             placeholderTextColor={Colors.text.muted}
                             value={message}
                             onChangeText={setMessage}

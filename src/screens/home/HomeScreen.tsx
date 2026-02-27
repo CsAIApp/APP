@@ -6,6 +6,7 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     View,
     Text,
@@ -32,12 +33,12 @@ import { useTheme } from '@/context';
 
 // Kategori filtreleri
 const categories = [
-    { id: 'all', label: 'Tümü' },
-    { id: 'yazilim', label: 'Yazılım' },
-    { id: 'tasarim', label: 'Tasarım' },
-    { id: 'pazarlama', label: 'Pazarlama' },
-    { id: 'siber', label: 'Siber Güvenlik' },
-    { id: 'veri', label: 'Veri Bilimi' },
+    { id: 'all', labelKey: 'home.categories.all' },
+    { id: 'yazilim', labelKey: 'home.categories.software' },
+    { id: 'tasarim', labelKey: 'home.categories.design' },
+    { id: 'pazarlama', labelKey: 'home.categories.marketing' },
+    { id: 'siber', labelKey: 'home.categories.cyber' },
+    { id: 'veri', labelKey: 'home.categories.data' },
 ];
 
 // Mock projeler
@@ -92,6 +93,7 @@ export function HomeScreen({
     onProfilePress,
 }: HomeScreenProps) {
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -150,11 +152,11 @@ export function HomeScreen({
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
                                 >
-                                    <Text style={[styles.categoryTextActive, { color: themeColors.text.inverse }]}>{category.label}</Text>
+                                    <Text style={[styles.categoryTextActive, { color: themeColors.text.inverse }]}>{t(category.labelKey)}</Text>
                                 </LinearGradient>
                             ) : (
                                 <View style={[styles.categoryPillInactive, { backgroundColor: themeColors.glass.background }]}>
-                                    <Text style={[styles.categoryText, { color: themeColors.text.secondary }]}>{category.label}</Text>
+                                    <Text style={[styles.categoryText, { color: themeColors.text.secondary }]}>{t(category.labelKey)}</Text>
                                 </View>
                             )}
                         </TouchableOpacity>
@@ -185,12 +187,12 @@ export function HomeScreen({
                     />
                 }
                 ListHeaderComponent={
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Son Projeler</Text>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>{t('home.latestProjects')}</Text>
                 }
                 ListEmptyComponent={
                     <View style={styles.emptyState}>
                         <Ionicons name="folder-open-outline" size={48} color={themeColors.text.muted} />
-                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>Bu kategoride proje bulunamadı</Text>
+                        <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>{t('home.noProjects')}</Text>
                     </View>
                 }
             />
