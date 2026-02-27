@@ -4,6 +4,7 @@
  * ThemeProvider, SafeArea, Navigation container.
  */
 
+import './i18n';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StatusBar, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
