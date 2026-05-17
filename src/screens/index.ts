@@ -5,6 +5,7 @@
  */
 
 // Auth Screens
+export { WelcomeScreen } from './auth/WelcomeScreen';
 export { OnboardingScreen } from './auth/OnboardingScreen';
 export { LoginOptionsScreen } from './auth/LoginOptionsScreen';
 export { LoginScreen } from './auth/LoginScreen';

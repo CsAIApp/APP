@@ -13,9 +13,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { ThemeProvider, useTheme } from './src/context';
 import { getColors } from './src/theme';
+import * as Font from 'expo-font';
+import { Syne_700Bold } from '@expo-google-fonts/syne';
+import { DMSans_400Regular, DMSans_500Medium } from '@expo-google-fonts/dm-sans';
 
 // Splash ekranını uygulama hazır olana kadar tut
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {
+  /* reloading the app might trigger some race conditions, ignore them */
+});
 
 function AppContent() {
     const { isDarkMode } = useTheme();
@@ -39,6 +44,11 @@ export default function App() {
         async function prepare() {
             try {
                 // Initialization
+                await Font.loadAsync({
+                    'Syne-Bold': Syne_700Bold,
+                    'DMSans-Regular': DMSans_400Regular,
+                    'DMSans-Medium': DMSans_500Medium,
+                });
             } catch (e) {
                 console.warn('App preparation error:', e);
             } finally {

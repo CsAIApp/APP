@@ -1,321 +1,294 @@
-/**
- * OnboardingScreen
- * 
- * Uygulamaya ilk giriş hoş geldin ekranı.
- * Light/Dark mode uyumlu, premium tasarım.
- */
-
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
-    Dimensions,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, Dimensions, FlatList, TouchableOpacity, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { GradientButton, BrandLogo } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius, getColors } from '@/theme';
-import { useTheme } from '@/context';
+import Animated, { 
+    useSharedValue, 
+    useAnimatedStyle, 
+    interpolate, 
+    Extrapolate,
+    withSpring,
+    SharedValue
+} from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
+import { Tokens } from '@/theme';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
-interface OnboardingScreenProps {
-    onGetStarted: () => void;
-    onLogin: () => void;
-    onSkip: () => void;
-}
+const SLIDES = [
+    {
+        id: '1',
+        title: 'Projeler İçin\nDoğru Ekip',
+        description: 'Fikrini hayata geçirmek için gereken yetenekleri saniyeler içinde bul.',
+        icon: 'rocket-outline' as const,
+    },
+    {
+        id: '2',
+        title: 'Sinematik Uyumu\nKeşfet',
+        description: 'Gelişmiş eşleştirme algoritması ile projenin ruhuna en uygun takım arkadaşlarıyla tanış.',
+        icon: 'analytics-outline' as const,
+    },
+    {
+        id: '3',
+        title: 'Zamanında ve\nOdaklı İletişim',
+        description: 'Dikkat dağıtmayan, hedef odaklı sohbet ve proje odalarında bir araya gelin.',
+        icon: 'chatbubbles-outline' as const,
+    },
+    {
+        id: '4',
+        title: 'Performansını\nGözlemle',
+        description: 'Bento Grid profilinde tamamlanan projelerini ve yeteneklerini sergile.',
+        icon: 'person-circle-outline' as const,
+    }
+];
 
-export function OnboardingScreen({
-    onGetStarted,
-    onLogin,
-    onSkip,
-}: OnboardingScreenProps) {
-    const insets = useSafeAreaInsets();
-    const { t } = useTranslation();
-    const { isDarkMode } = useTheme();
-    const themeColors = getColors(isDarkMode);
+// Extracted to fix Invalid Hook Call in renderItem
+const OnboardingSlide = ({ item, index, scrollX }: { item: typeof SLIDES[0], index: number, scrollX: SharedValue<number> }) => {
+    const animatedImageStyle = useAnimatedStyle(() => {
+        const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
+        const translateY = interpolate(scrollX.value, inputRange, [50, 0, -50], Extrapolate.CLAMP);
+        const opacity = interpolate(scrollX.value, inputRange, [0, 1, 0], Extrapolate.CLAMP);
+        const scale = interpolate(scrollX.value, inputRange, [0.8, 1, 1.2], Extrapolate.CLAMP);
+        return {
+            transform: [{ translateY }, { scale }],
+            opacity,
+        };
+    });
 
-    // Light mode için farklı gradient
-    const backgroundGradient = isDarkMode
-        ? ['#0052A3', '#001829'] as const
-        : ['#FFFFFF', '#F0F4F8'] as const;
+    const animatedTextStyle = useAnimatedStyle(() => {
+        const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
+        const translateX = interpolate(scrollX.value, inputRange, [100, 0, -100], Extrapolate.CLAMP);
+        const opacity = interpolate(scrollX.value, inputRange, [0, 1, 0], Extrapolate.CLAMP);
+        return {
+            transform: [{ translateX }],
+            opacity,
+        };
+    });
 
     return (
-        <LinearGradient colors={backgroundGradient} style={styles.container}>
-            {/* Background Decorations */}
-            <View style={styles.decorations}>
-                <View style={[
-                    styles.glowCircle,
-                    styles.glowTop,
-                    { backgroundColor: isDarkMode ? Colors.powerBlue : '#E0F2FE' }
-                ]} />
-                <View style={[
-                    styles.glowCircle,
-                    styles.glowBottom,
-                    { backgroundColor: isDarkMode ? Colors.powerOrange : '#FFEDD5' }
-                ]} />
-            </View>
+        <View style={styles.slide}>
+            <Animated.View style={[styles.imageContainer, animatedImageStyle]}>
+                <View style={styles.iconGlow}>
+                    <Ionicons name={item.icon} size={120} color={Tokens.accent.orange} />
+                </View>
+            </Animated.View>
+            <Animated.View style={[styles.textContainer, animatedTextStyle]}>
+                <Text style={styles.title}>{item.title}</Text>
+                <Text style={styles.description}>{item.description}</Text>
+            </Animated.View>
+        </View>
+    );
+};
 
-            {/* Header with Skip */}
-            <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
-                <View style={{ width: 60 }} />
-                <TouchableOpacity onPress={onSkip} style={styles.skipButton}>
-                    <Text style={[styles.skipText, { color: themeColors.text.tertiary }]}>{t('skip')}</Text>
+// Extracted to fix Invalid Hook Call in derived component
+const IndicatorDot = ({ index, currentIndex }: { index: number, currentIndex: number }) => {
+    const style = useAnimatedStyle(() => {
+        const isActive = currentIndex === index;
+        const widthAnim = withSpring(isActive ? 24 : 8, { damping: 12, stiffness: 90 });
+        const opacity = withSpring(isActive ? 1 : 0.3, { damping: 12, stiffness: 90 });
+        const backgroundColor = isActive ? Tokens.accent.orange : Tokens.text.primary;
+        return { width: widthAnim, opacity, backgroundColor };
+    });
+    return <Animated.View style={[styles.dot, style]} />;
+};
+
+const Indicator = ({ currentIndex }: { currentIndex: number }) => {
+    return (
+        <View style={styles.indicatorContainer}>
+            {SLIDES.map((_, i) => (
+                <IndicatorDot key={i} index={i} currentIndex={currentIndex} />
+            ))}
+        </View>
+    );
+};
+
+export function OnboardingScreen({ onGetStarted, onLogin }: any) {
+    const insets = useSafeAreaInsets();
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const scrollX = useSharedValue(0);
+    const flatListRef = useRef<FlatList>(null);
+
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        scrollX.value = event.nativeEvent.contentOffset.x;
+        const index = Math.round(event.nativeEvent.contentOffset.x / width);
+        if (index !== currentIndex) {
+            setCurrentIndex(index);
+            Haptics.selectionAsync(); // Subtle haptic on slide change
+        }
+    };
+
+    const scrollToNext = () => {
+        if (currentIndex < SLIDES.length - 1) {
+            flatListRef.current?.scrollToIndex({ index: currentIndex + 1, animated: true });
+        } else {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            onGetStarted();
+        }
+    };
+
+    const renderItem = ({ item, index }: { item: typeof SLIDES[0], index: number }) => {
+        return <OnboardingSlide item={item} index={index} scrollX={scrollX} />;
+    };
+
+    return (
+        <View style={styles.container}>
+            {/* Ambient Background Gradient (replaces heavy SVG aurora for smooth swipe performance) */}
+            <LinearGradient 
+                colors={[Tokens.bg.canvas, '#0A1224', Tokens.bg.canvas]} 
+                style={StyleSheet.absoluteFill} 
+                start={{ x: 0, y: 0 }} 
+                end={{ x: 1, y: 1 }} 
+            />
+
+            {/* Skip Button */}
+            <TouchableOpacity 
+                style={[styles.loginBtn, { top: insets.top + 16 }]} 
+                onPress={onLogin}
+            >
+                <Text style={styles.loginText}>Giriş Yap</Text>
+            </TouchableOpacity>
+
+            <FlatList
+                ref={flatListRef}
+                data={SLIDES}
+                renderItem={renderItem}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onScroll={handleScroll}
+                scrollEventThrottle={16}
+                keyExtractor={item => item.id}
+            />
+
+            {/* Bottom Controls */}
+            <View style={[styles.footer, { paddingBottom: insets.bottom + 32 }]}>
+                <Indicator currentIndex={currentIndex} />
+                <TouchableOpacity 
+                    style={styles.ctaButton} 
+                    activeOpacity={0.8}
+                    onPress={scrollToNext}
+                >
+                    <LinearGradient 
+                        colors={Tokens.gradient.cta} 
+                        style={styles.ctaGradient}
+                        start={{ x: 0, y: 0 }} 
+                        end={{ x: 1, y: 1 }}
+                    >
+                        <Text style={styles.ctaText}>
+                            {currentIndex === SLIDES.length - 1 ? "Hemen Başla" : "Devam Et"}
+                        </Text>
+                        <Ionicons 
+                            name={currentIndex === SLIDES.length - 1 ? "rocket" : "arrow-forward"} 
+                            size={20} 
+                            color="#fff" 
+                        />
+                    </LinearGradient>
                 </TouchableOpacity>
             </View>
-
-            {/* Main Content */}
-            <View style={styles.main}>
-                {/* Logo Area - Sadece logo, yazı aşağıda */}
-                <View style={styles.illustrationContainer}>
-                    <View style={[
-                        styles.glowBackground,
-                        { backgroundColor: isDarkMode ? Colors.powerBlue : '#DBEAFE' }
-                    ]} />
-
-                    {/* Büyük Logo */}
-                    <View style={styles.logoWrapper}>
-                        <BrandLogo size="xxl" showText={false} />
-
-                        {/* ProjectMatch yazısı - Logo altında */}
-                        <View style={styles.brandTextContainer}>
-                            <Text style={[styles.brandName, { color: themeColors.text.primary }]}>
-                                <Text style={{ color: '#FF7A00' }}>Project</Text>
-                                <Text style={{ color: '#0080CC' }}>Match</Text>
-                            </Text>
-                        </View>
-                    </View>
-
-                    {/* Floating Icons */}
-                    <View style={[
-                        styles.floatingCard,
-                        styles.floatingTopRight,
-                        {
-                            backgroundColor: themeColors.glass.background,
-                            borderColor: themeColors.glass.border,
-                        }
-                    ]}>
-                        <Ionicons name="link" size={20} color={Colors.powerGold} />
-                    </View>
-                    <View style={[
-                        styles.floatingCard,
-                        styles.floatingBottomLeft,
-                        {
-                            backgroundColor: themeColors.glass.background,
-                            borderColor: themeColors.glass.border,
-                        }
-                    ]}>
-                        <Ionicons name="people" size={18} color={Colors.powerOrange} />
-                    </View>
-                </View>
-
-                {/* Content */}
-                <View style={styles.content}>
-                    {/* Page Indicators */}
-                    <View style={styles.indicators}>
-                        <LinearGradient
-                            colors={Gradients.accent}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            style={styles.activeIndicator}
-                        />
-                        <View style={[styles.inactiveIndicator, { backgroundColor: themeColors.text.muted }]} />
-                        <View style={[styles.inactiveIndicator, { backgroundColor: themeColors.text.muted }]} />
-                    </View>
-
-                    {/* Title */}
-                    <View style={styles.titleContainer}>
-                        <Text style={[styles.title, { color: themeColors.text.primary }]}>
-                            {t('onboarding.welcomeTo')}
-                        </Text>
-                        <Text style={styles.titleHighlight}>{t('onboarding.welcomeTitle')}</Text>
-                    </View>
-
-                    {/* Subtitle */}
-                    <Text style={[styles.subtitle, { color: themeColors.text.secondary }]}>
-                        {t('onboarding.subtitle')}
-                    </Text>
-
-                    {/* CTA */}
-                    <GradientButton
-                        title={t('onboarding.getStarted')}
-                        onPress={onGetStarted}
-                        icon="arrow-forward"
-                        size="xl"
-                    />
-
-                    {/* Login Link */}
-                    <View style={styles.loginContainer}>
-                        <Text style={[styles.loginText, { color: themeColors.text.tertiary }]}>
-                            {t('onboarding.haveAccount')}
-                        </Text>
-                        <TouchableOpacity onPress={onLogin}>
-                            <Text style={styles.loginLink}>{t('onboarding.login')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </View>
-
-            {/* Bottom Spacer */}
-            <View style={{ height: insets.bottom + Spacing.xl }} />
-        </LinearGradient>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: Tokens.bg.canvas,
     },
-    decorations: {
-        ...StyleSheet.absoluteFillObject,
-        overflow: 'hidden',
-    },
-    glowCircle: {
+    loginBtn: {
         position: 'absolute',
-        width: 300,
-        height: 300,
-        borderRadius: 150,
-        opacity: 0.4,
-    },
-    glowTop: {
-        top: -100,
-        left: -100,
-    },
-    glowBottom: {
-        bottom: 100,
-        right: -100,
-        opacity: 0.3,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        paddingHorizontal: Spacing.xl,
-    },
-    skipButton: {
-        paddingHorizontal: Spacing.lg,
-        paddingVertical: Spacing.sm,
-        borderRadius: BorderRadius.full,
-    },
-    skipText: {
-        ...Typography.bodySmall,
-        fontWeight: '600',
-    },
-    main: {
-        flex: 1,
-        justifyContent: 'space-between',
-    },
-    illustrationContainer: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: Spacing['3xl'],
-    },
-    glowBackground: {
-        position: 'absolute',
-        width: 250,
-        height: 250,
-        borderRadius: 125,
-        opacity: 0.3,
-    },
-    logoWrapper: {
-        alignItems: 'center',
-        justifyContent: 'center',
+        right: 24,
         zIndex: 10,
-    },
-    brandTextContainer: {
-        marginTop: Spacing.lg,
-        alignItems: 'center',
-    },
-    brandName: {
-        fontSize: 32,
-        fontWeight: '800',
-        letterSpacing: 1,
-    },
-    illustration: {
-        width: width * 0.72,
-        height: width * 0.72,
-        zIndex: 10,
-    },
-    floatingCard: {
-        position: 'absolute',
-        borderWidth: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    floatingTopRight: {
-        top: 20,
-        right: 40,
-        left: 'auto',
-        bottom: 'auto',
-        width: 56,
-        height: 56,
-        borderRadius: BorderRadius.lg,
-        transform: [{ rotate: '12deg' }],
-    },
-    floatingBottomLeft: {
-        bottom: 50,
-        left: 40,
-        top: 'auto',
-        right: 'auto',
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        transform: [{ rotate: '-12deg' }],
-    },
-    content: {
-        paddingHorizontal: Spacing.xl,
-        alignItems: 'center',
-    },
-    indicators: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        marginBottom: Spacing['2xl'],
-    },
-    activeIndicator: {
-        height: 6,
-        width: 40,
-        borderRadius: 3,
-    },
-    inactiveIndicator: {
-        height: 6,
-        width: 6,
-        borderRadius: 3,
-    },
-    titleContainer: {
-        alignItems: 'center',
-        marginBottom: Spacing.base,
-    },
-    title: {
-        ...Typography.h1,
-        textAlign: 'center',
-    },
-    titleHighlight: {
-        ...Typography.h1,
-        color: Colors.powerOrange,
-        textAlign: 'center',
-    },
-    subtitle: {
-        ...Typography.bodyLarge,
-        textAlign: 'center',
-        maxWidth: 300,
-        marginBottom: Spacing['3xl'],
-    },
-    loginContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: Spacing.xl,
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        backgroundColor: Tokens.bg.surface1,
+        borderRadius: Tokens.r.pill,
+        borderWidth: 0.5,
+        borderColor: Tokens.border.white,
     },
     loginText: {
-        ...Typography.body,
+        color: Tokens.text.body,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 14,
     },
-    loginLink: {
-        ...Typography.body,
-        color: Colors.powerGold,
-        fontWeight: '700',
+    slide: {
+        width,
+        height: height * 0.75,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 32,
     },
+    imageContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 40,
+    },
+    iconGlow: {
+        width: 200,
+        height: 200,
+        borderRadius: 100,
+        backgroundColor: Tokens.accent.orangeDim,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: Tokens.accent.orangeGlow,
+        ...Tokens.shadow.glowOrange,
+    },
+    textContainer: {
+        alignItems: 'flex-start',
+        width: '100%',
+    },
+    title: {
+        color: Tokens.text.primary,
+        fontSize: 32,
+        fontFamily: 'Syne-Bold',
+        fontWeight: '800',
+        marginBottom: 16,
+        lineHeight: 40,
+    },
+    description: {
+        color: Tokens.text.muted,
+        fontSize: 16,
+        fontFamily: 'DMSans-Regular',
+        lineHeight: 24,
+    },
+    footer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        paddingHorizontal: 32,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    indicatorContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    dot: {
+        height: 8,
+        borderRadius: 4,
+    },
+    ctaButton: {
+        borderRadius: Tokens.r.md,
+        overflow: 'hidden',
+        ...Tokens.shadow.cta,
+    },
+    ctaGradient: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingHorizontal: 24,
+        paddingVertical: 14,
+    },
+    ctaText: {
+        color: '#FFFFFF',
+        fontFamily: 'Syne-Bold',
+        fontWeight: '800',
+        fontSize: 16,
+        letterSpacing: 0.5,
+    }
 });

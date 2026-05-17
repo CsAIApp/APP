@@ -4,11 +4,11 @@
     "slug": "projectmatch",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/LOGO_EDITTED.png",
     "userInterfaceStyle": "automatic",
     "scheme": "projectmatch",
     "splash": {
-      "image": "./assets/logo.png",
+      "image": "./assets/LOGO_EDITTED.png",
       "resizeMode": "contain",
       "backgroundColor": "#001829"
     },
@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo.png",
+        "foregroundImage": "./assets/LOGO_EDITTED.png",
         "backgroundColor": "#001829"
       },
       "package": "com.projectmatch.app",
@@ -30,7 +30,8 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-localization"
+      "expo-localization",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

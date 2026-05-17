@@ -1,11 +1,3 @@
-/**
- * LoginScreen
- * 
- * Email ve şifre ile giriş formu.
- * Google, LinkedIn, Apple ile hızlı giriş.
- * Light/Dark mode uyumlu.
- */
-
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,13 +8,14 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
+    useWindowDimensions,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { GlassCard, GradientButton, Input } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius, Shadows, getColors } from '@/theme';
-import { useTheme } from '@/context';
+import { Input, Header } from '@/components';
+import { GlassButton } from '@/components/ui/GlassButton';
+import { GlassCard } from '@/components/ui/GlassCard';
+import { Tokens } from '@/theme';
 
 interface LoginScreenProps {
     onBack?: () => void;
@@ -45,12 +38,24 @@ export function LoginScreen({
 }: LoginScreenProps) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
-    const { isDarkMode } = useTheme();
-    const themeColors = getColors(isDarkMode);
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    
+    // Yalnızca WEB (PWA) tarafı için klavye algılama mantığı (Görsel Viewport)
+    const [webPadding, setWebPadding] = useState(0);
+    React.useEffect(() => {
+        if (Platform.OS === 'web' && typeof window !== 'undefined' && (window as any).visualViewport) {
+            const visualViewport = (window as any).visualViewport;
+            const onResize = () => {
+                const offset = window.innerHeight - visualViewport.height;
+                setWebPadding(offset > 80 ? offset + 16 : 0);
+            };
+            visualViewport.addEventListener('resize', onResize);
+            return () => visualViewport.removeEventListener('resize', onResize);
+        }
+    }, []);
 
     const handleLogin = async () => {
         if (!email || !password) return;
@@ -62,22 +67,17 @@ export function LoginScreen({
         }
     };
 
-    // Light mode için farklı gradient
-    const backgroundGradient = isDarkMode
-        ? ['#004577', '#002b4a'] as const
-        : ['#FFFFFF', '#F0F4F8'] as const;
-
     return (
-        <LinearGradient colors={backgroundGradient} style={styles.container}>
-            {/* Background Glows */}
-            <View style={[
-                styles.glowBlue,
-                { backgroundColor: isDarkMode ? Colors.powerBlue : '#DBEAFE' }
-            ]} />
-            <View style={[
-                styles.glowOrange,
-                { backgroundColor: isDarkMode ? Colors.powerOrange : '#FFEDD5' }
-            ]} />
+        <View style={styles.container}>
+            {/* 1. LAYER: KÜRESEL ARKA PLAN (KESİNLİKLE GECE MAVİSİ) */}
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: Tokens.bg.canvas, zIndex: -1 }]} pointerEvents="none" />
+
+            <Header
+                showBack
+                onBack={onBack}
+                transparent
+                titleComponent={<Ionicons name="rocket" size={24} color={Tokens.accent.orange} />}
+            />
 
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -86,73 +86,52 @@ export function LoginScreen({
                 <ScrollView
                     contentContainerStyle={[
                         styles.scrollContent,
-                        { paddingTop: insets.top + Spacing['2xl'], paddingBottom: insets.bottom + Spacing.xl },
+                        { paddingBottom: insets.bottom + 48 + webPadding },
                     ]}
                     showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
+                    keyboardShouldPersistTaps="always"
                 >
-                    {/* Logo */}
-                    <View style={styles.logoContainer}>
-                        <View style={[
-                            styles.logoBox,
-                            {
-                                backgroundColor: isDarkMode ? Colors.powerBlue : '#E0F2FE',
-                                borderColor: themeColors.glass.border,
-                            }
-                        ]}>
-                            <View style={styles.logoOverlay} />
-                            <Ionicons name="rocket" size={32} color={Colors.powerGold} />
-                        </View>
-                        <Text style={[styles.welcomeTitle, { color: themeColors.text.primary }]}>
-                            {t('login.welcomeBack')}
-                        </Text>
-                        <Text style={[styles.welcomeSubtitle, { color: themeColors.text.secondary }]}>
-                            {t('login.enterWorld')}
+                    {/* Welcome Text */}
+                    <View style={styles.welcomeSection}>
+                        <Text style={styles.title}>Tekrar{'\n'}Hoş Geldin</Text>
+                        <Text style={styles.subtitle}>
+                            Projelerinin ve ekibinin kalbine kaldığın yerden dön.
                         </Text>
                     </View>
 
-                    {/* Social Buttons */}
-                    <View style={styles.socialButtons}>
-                        <TouchableOpacity onPress={onGoogle} activeOpacity={0.8}>
-                            <GlassCard style={styles.socialButton} padding="md">
-                                <Ionicons name="logo-google" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
-                                <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
-                                    {t('login.googleContinue')}
-                                </Text>
+                    {/* Social Login Quick Options */}
+                    <View style={styles.socialRow}>
+                        <TouchableOpacity onPress={onGoogle} activeOpacity={0.8} style={{ flex: 1 }}>
+                            <GlassCard style={styles.socialCard} padding="sm">
+                                <Ionicons name="logo-google" size={20} color={Tokens.text.primary} />
                             </GlassCard>
                         </TouchableOpacity>
 
-                        <TouchableOpacity onPress={onLinkedIn} activeOpacity={0.8}>
-                            <GlassCard style={styles.socialButton} padding="md">
-                                <Ionicons name="logo-linkedin" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
-                                <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
-                                    {t('login.linkedinContinue')}
-                                </Text>
+                        <TouchableOpacity onPress={onLinkedIn} activeOpacity={0.8} style={{ flex: 1 }}>
+                            <GlassCard style={styles.socialCard} padding="sm">
+                                <Ionicons name="logo-linkedin" size={20} color={Tokens.text.primary} />
                             </GlassCard>
                         </TouchableOpacity>
 
-                        <TouchableOpacity onPress={onApple} activeOpacity={0.8}>
-                            <GlassCard style={styles.socialButton} padding="md">
-                                <Ionicons name="logo-apple" size={20} color={themeColors.text.primary} style={styles.socialIcon} />
-                                <Text style={[styles.socialText, { color: themeColors.text.primary }]}>
-                                    {t('login.appleContinue')}
-                                </Text>
+                        <TouchableOpacity onPress={onApple} activeOpacity={0.8} style={{ flex: 1 }}>
+                            <GlassCard style={styles.socialCard} padding="sm">
+                                <Ionicons name="logo-apple" size={20} color={Tokens.text.primary} />
                             </GlassCard>
                         </TouchableOpacity>
                     </View>
 
                     {/* Divider */}
                     <View style={styles.divider}>
-                        <View style={[styles.dividerLine, { backgroundColor: themeColors.glass.border }]} />
-                        <Text style={[styles.dividerText, { color: themeColors.text.muted }]}>{t('or')}</Text>
-                        <View style={[styles.dividerLine, { backgroundColor: themeColors.glass.border }]} />
+                        <View style={styles.dividerLine} />
+                        <Text style={styles.dividerText}>VEYA E-POSTA İLE</Text>
+                        <View style={styles.dividerLine} />
                     </View>
 
                     {/* Form */}
                     <View style={styles.form}>
                         <Input
-                            label={t('login.emailLabel')}
-                            placeholder={t('login.emailPlaceholder')}
+                            label="E-POSTA"
+                            placeholder="mail@universite.edu.tr"
                             leftIcon="mail-outline"
                             keyboardType="email-address"
                             autoCapitalize="none"
@@ -163,7 +142,7 @@ export function LoginScreen({
 
                         <View style={styles.passwordContainer}>
                             <Input
-                                label={t('login.passwordLabel')}
+                                label="ŞİFRE"
                                 placeholder="••••••••"
                                 leftIcon="lock-closed-outline"
                                 secureTextEntry
@@ -171,33 +150,31 @@ export function LoginScreen({
                                 onChangeText={setPassword}
                             />
                             <TouchableOpacity onPress={onForgotPassword} style={styles.forgotButton}>
-                                <Text style={[styles.forgotText, { color: themeColors.text.muted }]}>
-                                    {t('login.forgotPassword')}
+                                <Text style={styles.forgotText}>
+                                    Şifremi Unuttum
                                 </Text>
                             </TouchableOpacity>
                         </View>
 
-                        <GradientButton
-                            title={t('login.loginButton')}
+                        <GlassButton
+                            title="GİRİŞ YAP"
                             onPress={handleLogin}
                             icon="arrow-forward"
-                            loading={isLoading}
-                            disabled={!email || !password}
+                            variant="primary"
+                            style={{ opacity: email && password ? 1 : 0.5, marginTop: 16 }}
                         />
                     </View>
 
                     {/* Register Link */}
                     <View style={styles.registerContainer}>
-                        <Text style={[styles.registerText, { color: themeColors.text.muted }]}>
-                            {t('login.noAccount')}
-                        </Text>
+                        <Text style={styles.registerText}>Henüz bir hesabın yok mu?</Text>
                         <TouchableOpacity onPress={onRegister}>
-                            <Text style={styles.registerLink}>{t('login.register')}</Text>
+                            <Text style={styles.registerLink}>Kayıt Ol</Text>
                         </TouchableOpacity>
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </LinearGradient>
+        </View>
     );
 }
 
@@ -205,119 +182,94 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    glowBlue: {
-        position: 'absolute',
-        top: '-20%',
-        left: '-20%',
-        width: '70%',
-        height: '50%',
-        borderRadius: 999,
-        opacity: 0.3,
-    },
-    glowOrange: {
-        position: 'absolute',
-        bottom: '-10%',
-        right: '-10%',
-        width: '50%',
-        height: '50%',
-        borderRadius: 999,
-        opacity: 0.25,
-    },
     keyboardView: {
         flex: 1,
     },
     scrollContent: {
         flexGrow: 1,
-        paddingHorizontal: Spacing.lg,
-        justifyContent: 'center',
+        paddingHorizontal: 24,
     },
-    logoContainer: {
-        alignItems: 'center',
-        marginBottom: Spacing['2xl'],
+    welcomeSection: {
+        marginBottom: 32,
+        marginTop: 16,
     },
-    logoBox: {
-        width: 64,
-        height: 64,
-        borderRadius: BorderRadius.lg,
-        borderWidth: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: Spacing.base,
-        ...Shadows.md,
-        position: 'relative',
-        overflow: 'hidden',
+    title: {
+        fontFamily: 'Syne-Bold',
+        fontSize: 36,
+        fontWeight: '800',
+        color: Tokens.text.primary,
+        lineHeight: 44,
+        marginBottom: 8,
     },
-    logoOverlay: {
-        ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    subtitle: {
+        fontFamily: 'DMSans-Regular',
+        fontSize: 16,
+        color: Tokens.text.muted,
+        lineHeight: 24,
     },
-    welcomeTitle: {
-        ...Typography.h3,
-        marginBottom: Spacing.xs,
-    },
-    welcomeSubtitle: {
-        ...Typography.body,
-    },
-    socialButtons: {
-        gap: Spacing.md,
-    },
-    socialButton: {
+    socialRow: {
         flexDirection: 'row',
+        gap: 12,
+        marginBottom: 32,
+    },
+    socialCard: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: Spacing.md,
-        borderRadius: BorderRadius.xl,
-    },
-    socialIcon: {
-        position: 'absolute',
-        left: Spacing.base,
-    },
-    socialText: {
-        ...Typography.bodySmall,
-        fontWeight: '600',
+        height: 48,
+        borderRadius: Tokens.r.xl,
     },
     divider: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginVertical: Spacing.xl,
+        marginBottom: 32,
     },
     dividerLine: {
         flex: 1,
         height: 1,
+        backgroundColor: Tokens.border.faint,
     },
     dividerText: {
-        ...Typography.caption,
-        paddingHorizontal: Spacing.md,
-        textTransform: 'uppercase',
+        fontFamily: 'DMSans-Medium',
+        fontSize: 10,
+        color: Tokens.text.muted,
+        paddingHorizontal: 16,
         letterSpacing: 1,
     },
     form: {
-        gap: Spacing.base,
+        gap: 16,
     },
     passwordContainer: {
-        gap: Spacing.xs,
+        gap: 4,
     },
     forgotButton: {
         alignSelf: 'flex-end',
-        paddingVertical: Spacing.xs,
+        paddingVertical: 4,
+        marginTop: 4,
     },
     forgotText: {
-        ...Typography.caption,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 12,
+        color: Tokens.text.muted,
+        textDecorationLine: 'underline',
     },
     registerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: Spacing.xl,
+        marginTop: 48,
+        gap: 8,
     },
     registerText: {
-        ...Typography.body,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
+        color: Tokens.text.muted,
     },
     registerLink: {
-        ...Typography.body,
-        color: Colors.powerGold,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 14,
+        color: Tokens.accent.orange,
         fontWeight: '700',
         textDecorationLine: 'underline',
-        textDecorationColor: `${Colors.powerGold}50`,
+        textDecorationColor: Tokens.accent.orangeDim,
     },
 });

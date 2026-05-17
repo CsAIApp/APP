@@ -50,7 +50,7 @@ const resources = {
 
             // Onboarding
             "onboarding.welcomeTo": "Welcome to",
-            "onboarding.projectMatch": "ProjectMatch",
+            "onboarding.projectMatch": "TeamLink",
             "onboarding.welcomeTitle": "Welcome",
             "onboarding.subtitle": "Build the right team for your dream projects and expand your professional network.",
             "onboarding.getStarted": "Let's Get Started",
@@ -187,6 +187,11 @@ const resources = {
             "settings.themeChanged": "Theme Changed",
             "settings.lightModeActive": "Light mode active",
             "settings.darkModeActive": "Dark mode active",
+
+            // WelcomeScreen
+            "welcome.storyText": "Once upon a time, there was a computer science student who kept wondering, \"Where will I find a project idea to finally get started?\" Then it hit them: \"What if my project was an app that helps people find their dream project teams?\" That... is TeamLink.",
+            "welcome.greeting": "Welcome",
+            "welcome.getStarted": "Get Started",
         }
     },
     tr: {
@@ -235,8 +240,8 @@ const resources = {
             "login.register": " Kayıt Ol",
 
             // Onboarding
-            "onboarding.welcomeTo": "ProjectMatch'e",
-            "onboarding.projectMatch": "ProjectMatch",
+            "onboarding.welcomeTo": "TeamLink'e",
+            "onboarding.projectMatch": "TeamLink",
             "onboarding.welcomeTitle": "Hoş Geldin",
             "onboarding.subtitle": "Hayalindeki projeler için doğru ekibi kur ve profesyonel ağını genişlet.",
             "onboarding.getStarted": "Hadi Başlayalım",
@@ -373,6 +378,11 @@ const resources = {
             "settings.themeChanged": "Tema Değiştirildi",
             "settings.lightModeActive": "Aydınlık mod aktif",
             "settings.darkModeActive": "Karanlık mod aktif",
+
+            // WelcomeScreen
+            "welcome.storyText": "Bir zamanlar bir bilgisayar bilimleri öğrencisi varmış. Bu öğrenci \"Nerden proje fikri bulacağım da proje yapmaya başlayacağım?\" diye düşünüp dururmuş. Sonra aklına \"peki benim projem insanlara proje ekibi bulmak için yardımcı olan bir uygulama olsa\" demiş. O... TeamLink.",
+            "welcome.greeting": "Hoş Geldiniz",
+            "welcome.getStarted": "Devam Et",
         }
     }
 };

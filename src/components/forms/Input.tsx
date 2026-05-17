@@ -1,11 +1,3 @@
-/**
- * Input Component
- * 
- * Glass efektli premium input alanı.
- * İkon, label, hata durumu ve password toggle desteği.
- * Light/Dark mode uyumlu.
- */
-
 import React, { useState } from 'react';
 import {
     View,
@@ -16,10 +8,10 @@ import {
     TextInputProps,
     ViewStyle,
     StyleProp,
+    Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, getColors, Typography, BorderRadius, Spacing } from '@/theme';
-import { useTheme } from '@/context';
+import { Tokens } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -46,15 +38,14 @@ export function Input({
     secureTextEntry,
     ...props
 }: InputProps) {
-    const { isDarkMode } = useTheme();
-    const themeColors = getColors(isDarkMode);
     const [isFocused, setIsFocused] = useState(false);
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
+    // Form alanı standartı: Her input height:52px, font-size:16px (iOS zoom engellemek için 16px minimum)
     const heights = {
-        sm: 40,
-        md: 48,
-        lg: 56,
+        sm: 44,
+        md: 52,
+        lg: 60,
     };
 
     const isPassword = secureTextEntry !== undefined;
@@ -63,75 +54,83 @@ export function Input({
     return (
         <View style={[styles.container, containerStyle]}>
             {label && (
-                <Text style={[styles.label, { color: themeColors.text.secondary }]}>{label}</Text>
+                <Text style={styles.label}>{label}</Text>
             )}
 
             <View
                 style={[
                     styles.inputContainer,
-                    {
-                        height: heights[size],
-                        backgroundColor: themeColors.glass.background,
-                        borderColor: themeColors.glass.border,
-                    },
-                    isFocused && [styles.inputFocused, { backgroundColor: themeColors.glass.backgroundHover }],
+                    { minHeight: heights[size] }, // Prevent collapsing
+                    isFocused && styles.inputFocused,
                     error && styles.inputError,
                 ]}
             >
+                {/* Sol İkon (Tıklanabilir değil, bu yüzden pointerEvents none yapılarak inputu asla kapatmaması garantilendi) */}
                 {leftIcon && (
-                    <View style={styles.leftIconContainer}>
+                    <View style={styles.leftIconContainer} pointerEvents="none">
                         <Ionicons
                             name={leftIcon}
                             size={20}
-                            color={isFocused ? Colors.powerOrange : themeColors.text.muted}
+                            color={isFocused ? Tokens.accent.orange : Tokens.text.muted}
                         />
                     </View>
                 )}
 
+                {/* Ana Input alanı */}
                 <TextInput
                     style={[
                         styles.input,
-                        { color: themeColors.text.primary },
-                        leftIcon && styles.inputWithLeftIcon,
-                        (rightIcon || isPassword) && styles.inputWithRightIcon,
+                        // Paddingler ikon durumuna göre ayarlandı, inputun hit-box'u kapsayıcıyla birebir aynı.
+                        { paddingLeft: leftIcon ? 8 : 16 },
+                        { paddingRight: (rightIcon || isPassword) ? 8 : 16 },
                     ]}
-                    placeholderTextColor={themeColors.text.muted}
+                    placeholderTextColor={Tokens.text.muted}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     secureTextEntry={isPassword && !showPassword}
+                    // React Native'de hit kilitlenmesini önleyen proplar:
+                    autoCapitalize={props.autoCapitalize || "none"}
+                    autoCorrect={false}
+                    pointerEvents="auto"
                     {...props}
                 />
 
+                {/* Şifre Göster/Gizle İkonu */}
                 {isPassword && (
                     <TouchableOpacity
                         style={styles.rightIconContainer}
                         onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                        activeOpacity={0.7}
+                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} // Tıklama alanı genişletildi
                     >
                         <Ionicons
                             name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                             size={20}
-                            color={themeColors.text.muted}
+                            color={Tokens.text.muted}
                         />
                     </TouchableOpacity>
                 )}
 
+                {/* Özel Sağ İkon */}
                 {rightIcon && !isPassword && (
                     <TouchableOpacity
                         style={styles.rightIconContainer}
                         onPress={onRightIconPress}
                         disabled={!onRightIconPress}
+                        activeOpacity={0.7}
+                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} // Tıklama alanı genişletildi
                     >
                         <Ionicons
                             name={rightIcon}
                             size={20}
-                            color={themeColors.text.muted}
+                            color={Tokens.text.muted}
                         />
                     </TouchableOpacity>
                 )}
             </View>
 
             {(error || hint) && (
-                <Text style={[styles.helperText, { color: themeColors.text.muted }, error && styles.errorText]}>
+                <Text style={[styles.helperText, error && styles.errorText]}>
                     {error || hint}
                 </Text>
             )}
@@ -163,49 +162,59 @@ export function SearchInput({
 const styles = StyleSheet.create({
     container: {
         width: '100%',
+        zIndex: 1, // Ensure input stays above backgrounds
+        elevation: 1,
     },
     label: {
-        ...Typography.inputLabel,
-        marginBottom: Spacing.sm,
-        marginLeft: 2,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 12,
+        color: Tokens.text.body,
+        marginBottom: 8,
+        marginLeft: 4,
+        letterSpacing: 0.5,
     },
     inputContainer: {
         flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: BorderRadius.xl,
-        borderWidth: 1,
+        alignItems: 'stretch', // Inputun tüm dikey alanı kaplamasını zorlar
+        borderRadius: Tokens.r.md,
+        backgroundColor: Tokens.bg.surface3,
+        borderWidth: 0.5,
+        borderColor: Tokens.border.white,
     },
     inputFocused: {
-        borderColor: Colors.powerOrange,
+        borderColor: Tokens.border.glow,
+        backgroundColor: Tokens.bg.surface2,
+        ...Tokens.shadow.glowOrange,
     },
     inputError: {
-        borderColor: Colors.semantic.error,
+        borderColor: Tokens.accent.red,
     },
     input: {
-        flex: 1,
-        height: '100%',
-        paddingHorizontal: Spacing.base,
-        ...Typography.inputText,
-    },
-    inputWithLeftIcon: {
-        paddingLeft: Spacing.xs,
-    },
-    inputWithRightIcon: {
-        paddingRight: Spacing.xs,
+        flex: 1, // Kalan tüm genişliği alır
+        fontFamily: 'DMSans-Regular',
+        fontSize: 16, // iOS Zoom prevention rule
+        color: Tokens.text.primary,
+        paddingVertical: Platform.OS === 'ios' ? 16 : 14, // Ayarlanmış 52px uyumlu dikey padding
     },
     leftIconContainer: {
-        paddingLeft: Spacing.base,
+        paddingLeft: 16,
+        justifyContent: 'center', // İkonu dikey merkezle
     },
     rightIconContainer: {
-        paddingRight: Spacing.base,
-        padding: Spacing.sm,
+        paddingRight: 16,
+        paddingLeft: 8,
+        justifyContent: 'center', // İkonu dikey merkezle
+        zIndex: 2, // Touchable on top of input area
+        elevation: 2,
     },
     helperText: {
-        ...Typography.caption,
-        marginTop: Spacing.xs,
-        marginLeft: 2,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 12,
+        color: Tokens.text.muted,
+        marginTop: 6,
+        marginLeft: 4,
     },
     errorText: {
-        color: Colors.semantic.error,
+        color: Tokens.accent.red,
     },
 });

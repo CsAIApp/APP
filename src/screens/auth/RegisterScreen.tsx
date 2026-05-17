@@ -1,10 +1,3 @@
-/**
- * RegisterScreen
- * 
- * Kullanıcı kayıt formu.
- * İsim, email, şifre ve üniversite bilgileri.
- */
-
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,11 +9,11 @@ import {
     KeyboardAvoidingView,
     Platform,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Header, GradientButton, Input, GlassCard } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius } from '@/theme';
+import { Header, Input } from '@/components';
+import { GlassButton } from '@/components/ui/GlassButton';
+import { Tokens } from '@/theme';
 
 interface RegisterScreenProps {
     onBack: () => void;
@@ -59,9 +52,12 @@ export function RegisterScreen({
     };
 
     return (
-        <LinearGradient colors={Gradients.primary} style={styles.container}>
+        <View style={styles.container}>
+            {/* 1. LAYER: KÜRESEL ARKA PLAN */}
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: Tokens.bg.canvas, zIndex: -1 }]} pointerEvents="none" />
+
             <Header
-                title={t('register.title')}
+                title="Aramıza Katıl!"
                 showBack
                 onBack={onBack}
                 transparent
@@ -74,24 +70,24 @@ export function RegisterScreen({
                 <ScrollView
                     contentContainerStyle={[
                         styles.scrollContent,
-                        { paddingBottom: insets.bottom + Spacing['3xl'] },
+                        { paddingBottom: insets.bottom + 48 },
                     ]}
                     showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
+                    keyboardShouldPersistTaps="always"
                 >
                     {/* Welcome Text */}
                     <View style={styles.welcomeSection}>
-                        <Text style={styles.title}>{t('register.joinUs')}</Text>
+                        <Text style={styles.title}>Birlikte İnşa Edelim</Text>
                         <Text style={styles.subtitle}>
-                            {t('register.subtitle')}
+                            Öğrenci veya profesyonel, ihtiyacın olan vizyona sahip insanları burada bulacaksın.
                         </Text>
                     </View>
 
                     {/* Form */}
                     <View style={styles.form}>
                         <Input
-                            label={t('register.nameLabel')}
-                            placeholder={t('register.namePlaceholder')}
+                            label="AD SOYAD"
+                            placeholder="Örn. Ahmet Yılmaz"
                             leftIcon="person-outline"
                             autoCapitalize="words"
                             value={name}
@@ -99,33 +95,33 @@ export function RegisterScreen({
                         />
 
                         <Input
-                            label={t('register.emailLabel')}
-                            placeholder={t('register.emailPlaceholder')}
+                            label="E-POSTA"
+                            placeholder="mail@universite.edu.tr"
                             leftIcon="mail-outline"
                             keyboardType="email-address"
                             autoCapitalize="none"
                             autoComplete="email"
                             value={email}
                             onChangeText={setEmail}
-                            hint={t('register.emailHint')}
+                            hint="Okul e-postanızı kullanmanız faydalı olabilir."
                         />
 
                         <Input
-                            label={t('register.universityLabel')}
-                            placeholder={t('register.universityPlaceholder')}
+                            label="ÜNİVERSİTE / BÖLÜM"
+                            placeholder="Örn. Dokuz Eylül Üniversitesi / Bilgisayar Müh."
                             leftIcon="school-outline"
                             value={university}
                             onChangeText={setUniversity}
                         />
 
                         <Input
-                            label={t('register.passwordLabel')}
-                            placeholder={t('register.passwordPlaceholder')}
+                            label="ŞİFRE"
+                            placeholder="••••••••"
                             leftIcon="lock-closed-outline"
                             secureTextEntry
                             value={password}
                             onChangeText={setPassword}
-                            hint={t('register.passwordHint')}
+                            hint="En az 8 karakter."
                         />
 
                         {/* Terms Checkbox */}
@@ -136,40 +132,36 @@ export function RegisterScreen({
                         >
                             <View style={[styles.checkbox, acceptedTerms && styles.checkboxChecked]}>
                                 {acceptedTerms && (
-                                    <Ionicons name="checkmark" size={14} color={Colors.powerDark} />
+                                    <Ionicons name="checkmark" size={14} color="#FFF" />
                                 )}
                             </View>
                             <Text style={styles.termsText}>
-                                <Text style={styles.termsLink} onPress={onTerms}>
-                                    {t('register.termsOfService')}
-                                </Text>
-                                {t('loginOptions.and')}
-                                <Text style={styles.termsLink} onPress={onPrivacy}>
-                                    {t('register.privacyPolicy')}
-                                </Text>
-                                {t('register.termsAccept')}
+                                <Text style={styles.termsLink} onPress={onTerms}>Kullanım Koşulları</Text>
+                                {' '}ve{' '}
+                                <Text style={styles.termsLink} onPress={onPrivacy}>Gizlilik Politikasını</Text>
+                                {' '}okudum, onaylıyorum.
                             </Text>
                         </TouchableOpacity>
 
-                        <GradientButton
-                            title={t('register.registerButton')}
+                        <GlassButton
+                            title="KAYIT OL"
                             onPress={handleRegister}
-                            icon="arrow-forward"
-                            loading={isLoading}
-                            disabled={!isFormValid}
+                            icon="flash"
+                            variant="primary"
+                            style={styles.registerButton}
                         />
                     </View>
 
                     {/* Login Link */}
                     <View style={styles.loginContainer}>
-                        <Text style={styles.loginText}>{t('register.haveAccount')}</Text>
+                        <Text style={styles.loginText}>Zaten bir hesabın var mı?</Text>
                         <TouchableOpacity onPress={onLogin}>
-                            <Text style={styles.loginLink}>{t('register.login')}</Text>
+                            <Text style={styles.loginLink}>Giriş Yap</Text>
                         </TouchableOpacity>
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </LinearGradient>
+        </View>
     );
 }
 
@@ -182,66 +174,86 @@ const styles = StyleSheet.create({
     },
     scrollContent: {
         flexGrow: 1,
-        paddingHorizontal: Spacing.lg,
+        paddingHorizontal: 24,
     },
     welcomeSection: {
-        marginBottom: Spacing['2xl'],
+        marginBottom: 32,
+        marginTop: 16,
     },
     title: {
-        ...Typography.h2,
-        color: Colors.text.primary,
-        marginBottom: Spacing.sm,
+        fontFamily: 'Syne-Bold',
+        fontSize: 32,
+        fontWeight: '800',
+        color: Tokens.text.primary,
+        marginBottom: 8,
     },
     subtitle: {
-        ...Typography.body,
-        color: Colors.text.secondary,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 16,
+        color: Tokens.text.muted,
+        lineHeight: 24,
     },
     form: {
-        gap: Spacing.base,
+        gap: 16,
     },
     termsRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: Spacing.md,
-        paddingVertical: Spacing.sm,
+        gap: 12,
+        paddingVertical: 8,
+        marginTop: 8,
     },
     checkbox: {
         width: 22,
         height: 22,
-        borderRadius: BorderRadius.sm,
-        borderWidth: 2,
-        borderColor: Colors.glass.border,
+        borderRadius: Tokens.r.sm,
+        borderWidth: 1,
+        borderColor: Tokens.border.white,
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 2,
+        backgroundColor: Tokens.bg.surface3,
     },
     checkboxChecked: {
-        backgroundColor: Colors.powerOrange,
-        borderColor: Colors.powerOrange,
+        backgroundColor: Tokens.accent.orange,
+        borderColor: Tokens.accent.orange,
+        ...Tokens.shadow.glowOrange,
     },
     termsText: {
         flex: 1,
-        ...Typography.bodySmall,
-        color: Colors.text.secondary,
-        lineHeight: 20,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
+        color: Tokens.text.muted,
+        lineHeight: 22,
     },
     termsLink: {
-        color: Colors.powerGold,
+        color: Tokens.accent.orange,
         fontWeight: '600',
     },
     loginContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: Spacing['2xl'],
+        marginTop: 48,
+        gap: 8,
     },
     loginText: {
-        ...Typography.body,
-        color: Colors.text.muted,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
+        color: Tokens.text.muted,
     },
     loginLink: {
-        ...Typography.body,
-        color: Colors.powerGold,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 14,
+        color: Tokens.accent.orange,
         fontWeight: '700',
+        textDecorationLine: 'underline',
+        textDecorationColor: Tokens.accent.orangeDim,
     },
+    registerButton: {
+        marginTop: 16,
+        ...Tokens.shadow.glowOrange,
+        shadowOpacity: 0.8,
+        elevation: 10,
+    }
 });

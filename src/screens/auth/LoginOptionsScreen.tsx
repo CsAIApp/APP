@@ -1,10 +1,4 @@
-/**
- * LoginOptionsScreen
- * 
- * Giriş seçenekleri: Üniversite email, LinkedIn, Apple, Google.
- */
-
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     View,
@@ -12,22 +6,55 @@ import {
     StyleSheet,
     TouchableOpacity,
     ScrollView,
+    Dimensions,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { GlassCard, Header } from '@/components';
-import { Colors, Gradients, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
+import Animated, { 
+    useAnimatedStyle, 
+    withSpring,
+    useSharedValue,
+    withRepeat,
+    withSequence,
+    withTiming,
+    Easing
+} from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
+import { Tokens } from '@/theme';
 
-interface LoginOptionsScreenProps {
-    onBack: () => void;
-    onUniversityEmail: () => void;
-    onLinkedIn: () => void;
-    onApple: () => void;
-    onGoogle: () => void;
-    onTerms: () => void;
-    onPrivacy: () => void;
-}
+const { width, height } = Dimensions.get('window');
+
+// Custom Glass Button for LoginOptions to perfectly match prompt's rigid constraints
+const LoginGlassButton = ({ icon, text, onPress }: { icon: any, text?: string, onPress: () => void }) => {
+    const [isPressed, setIsPressed] = useState(false);
+
+    const animatedStyle = useAnimatedStyle(() => {
+        return {
+            borderColor: withSpring(isPressed ? Tokens.border.glow : Tokens.border.faint),
+            transform: [{ scale: withSpring(isPressed ? 0.98 : 1) }],
+            ...((isPressed ? Tokens.shadow.glowOrange : Tokens.shadow.card) as any)
+        };
+    });
+
+    return (
+        <TouchableOpacity 
+            activeOpacity={1} 
+            onPress={onPress} 
+            onPressIn={() => setIsPressed(true)}
+            onPressOut={() => setIsPressed(false)}
+            style={{ width: text ? 'auto' : '100%', flex: text ? 0 : 1 }}
+        >
+            <Animated.View style={[styles.glassButtonContainer, animatedStyle]}>
+                <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
+                <View style={[styles.glassButtonContent, !text && { justifyContent: 'center' }]}>
+                    <Ionicons name={icon} size={24} color={Tokens.text.primary} />
+                    {text && <Text style={styles.glassButtonText}>{text}</Text>}
+                    {text && <Ionicons name="chevron-forward" size={20} color={Tokens.text.muted} style={{ marginLeft: 'auto' }} />}
+                </View>
+            </Animated.View>
+        </TouchableOpacity>
+    );
+};
 
 export function LoginOptionsScreen({
     onBack,
@@ -37,123 +64,103 @@ export function LoginOptionsScreen({
     onGoogle,
     onTerms,
     onPrivacy,
-}: LoginOptionsScreenProps) {
+}: any) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
 
-    return (
-        <LinearGradient colors={['#002b4a', '#002e50']} style={styles.container}>
-            {/* Background Glows */}
-            <View style={styles.glowBlue} />
-            <View style={styles.glowOrange} />
+    // Pulse animation for orbs
+    const pulseValue = useSharedValue(0.6);
+    React.useEffect(() => {
+        pulseValue.value = withRepeat(
+            withSequence(
+                withTiming(1, { duration: 4000, easing: Easing.inOut(Easing.ease) }),
+                withTiming(0.6, { duration: 4000, easing: Easing.inOut(Easing.ease) })
+            ),
+            -1,
+            true
+        );
+    }, []);
 
-            <Header
-                showBack
-                onBack={onBack}
-                transparent
-                rightActions={[]}
-                titleComponent={
-                    <Ionicons name="flash" size={28} color={Colors.powerOrange} />
-                }
-            />
+    const animatedGlowStyle = useAnimatedStyle(() => ({
+        opacity: pulseValue.value
+    }));
+
+    return (
+        <View style={styles.container}>
+            {/* 1. LAYER: KESİNLİKLE var(--bg-canvas) */}
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: Tokens.bg.canvas }]} />
+
+            {/* 2. LAYER: Yumuşak Bulanık Enerji Parıltıları (Glow Orbs) */}
+            <Animated.View style={[StyleSheet.absoluteFill, animatedGlowStyle, { pointerEvents: 'none' }]}>
+                <View style={[styles.orb, styles.orbTop]} />
+                <View style={[styles.orb, styles.orbBottom]} />
+            </Animated.View>
+
+            {/* Header: Back Button */}
+            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+                <TouchableOpacity onPress={onBack} style={styles.backButton}>
+                    <Ionicons name="arrow-back" size={24} color={Tokens.text.primary} />
+                </TouchableOpacity>
+            </View>
 
             <ScrollView
-                contentContainerStyle={[
-                    styles.content,
-                    { paddingBottom: insets.bottom + Spacing['3xl'] },
-                ]}
+                contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48 }]}
                 showsVerticalScrollIndicator={false}
             >
                 {/* Hero Section */}
                 <View style={styles.heroSection}>
-                    <View style={styles.iconContainer}>
-                        <Ionicons name="sparkles" size={48} color={Colors.powerGold} />
-                    </View>
-                    <Text style={styles.title}>
-                        {t('loginOptions.readyToConnect')}<Text style={styles.titleHighlight}>{t('loginOptions.connect')}</Text>
+                    <Text style={styles.titlePrimary}>
+                        Bağlanmaya{'\n'}
+                        <Text style={styles.titleSecondary}>Hazır mısın?</Text>
                     </Text>
+                    
                     <Text style={styles.subtitle}>
-                        {t('loginOptions.subtitle')}
+                        Ekiplerini keşfetmek ve yeni projeler inşa etmek için tercih ettiğin giriş yöntemini seç.
                     </Text>
                 </View>
 
                 {/* Login Options */}
                 <View style={styles.optionsContainer}>
-                    {/* University Email - Primary */}
-                    <TouchableOpacity
-                        onPress={onUniversityEmail}
-                        activeOpacity={0.9}
-                        style={styles.primaryButtonWrapper}
-                    >
-                        <LinearGradient
-                            colors={['#004577', '#006699']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            style={styles.primaryButton}
-                        >
-                            <View style={styles.buttonContent}>
-                                <Ionicons name="school" size={22} color={Colors.text.primary} />
-                                <Text style={styles.primaryButtonText}>{t('loginOptions.universityEmail')}</Text>
-                            </View>
-                            <Ionicons name="chevron-forward" size={18} color={Colors.text.tertiary} />
-                        </LinearGradient>
-                    </TouchableOpacity>
+                    {/* Primary Button */}
+                    <LoginGlassButton 
+                        icon="school-outline" 
+                        text="Üniversite E-postası ile Devam Et" 
+                        onPress={onUniversityEmail} 
+                    />
 
-                    {/* LinkedIn */}
-                    <TouchableOpacity onPress={onLinkedIn} activeOpacity={0.8}>
-                        <GlassCard style={styles.optionButton} padding="none">
-                            <View style={styles.optionContent}>
-                                <View style={styles.buttonContent}>
-                                    <Ionicons name="logo-linkedin" size={22} color={Colors.powerBlue} />
-                                    <Text style={styles.optionText}>{t('loginOptions.linkedin')}</Text>
-                                </View>
-                                <Ionicons name="chevron-forward" size={18} color={Colors.text.tertiary} />
-                            </View>
-                        </GlassCard>
-                    </TouchableOpacity>
+                    {/* Secondary Button */}
+                    <LoginGlassButton 
+                        icon="logo-linkedin" 
+                        text="LinkedIn ile Devam Et" 
+                        onPress={onLinkedIn} 
+                    />
 
-                    {/* Divider */}
+                    {/* Divider KESİNLİKLE hex içermez, token tabanlı */}
                     <View style={styles.divider}>
                         <View style={styles.dividerLine} />
-                        <Text style={styles.dividerText}>{t('or').toUpperCase()}</Text>
+                        <Text style={styles.dividerText}>VEYA</Text>
                         <View style={styles.dividerLine} />
                     </View>
 
-                    {/* Social Options Row */}
+                    {/* Social Row */}
                     <View style={styles.socialRow}>
-                        <TouchableOpacity onPress={onApple} activeOpacity={0.8} style={styles.socialButton}>
-                            <GlassCard style={styles.socialCard} padding="md">
-                                <Ionicons name="logo-apple" size={24} color={Colors.text.primary} />
-                            </GlassCard>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity onPress={onGoogle} activeOpacity={0.8} style={styles.socialButton}>
-                            <GlassCard style={styles.socialCard} padding="md">
-                                <Ionicons name="logo-google" size={24} color={Colors.text.primary} />
-                            </GlassCard>
-                        </TouchableOpacity>
+                        <LoginGlassButton icon="logo-apple" onPress={onApple} />
+                        <LoginGlassButton icon="logo-google" onPress={onGoogle} />
                     </View>
                 </View>
 
-                {/* Terms */}
+                {/* Terms & Privacy */}
                 <View style={styles.termsContainer}>
                     <Text style={styles.termsText}>
-                        {t('loginOptions.continueTerms')}
-                        <Text style={styles.termsLink} onPress={onTerms}>
-                            {t('loginOptions.termsOfService')}
-                        </Text>
-                        {t('loginOptions.and')}
-                        <Text style={styles.termsLink} onPress={onPrivacy}>
-                            {t('loginOptions.privacyPolicy')}
-                        </Text>
-                        {t('loginOptions.acceptSuffix')}
+                        Devam ederek{' '}
+                        <Text style={styles.termsLink} onPress={onTerms}>Kullanım Koşulları</Text>
+                        {' '}ve{' '}
+                        <Text style={styles.termsLink} onPress={onPrivacy}>Gizlilik Politikamızı</Text>
+                        {' '}kabul etmiş olursunuz.
                     </Text>
                 </View>
             </ScrollView>
-
-            {/* Home Indicator Line */}
-            <View style={[styles.homeIndicator, { marginBottom: insets.bottom }]} />
-        </LinearGradient>
+        </View>
     );
 }
 
@@ -161,151 +168,121 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    glowBlue: {
+    orb: {
         position: 'absolute',
-        top: -100,
-        left: -100,
-        width: 350,
-        height: 350,
-        borderRadius: 175,
-        backgroundColor: Colors.powerBlue,
-        opacity: 0.15,
+        width: width * 1.5,
+        height: width * 1.5,
+        borderRadius: width,
+        // Using Tokens completely
+        filter: 'blur(100px)' as any, 
     },
-    glowOrange: {
-        position: 'absolute',
-        bottom: '25%',
-        right: -100,
-        width: 250,
-        height: 250,
-        borderRadius: 125,
-        backgroundColor: Colors.powerOrange,
-        opacity: 0.08,
+    orbTop: {
+        backgroundColor: Tokens.accent.orangeDim,
+        top: -width * 0.5,
+        left: -width * 0.5,
+    },
+    orbBottom: {
+        backgroundColor: Tokens.accent.yellowDim,
+        bottom: -width * 0.5,
+        right: -width * 0.5,
+    },
+    header: {
+        paddingHorizontal: 20,
+        zIndex: 10,
+    },
+    backButton: {
+        width: 44,
+        height: 44,
+        borderRadius: Tokens.r.pill,
+        backgroundColor: Tokens.bg.surface1,
+        borderWidth: 0.5,
+        borderColor: Tokens.border.faint,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     content: {
         flexGrow: 1,
-        paddingHorizontal: Spacing.lg,
+        paddingHorizontal: 24,
     },
     heroSection: {
-        alignItems: 'center',
-        paddingTop: Spacing['3xl'],
-        paddingBottom: Spacing['2xl'],
+        marginTop: 40,
+        marginBottom: 48,
     },
-    iconContainer: {
-        width: 80,
-        height: 80,
-        borderRadius: BorderRadius['2xl'],
-        backgroundColor: `${Colors.powerBlue}20`,
-        borderWidth: 1,
-        borderColor: `${Colors.powerBlue}30`,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: Spacing.lg,
+    titlePrimary: {
+        fontFamily: 'Syne-Bold',
+        fontWeight: '800',
+        fontSize: 42,
+        color: Tokens.text.primary,
+        lineHeight: 50,
+        marginBottom: 16,
     },
-    title: {
-        ...Typography.h2,
-        color: Colors.text.primary,
-        textAlign: 'center',
-        marginBottom: Spacing.md,
-    },
-    titleHighlight: {
-        color: Colors.powerOrange,
+    titleSecondary: {
+        color: Tokens.accent.orange,
+        ...Tokens.shadow.glowOrange,
     },
     subtitle: {
-        ...Typography.bodyLarge,
-        color: Colors.text.secondary,
-        textAlign: 'center',
-        maxWidth: 300,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 16,
+        color: Tokens.accent.orange,
+        lineHeight: 24,
     },
     optionsContainer: {
+        gap: 16,
         marginTop: 'auto',
-        gap: Spacing.base,
     },
-    primaryButtonWrapper: {
-        ...Shadows.md,
-        shadowColor: Colors.powerNavy,
-        borderRadius: BorderRadius.xl,
+    glassButtonContainer: {
+        backgroundColor: Tokens.bg.surface1,
+        borderWidth: 0.5,
+        borderRadius: Tokens.r.xl,
+        overflow: 'hidden',
     },
-    primaryButton: {
-        height: 64,
-        borderRadius: BorderRadius.xl,
+    glassButtonContent: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: Spacing.lg,
+        paddingHorizontal: 20,
+        paddingVertical: 18,
     },
-    primaryButtonText: {
-        ...Typography.button,
-        color: Colors.text.primary,
-        marginLeft: Spacing.md,
-        flex: 1,
-    },
-    optionButton: {
-        borderRadius: BorderRadius.xl,
-    },
-    optionContent: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: Spacing.lg,
-        height: 64,
-    },
-    buttonContent: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    optionText: {
-        ...Typography.button,
-        color: Colors.text.primary,
-        marginLeft: Spacing.md,
+    glassButtonText: {
+        fontFamily: 'Syne-Bold',
+        fontWeight: '800',
+        fontSize: 16,
+        color: Tokens.text.primary,
+        marginLeft: 16,
     },
     divider: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: Spacing.base,
+        marginVertical: 16,
     },
     dividerLine: {
         flex: 1,
         height: 1,
-        backgroundColor: Colors.glass.border,
+        backgroundColor: Tokens.border.faint,
     },
     dividerText: {
-        ...Typography.label,
-        color: Colors.text.muted,
-        paddingHorizontal: Spacing.base,
-        fontSize: 10,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 12,
+        color: Tokens.text.muted,
+        paddingHorizontal: 16,
+        letterSpacing: 1,
     },
     socialRow: {
         flexDirection: 'row',
-        gap: Spacing.base,
-    },
-    socialButton: {
-        flex: 1,
-    },
-    socialCard: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: 56,
-        borderRadius: BorderRadius.xl,
+        gap: 16,
     },
     termsContainer: {
-        marginTop: Spacing['2xl'],
+        marginTop: 48,
         alignItems: 'center',
     },
     termsText: {
-        ...Typography.caption,
-        color: Colors.text.muted,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 12,
+        color: Tokens.text.muted,
         textAlign: 'center',
         lineHeight: 18,
     },
     termsLink: {
-        color: Colors.powerGold,
-    },
-    homeIndicator: {
-        height: 4,
-        width: 120,
-        backgroundColor: Colors.glass.border,
-        borderRadius: 2,
-        alignSelf: 'center',
-        marginVertical: Spacing.sm,
-    },
+        color: Tokens.accent.orange,
+        fontWeight: '700',
+    }
 });
