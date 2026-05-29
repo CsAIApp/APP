@@ -22,3 +22,4 @@ export { MessagesScreen } from './messages/MessagesScreen';
 export { ChatScreen } from './messages/ChatScreen';
 export { SettingsScreen } from './settings/SettingsScreen';
 export { ProjectDetailScreen } from './project/ProjectDetailScreen';
+export { CreateProjectScreen } from './project/CreateProjectScreen';

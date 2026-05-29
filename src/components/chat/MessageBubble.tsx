@@ -8,7 +8,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
+import { Colors, Typography, Spacing, BorderRadius, getColors } from '@/theme';
+import { useTheme } from '@/context';
 
 export interface Message {
     id: string;
@@ -36,6 +37,8 @@ export function MessageBubble({
     onAttachmentPress,
 }: MessageBubbleProps) {
     const { text, timestamp, isOwn, isRead, attachment } = message;
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
 
     const renderAttachment = () => {
         if (!attachment) return null;
@@ -69,7 +72,7 @@ export function MessageBubble({
                 <Ionicons
                     name="download-outline"
                     size={20}
-                    color={Colors.text.secondary}
+                    color={themeColors.text.secondary}
                 />
             </TouchableOpacity>
         );
@@ -77,21 +80,21 @@ export function MessageBubble({
 
     return (
         <View style={[styles.container, isOwn && styles.containerOwn]}>
-            <View style={[styles.bubble, isOwn ? styles.bubbleOwn : styles.bubbleOther]}>
+            <View style={[styles.bubble, isOwn ? styles.bubbleOwn : [styles.bubbleOther, { backgroundColor: themeColors.glass.background }]]}>
                 {attachment && renderAttachment()}
                 {text && (
-                    <Text style={[styles.text, isOwn && styles.textOwn]}>{text}</Text>
+                    <Text style={[styles.text, { color: themeColors.text.primary }, isOwn && styles.textOwn]}>{text}</Text>
                 )}
                 {showTimestamp && (
                     <View style={styles.footer}>
-                        <Text style={[styles.timestamp, isOwn && styles.timestampOwn]}>
+                        <Text style={[styles.timestamp, { color: themeColors.text.muted }, isOwn && styles.timestampOwn]}>
                             {timestamp}
                         </Text>
                         {isOwn && (
                             <Ionicons
                                 name={isRead ? 'checkmark-done' : 'checkmark'}
                                 size={16}
-                                color={isRead ? Colors.powerGold : Colors.text.muted}
+                                color={isRead ? Colors.powerGold : themeColors.text.muted}
                                 style={styles.readIcon}
                             />
                         )}
@@ -104,11 +107,13 @@ export function MessageBubble({
 
 // Tarih ayırıcı
 export function DateSeparator({ date }: { date: string }) {
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     return (
         <View style={styles.dateSeparator}>
-            <View style={styles.dateLine} />
-            <Text style={styles.dateText}>{date}</Text>
-            <View style={styles.dateLine} />
+            <View style={[styles.dateLine, { backgroundColor: themeColors.glass.border }]} />
+            <Text style={[styles.dateText, { color: themeColors.text.muted }]}>{date}</Text>
+            <View style={[styles.dateLine, { backgroundColor: themeColors.glass.border }]} />
         </View>
     );
 }
@@ -138,7 +143,6 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.xl,
     },
     bubbleOther: {
-        backgroundColor: Colors.glass.background,
         borderBottomLeftRadius: BorderRadius.sm,
     },
     bubbleOwn: {
@@ -147,10 +151,9 @@ const styles = StyleSheet.create({
     },
     text: {
         ...Typography.body,
-        color: Colors.text.primary,
     },
     textOwn: {
-        color: Colors.text.primary,
+        color: '#FFFFFF',
     },
     footer: {
         flexDirection: 'row',
@@ -160,7 +163,6 @@ const styles = StyleSheet.create({
     },
     timestamp: {
         ...Typography.caption,
-        color: Colors.text.muted,
     },
     timestampOwn: {
         color: 'rgba(255, 255, 255, 0.7)',

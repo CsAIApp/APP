@@ -1,13 +1,5 @@
-/**
- * SettingsScreen
- * 
- * Ayarlar sayfası - Profile navbar'dan erişilir.
- * Hesap, bildirimler, tercihler ve çıkış.
- * Light/Dark mode uyumlu.
- */
-
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-native-localize'; // fallback or adjust if using i18next
 import {
     View,
     Text,
@@ -19,8 +11,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Header, GlassCard } from '@/components';
-import { Colors, getColors, Typography, Spacing, BorderRadius } from '@/theme';
+import { Header } from '@/components';
+import { getColors } from '@/theme';
 import { useTheme } from '@/context';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -42,57 +34,55 @@ interface SettingSection {
     items: SettingItem[];
 }
 
-interface SettingsScreenProps {
-    onBack: () => void;
-    onLogout: () => void;
-    onChangeEmail: () => void;
-    onChangePassword: () => void;
-    onLanguage: () => void;
-    onPrivacy: () => void;
-}
-
 export function SettingsScreen({
     onBack,
     onLogout,
     onChangeEmail,
     onChangePassword,
     onLanguage,
-    onPrivacy,
-}: SettingsScreenProps) {
+}: any) {
     const insets = useSafeAreaInsets();
-    const { t } = useTranslation();
     const { isDarkMode, toggleTheme } = useTheme();
     const themeColors = getColors(isDarkMode);
 
     const [newProjectNotif, setNewProjectNotif] = useState(true);
     const [messageNotif, setMessageNotif] = useState(true);
+    const [profileHidden, setProfileHidden] = useState(false);
 
     const sections: SettingSection[] = [
         {
-            title: t('settings.accountSettings'),
+            title: 'Hesap Ayarları',
             items: [
                 {
                     id: 'email',
                     icon: 'mail-outline',
-                    label: t('settings.email'),
+                    label: 'E-posta',
                     value: 'ahmet@univ.edu',
                     onPress: onChangeEmail,
                 },
                 {
                     id: 'password',
                     icon: 'lock-closed-outline',
-                    label: t('settings.changePassword'),
+                    label: 'Şifreyi Değiştir',
                     onPress: onChangePassword,
                 },
             ],
         },
         {
-            title: t('settings.notifications'),
+            title: 'Gizlilik ve Bildirimler',
             items: [
+                {
+                    id: 'hide-profile',
+                    icon: 'eye-off-outline',
+                    label: 'Profili Gizle',
+                    hasSwitch: true,
+                    switchValue: profileHidden,
+                    onToggle: setProfileHidden,
+                },
                 {
                     id: 'project-notif',
                     icon: 'notifications-outline',
-                    label: t('settings.newProjectNotifs'),
+                    label: 'Yeni Proje Bildirimleri',
                     hasSwitch: true,
                     switchValue: newProjectNotif,
                     onToggle: setNewProjectNotif,
@@ -100,7 +90,7 @@ export function SettingsScreen({
                 {
                     id: 'message-notif',
                     icon: 'chatbubble-outline',
-                    label: t('settings.messageNotifs'),
+                    label: 'Mesaj Bildirimleri',
                     hasSwitch: true,
                     switchValue: messageNotif,
                     onToggle: setMessageNotif,
@@ -108,38 +98,50 @@ export function SettingsScreen({
             ],
         },
         {
-            title: t('settings.preferences'),
+            title: 'Tercihler',
             items: [
                 {
                     id: 'dark-mode',
                     icon: isDarkMode ? 'moon' : 'sunny-outline',
-                    label: t('settings.darkMode'),
+                    label: 'Karanlık Mod',
                     hasSwitch: true,
                     switchValue: isDarkMode,
                     onToggle: () => {
                         toggleTheme();
-                        Alert.alert(
-                            t('settings.themeChanged'),
-                            isDarkMode ? t('settings.lightModeActive') : t('settings.darkModeActive')
-                        );
                     },
-                },
-                {
-                    id: 'privacy',
-                    icon: 'eye-outline',
-                    label: t('settings.profileVisibility'),
-                    value: t('settings.everyone'),
-                    onPress: onPrivacy,
                 },
                 {
                     id: 'language',
                     icon: 'globe-outline',
-                    label: t('settings.appLanguage'),
-                    value: t('settings.turkish'),
+                    label: 'Uygulama Dili',
+                    value: 'Türkçe',
                     onPress: onLanguage,
                 },
             ],
         },
+        {
+            title: 'Destek ve Hakkında',
+            items: [
+                {
+                    id: 'help-center',
+                    icon: 'help-circle-outline',
+                    label: 'Yardım Merkezi',
+                    onPress: () => Alert.alert('Yardım Merkezi', 'Yakında eklenecek'),
+                },
+                {
+                    id: 'community-rules',
+                    icon: 'people-outline',
+                    label: 'Topluluk Kuralları',
+                    onPress: () => Alert.alert('Topluluk Kuralları', 'Yakında eklenecek'),
+                },
+                {
+                    id: 'privacy-policy',
+                    icon: 'shield-checkmark-outline',
+                    label: 'Gizlilik Sözleşmesi',
+                    onPress: () => Alert.alert('Gizlilik Sözleşmesi', 'Yakında eklenecek'),
+                },
+            ],
+        }
     ];
 
     const renderSettingItem = (item: SettingItem, isLast: boolean) => (
@@ -150,15 +152,15 @@ export function SettingsScreen({
             activeOpacity={0.7}
             style={[
                 styles.settingItem,
-                !isLast && { borderBottomWidth: 1, borderBottomColor: themeColors.glass.border }
+                !isLast && { borderBottomWidth: 1, borderBottomColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }
             ]}
         >
             <View style={styles.settingLeft}>
-                <View style={[styles.iconContainer, { backgroundColor: `${item.color || Colors.powerBlue}20` }]}>
+                <View style={[styles.iconContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#F1F5F9' }]}>
                     <Ionicons
                         name={item.icon}
                         size={20}
-                        color={item.color || Colors.powerBlue}
+                        color={themeColors.text.primary}
                     />
                 </View>
                 <Text style={[styles.settingLabel, { color: themeColors.text.primary }]}>{item.label}</Text>
@@ -169,8 +171,8 @@ export function SettingsScreen({
                     <Switch
                         value={item.switchValue}
                         onValueChange={item.onToggle}
-                        trackColor={{ false: themeColors.glass.background, true: Colors.powerBlue }}
-                        thumbColor={isDarkMode ? Colors.text.primary : '#FFFFFF'}
+                        trackColor={{ false: isDarkMode ? themeColors.background.secondary : '#E2E8F0', true: '#F97316' }}
+                        thumbColor={'#FFFFFF'}
                     />
                 ) : (
                     <>
@@ -184,32 +186,32 @@ export function SettingsScreen({
 
     return (
         <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
-            <Header title={t('settings.title')} showBack onBack={onBack} />
+            <Header title="Ayarlar" showBack onBack={onBack} />
 
             <ScrollView
                 style={styles.scrollView}
-                contentContainerStyle={{ paddingBottom: insets.bottom + Spacing['3xl'] }}
+                contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
                 showsVerticalScrollIndicator={false}
             >
                 {sections.map((section) => (
                     <View key={section.title} style={styles.section}>
                         <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{section.title}</Text>
-                        <GlassCard padding="none" borderRadius="xl">
+                        <View style={[styles.card, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
                             {section.items.map((item, index) =>
                                 renderSettingItem(item, index === section.items.length - 1)
                             )}
-                        </GlassCard>
+                        </View>
                     </View>
                 ))}
 
                 {/* Logout Button */}
                 <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
-                    <Ionicons name="log-out-outline" size={20} color={Colors.semantic.error} />
-                    <Text style={styles.logoutText}>{t('settings.logout')}</Text>
+                    <Ionicons name="log-out-outline" size={20} color="#EF4444" />
+                    <Text style={styles.logoutText}>Çıkış Yap</Text>
                 </TouchableOpacity>
 
                 {/* Version */}
-                <Text style={[styles.versionText, { color: themeColors.text.muted }]}>Power App v2.4.0</Text>
+                <Text style={[styles.versionText, { color: themeColors.text.muted }]}>TEAMLINK v1.0.0</Text>
             </ScrollView>
         </View>
     );
@@ -223,63 +225,74 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     section: {
-        paddingHorizontal: Spacing.base,
-        marginBottom: Spacing.lg,
+        paddingHorizontal: 16,
+        marginBottom: 24,
     },
     sectionTitle: {
-        ...Typography.label,
-        marginBottom: Spacing.sm,
-        marginLeft: Spacing.xs,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 13,
+        marginBottom: 8,
+        marginLeft: 8,
+        letterSpacing: 0.5,
+    },
+    card: {
+        borderRadius: 16,
+        borderWidth: 1,
+        overflow: 'hidden',
     },
     settingItem: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: Spacing.base,
-        paddingHorizontal: Spacing.base,
+        paddingVertical: 16,
+        paddingHorizontal: 16,
     },
     settingLeft: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: Spacing.md,
+        gap: 16,
     },
     iconContainer: {
         width: 36,
         height: 36,
-        borderRadius: BorderRadius.md,
+        borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
     },
     settingLabel: {
-        ...Typography.body,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 15,
     },
     settingRight: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: Spacing.sm,
+        gap: 8,
     },
     settingValue: {
-        ...Typography.bodySmall,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
     },
     logoutButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: Spacing.sm,
-        marginHorizontal: Spacing.base,
-        marginTop: Spacing.lg,
-        paddingVertical: Spacing.base,
-        borderRadius: BorderRadius.lg,
+        gap: 8,
+        marginHorizontal: 16,
+        marginTop: 8,
+        paddingVertical: 16,
+        borderRadius: 16,
         borderWidth: 1,
-        borderColor: Colors.semantic.error,
+        borderColor: '#EF4444',
     },
     logoutText: {
-        ...Typography.button,
-        color: Colors.semantic.error,
+        fontFamily: 'Syne-Bold',
+        fontSize: 15,
+        color: '#EF4444',
     },
     versionText: {
-        ...Typography.caption,
+        fontFamily: 'DMSans-Regular',
+        fontSize: 12,
         textAlign: 'center',
-        marginTop: Spacing.xl,
+        marginTop: 32,
     },
 });

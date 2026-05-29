@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Text, StyleSheet, ViewStyle, Pressable } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
+import { View, Text, StyleSheet, ViewStyle, Pressable } from 'react-native';
 import { Tokens } from '@/theme';
 
 interface BadgeProps {
@@ -21,12 +20,17 @@ export const Badge = ({ label, variant = 'orange', style, onPress }: BadgeProps)
         case 'yellow':
             baseStyle = styles.tagYellow;
             textStyle = styles.textYellow;
-            glowColor = Tokens.accent.yellowGlow;
+            glowColor = 'rgba(234,179,8,0.5)';
             break;
         case 'red':
             baseStyle = styles.tagRed;
             textStyle = styles.textRed;
-            glowColor = Tokens.accent.redGlow;
+            glowColor = 'rgba(239,68,68,0.5)';
+            break;
+        case 'outline':
+            baseStyle = styles.tagOutline;
+            textStyle = styles.textOutline;
+            glowColor = 'rgba(148,163,184,0.5)';
             break;
         case 'orange':
         case 'skill':
@@ -34,19 +38,9 @@ export const Badge = ({ label, variant = 'orange', style, onPress }: BadgeProps)
         default:
             baseStyle = styles.tagOrange;
             textStyle = styles.textOrange;
-            glowColor = Tokens.accent.orangeGlow;
+            glowColor = 'rgba(249,115,22,0.5)';
             break;
     }
-
-    // According to prompt: scale(1.05) and border opacity increase on hover/press
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            transform: [
-                { scale: withTiming(isPressed ? 1.05 : 1, { duration: 150, easing: Easing.out(Easing.ease) }) }
-            ],
-            borderColor: withTiming(isPressed ? glowColor : baseStyle.borderColor, { duration: 150 }),
-        };
-    });
 
     return (
         <Pressable 
@@ -55,9 +49,9 @@ export const Badge = ({ label, variant = 'orange', style, onPress }: BadgeProps)
             onPressOut={() => setIsPressed(false)}
             disabled={!onPress} // Only active if onPress is provided to prevent unnecessary touches
         >
-            <Animated.View style={[styles.tag, baseStyle, animatedStyle, style]}>
+            <View style={[styles.tag, baseStyle, style, isPressed && { transform: [{ scale: 1.05 }], borderColor: glowColor }]}>
                 <Text style={[styles.text, textStyle]}>{label}</Text>
-            </Animated.View>
+            </View>
         </Pressable>
     );
 };
@@ -81,20 +75,26 @@ const styles = StyleSheet.create({
         textTransform: 'uppercase',
     },
     tagOrange: {
-        backgroundColor: Tokens.accent.orangeDim,
+        backgroundColor: 'rgba(249,115,22,0.1)',
         borderColor: 'rgba(249,115,22,0.30)',
     },
     textOrange: { color: Tokens.accent.orange },
 
     tagYellow: {
-        backgroundColor: Tokens.accent.yellowDim,
+        backgroundColor: 'rgba(234,179,8,0.1)',
         borderColor: 'rgba(234,179,8,0.30)',
     },
     textYellow: { color: Tokens.accent.yellow },
 
     tagRed: {
-        backgroundColor: Tokens.accent.redDim,
+        backgroundColor: 'rgba(239,68,68,0.1)',
         borderColor: 'rgba(239,68,68,0.30)',
     },
     textRed: { color: Tokens.accent.red },
+
+    tagOutline: {
+        backgroundColor: 'transparent',
+        borderColor: 'rgba(148,163,184,0.30)',
+    },
+    textOutline: { color: 'rgba(148,163,184,1)' },
 });

@@ -1,17 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import Animated, { 
-    useSharedValue, 
-    useAnimatedProps, 
-    withRepeat, 
-    withTiming, 
-    Easing,
-    createAnimatedComponent
-} from 'react-native-reanimated';
 import { Tokens } from '@/theme';
-
-const AnimatedCircle = createAnimatedComponent(Circle);
 
 interface ProfileRingProps {
     score?: number; // 0 to 100
@@ -29,23 +19,6 @@ export function ProfileRing({
     
     // According to prompt: dasharray based on score
     const strokeDasharray = `${(score / 100) * circumference} ${circumference}`;
-    
-    const dashOffset = useSharedValue(0);
-
-    useEffect(() => {
-        // Animation: stroke-dashoffset 0 to -40, 8s linear infinite
-        dashOffset.value = withRepeat(
-            withTiming(-40, { duration: 8000, easing: Easing.linear }),
-            -1,
-            false
-        );
-    }, []);
-
-    const animatedProps = useAnimatedProps(() => {
-        return {
-            strokeDashoffset: dashOffset.value,
-        };
-    });
 
     return (
         <View style={[styles.container, { width: size, height: size }]}>
@@ -68,8 +41,8 @@ export function ProfileRing({
                         fill="none" 
                     />
 
-                    {/* Dönen skor halkası */}
-                    <AnimatedCircle 
+                    {/* Sabit Skor Halkası (Animasyonsuz) */}
+                    <Circle 
                         cx={size / 2} 
                         cy={size / 2} 
                         r={radius} 
@@ -78,7 +51,7 @@ export function ProfileRing({
                         strokeLinecap="round" 
                         fill="none"
                         strokeDasharray={strokeDasharray}
-                        animatedProps={animatedProps}
+                        strokeDashoffset={0}
                     />
                 </Svg>
             </View>

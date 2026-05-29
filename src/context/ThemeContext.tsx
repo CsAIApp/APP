@@ -16,7 +16,7 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const THEME_STORAGE_KEY = '@theme_preference';
+const THEME_STORAGE_KEY = 'tl_theme';
 
 interface ThemeProviderProps {
     children: ReactNode;

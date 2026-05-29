@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { View, Text, StyleSheet, Image, ViewStyle, StyleProp } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, ComponentSize, BorderRadius } from '@/theme';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
@@ -61,7 +62,7 @@ export function UserAvatar({
             Colors.powerBlue,
             Colors.categories.tasarim,
             Colors.categories.pazarlama,
-            Colors.categories.siber,
+            Colors.categories.web,
             Colors.semantic.info,
         ];
         const index = initials.charCodeAt(0) % colors.length;
@@ -92,7 +93,7 @@ export function UserAvatar({
                         },
                     ]}
                 >
-                    <Text style={[styles.initials, { fontSize }]}>{initials}</Text>
+                    <Ionicons name="person" size={avatarSize * 0.6} color={Colors.text.primary} />
                 </View>
             )}
 

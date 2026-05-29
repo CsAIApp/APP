@@ -1,120 +1,93 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ViewStyle, StyleProp } from 'react-native';
-import { BlurView } from 'expo-blur';
+import React from 'react';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { Tokens } from '../../theme';
-import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import { Tokens } from '@/theme/Tokens';
 
-interface Props {
+interface GlassButtonProps {
     title: string;
     onPress: () => void;
     variant?: 'primary' | 'secondary';
-    style?: StyleProp<ViewStyle>;
-    icon?: keyof typeof Ionicons.glyphMap;
-    fullWidth?: boolean;
+    style?: any;
+    disabled?: boolean;
+    loading?: boolean;
+    icon?: string;
+    textStyle?: any;
 }
 
-export const GlassButton = ({ title, onPress, variant = 'primary', style, icon, fullWidth = true }: Props) => {
-    const [isPressed, setIsPressed] = useState(false);
+export function GlassButton({ title, onPress, variant = 'primary', style, textStyle, disabled, loading }: GlassButtonProps) {
+    const isPrimary = variant === 'primary';
 
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            transform: [{ scale: withSpring(isPressed ? 0.97 : 1, { damping: 12, stiffness: 200 }) }],
-        };
-    });
-
-    const handlePress = () => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        onPress();
-    };
-
-    if (variant === 'primary') {
+    if (isPrimary) {
         return (
-            <Animated.View style={[{ width: fullWidth ? '100%' : 'auto' }, animatedStyle, style]}>
-                <Pressable
-                    onPress={handlePress}
-                    onPressIn={() => setIsPressed(true)}
-                    onPressOut={() => setIsPressed(false)}
-                    style={styles.primaryButtonWrapper}
+            <TouchableOpacity 
+                activeOpacity={0.97} 
+                onPress={onPress} 
+                disabled={disabled || loading}
+                style={[styles.primaryContainer, disabled && { opacity: 0.5 }, style]}
+            >
+                <LinearGradient
+                    colors={Tokens.gradient.cta}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.primaryGradient}
                 >
-                    <LinearGradient
-                        colors={Tokens.gradient.cta}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.primaryGradient}
-                    >
-                        {icon && <Ionicons name={icon} size={20} color={Tokens.text.primary} style={styles.icon} />}
-                        <Text style={styles.primaryText}>{title}</Text>
-                    </LinearGradient>
-                </Pressable>
-            </Animated.View>
+                    {loading ? (
+                        <ActivityIndicator color={Tokens.text.primary} />
+                    ) : (
+                        <Text style={[styles.primaryText, textStyle]}>{title}</Text>
+                    )}
+                </LinearGradient>
+            </TouchableOpacity>
         );
     }
 
     return (
-        <Animated.View style={[{ width: fullWidth ? '100%' : 'auto' }, animatedStyle, style]}>
-            <Pressable
-                onPress={handlePress}
-                onPressIn={() => setIsPressed(true)}
-                onPressOut={() => setIsPressed(false)}
-                style={[
-                    styles.secondaryButtonWrapper, 
-                    isPressed && { backgroundColor: Tokens.bg.surface2, borderColor: Tokens.border.glow }
-                ]}
-            >
-                <BlurView intensity={12} tint="dark" style={StyleSheet.absoluteFill} />
-                <View style={styles.contentRow}>
-                    {icon && <Ionicons name={icon} size={20} color={Tokens.text.body} style={styles.icon} />}
-                    <Text style={styles.secondaryText}>{title}</Text>
-                </View>
-            </Pressable>
-        </Animated.View>
+        <TouchableOpacity 
+            activeOpacity={0.97} 
+            onPress={onPress} 
+            disabled={disabled || loading}
+            style={[styles.secondaryContainer, disabled && { opacity: 0.5 }, style]}
+        >
+            {loading ? (
+                <ActivityIndicator color={Tokens.text.primary} />
+            ) : (
+                <Text style={[styles.secondaryText, textStyle]}>{title}</Text>
+            )}
+        </TouchableOpacity>
     );
-};
+}
 
 const styles = StyleSheet.create({
-    primaryButtonWrapper: {
-        borderRadius: Tokens.r.md,
+    primaryContainer: {
+        height: 54,
+        borderRadius: 20,
         overflow: 'hidden',
+        borderWidth: 0.5,
+        borderColor: 'rgba(249,115,22,0.4)',
         ...Tokens.shadow.cta,
     },
     primaryGradient: {
-        flexDirection: 'row',
+        flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 14,
-        paddingHorizontal: 24,
     },
     primaryText: {
-        color: Tokens.text.primary,
         fontFamily: 'Syne-Bold',
-        fontWeight: '800',
         fontSize: 16,
+        color: Tokens.text.primary,
     },
-    secondaryButtonWrapper: {
-        borderRadius: Tokens.r.md,
-        overflow: 'hidden',
-        borderWidth: 0.5,
-        borderColor: Tokens.border.faint,
-        backgroundColor: Tokens.bg.surface1,
-    },
-    contentRow: {
-        flexDirection: 'row',
+    secondaryContainer: {
+        height: 54,
+        borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 14,
-        paddingHorizontal: 24,
-        zIndex: 1,
+        backgroundColor: Tokens.bg.surface1,
+        borderWidth: 0.5,
+        borderColor: 'rgba(249,115,22,0.20)',
     },
     secondaryText: {
-        color: Tokens.text.body,
-        fontFamily: 'DMSans-Medium',
-        fontWeight: '500',
+        fontFamily: 'Syne-Bold',
         fontSize: 16,
-    },
-    icon: {
-        marginRight: 8,
+        color: Tokens.text.primary,
     }
 });

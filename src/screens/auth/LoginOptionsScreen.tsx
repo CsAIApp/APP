@@ -1,163 +1,104 @@
-import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
-    ScrollView,
-    Dimensions,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import Animated, { 
-    useAnimatedStyle, 
-    withSpring,
-    useSharedValue,
-    withRepeat,
-    withSequence,
-    withTiming,
-    Easing
-} from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
-import { Tokens } from '@/theme';
+import Svg, { Path } from 'react-native-svg';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
-// Custom Glass Button for LoginOptions to perfectly match prompt's rigid constraints
-const LoginGlassButton = ({ icon, text, onPress }: { icon: any, text?: string, onPress: () => void }) => {
-    const [isPressed, setIsPressed] = useState(false);
+import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
+import { useTheme } from '@/context';
 
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            borderColor: withSpring(isPressed ? Tokens.border.glow : Tokens.border.faint),
-            transform: [{ scale: withSpring(isPressed ? 0.98 : 1) }],
-            ...((isPressed ? Tokens.shadow.glowOrange : Tokens.shadow.card) as any)
-        };
-    });
+export function LoginOptionsScreen({ onBack, onUniversityEmail, onLinkedIn, onApple, onGoogle, onGitHub }: any) {
+    const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
 
-    return (
+    // Dynamic colors
+    const bg = isDarkMode ? '#02050C' : '#FFFFFF';
+    const textPrimary = isDarkMode ? '#F1F5F9' : '#0F172A';
+    const textMuted = isDarkMode ? 'rgba(241,245,249,0.50)' : '#64748B';
+    const btnBg = isDarkMode ? 'rgba(255,255,255,0.05)' : '#F8FAFC';
+    const btnBorder = isDarkMode ? 'rgba(249,115,22,0.15)' : '#E2E8F0';
+    const dividerBg = isDarkMode ? 'rgba(255,255,255,0.08)' : '#E2E8F0';
+    const dividerTextColor = isDarkMode ? 'rgba(241,245,249,0.30)' : '#94A3B8';
+    const backBtnBg = isDarkMode ? 'rgba(255,255,255,0.04)' : '#F8FAFC';
+    const backBtnBorder = isDarkMode ? 'rgba(249,115,22,0.12)' : '#E2E8F0';
+    const iconColor = isDarkMode ? '#F1F5F9' : '#334155';
+
+    const LoginGlassButton = ({ icon, text, onPress }: { icon: React.ReactNode, text?: string, onPress: () => void }) => (
         <TouchableOpacity 
-            activeOpacity={1} 
+            activeOpacity={0.7} 
             onPress={onPress} 
-            onPressIn={() => setIsPressed(true)}
-            onPressOut={() => setIsPressed(false)}
-            style={{ width: text ? 'auto' : '100%', flex: text ? 0 : 1 }}
+            style={{ width: text ? '100%' : 70, height: 64, marginTop: 12 }}
         >
-            <Animated.View style={[styles.glassButtonContainer, animatedStyle]}>
-                <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
-                <View style={[styles.glassButtonContent, !text && { justifyContent: 'center' }]}>
-                    <Ionicons name={icon} size={24} color={Tokens.text.primary} />
-                    {text && <Text style={styles.glassButtonText}>{text}</Text>}
-                    {text && <Ionicons name="chevron-forward" size={20} color={Tokens.text.muted} style={{ marginLeft: 'auto' }} />}
-                </View>
-            </Animated.View>
+            <View style={[styles.glassButtonContainer, { backgroundColor: btnBg, borderColor: btnBorder }, text ? {} : { justifyContent: 'center' }]}>
+                {icon}
+                {text && <Text style={[styles.glassButtonText, { color: textPrimary }]}>{text}</Text>}
+            </View>
         </TouchableOpacity>
     );
-};
 
-export function LoginOptionsScreen({
-    onBack,
-    onUniversityEmail,
-    onLinkedIn,
-    onApple,
-    onGoogle,
-    onTerms,
-    onPrivacy,
-}: any) {
-    const insets = useSafeAreaInsets();
-    const { t } = useTranslation();
+    // Typing effect
+    const TypingText = ({ text, style, delay = 0 }: { text: string; style: any; delay?: number }) => {
+        const [displayedText, setDisplayedText] = useState('');
+        const [showCursor, setShowCursor] = useState(true);
 
-    // Pulse animation for orbs
-    const pulseValue = useSharedValue(0.6);
-    React.useEffect(() => {
-        pulseValue.value = withRepeat(
-            withSequence(
-                withTiming(1, { duration: 4000, easing: Easing.inOut(Easing.ease) }),
-                withTiming(0.6, { duration: 4000, easing: Easing.inOut(Easing.ease) })
-            ),
-            -1,
-            true
+        useEffect(() => {
+            let isCancelled = false;
+            let index = 0;
+            const typeChar = () => {
+                if (isCancelled) return;
+                if (index < text.length) {
+                    setDisplayedText(text.substring(0, index + 1));
+                    index++;
+                    setTimeout(typeChar, 40);
+                }
+            };
+            const timeout = setTimeout(typeChar, delay);
+            const cursorInterval = setInterval(() => setShowCursor(prev => !prev), 500);
+            return () => { isCancelled = true; clearTimeout(timeout); clearInterval(cursorInterval); };
+        }, [text, delay]);
+
+        return (
+            <Text style={style}>
+                {displayedText}
+                <Text style={{ opacity: showCursor && displayedText.length < text.length ? 1 : 0 }}>_</Text>
+            </Text>
         );
-    }, []);
-
-    const animatedGlowStyle = useAnimatedStyle(() => ({
-        opacity: pulseValue.value
-    }));
+    };
 
     return (
-        <View style={styles.container}>
-            {/* 1. LAYER: KESİNLİKLE var(--bg-canvas) */}
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Tokens.bg.canvas }]} />
+        <View style={[styles.container, { backgroundColor: bg }]}>
 
-            {/* 2. LAYER: Yumuşak Bulanık Enerji Parıltıları (Glow Orbs) */}
-            <Animated.View style={[StyleSheet.absoluteFill, animatedGlowStyle, { pointerEvents: 'none' }]}>
-                <View style={[styles.orb, styles.orbTop]} />
-                <View style={[styles.orb, styles.orbBottom]} />
-            </Animated.View>
-
-            {/* Header: Back Button */}
-            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-                <TouchableOpacity onPress={onBack} style={styles.backButton}>
-                    <Ionicons name="arrow-back" size={24} color={Tokens.text.primary} />
-                </TouchableOpacity>
-            </View>
-
-            <ScrollView
-                contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48 }]}
-                showsVerticalScrollIndicator={false}
-            >
-                {/* Hero Section */}
+            <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48, paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
                 <View style={styles.heroSection}>
-                    <Text style={styles.titlePrimary}>
+                    <Text style={[styles.titlePrimary, { color: textPrimary }]}>
                         Bağlanmaya{'\n'}
-                        <Text style={styles.titleSecondary}>Hazır mısın?</Text>
                     </Text>
+                    <TypingText text="Hazır mısın?" style={styles.titleSecondary} delay={200} />
                     
-                    <Text style={styles.subtitle}>
-                        Ekiplerini keşfetmek ve yeni projeler inşa etmek için tercih ettiğin giriş yöntemini seç.
-                    </Text>
+                    <View style={{ height: 16 }} />
+                    <TypingText 
+                        text="Ekiplerini keşfetmek ve yeni projeler inşa etmek için tercih ettiğin giriş yöntemini seç." 
+                        style={[styles.subtitle, { color: textMuted }]} 
+                        delay={800} 
+                    />
                 </View>
 
-                {/* Login Options */}
                 <View style={styles.optionsContainer}>
-                    {/* Primary Button */}
-                    <LoginGlassButton 
-                        icon="school-outline" 
-                        text="Üniversite E-postası ile Devam Et" 
-                        onPress={onUniversityEmail} 
-                    />
+                    <LoginGlassButton icon={<Ionicons name="mail-outline" size={24} color={iconColor} />} text="E-posta ile Devam Et" onPress={onUniversityEmail} />
+                    <LoginGlassButton icon={<FontAwesome5 name="linkedin" size={24} color={iconColor} />} text="LinkedIn ile Devam Et" onPress={onLinkedIn} />
 
-                    {/* Secondary Button */}
-                    <LoginGlassButton 
-                        icon="logo-linkedin" 
-                        text="LinkedIn ile Devam Et" 
-                        onPress={onLinkedIn} 
-                    />
-
-                    {/* Divider KESİNLİKLE hex içermez, token tabanlı */}
                     <View style={styles.divider}>
-                        <View style={styles.dividerLine} />
-                        <Text style={styles.dividerText}>VEYA</Text>
-                        <View style={styles.dividerLine} />
+                        <View style={[styles.dividerLine, { backgroundColor: dividerBg }]} />
+                        <Text style={[styles.dividerText, { color: dividerTextColor }]}>VEYA</Text>
+                        <View style={[styles.dividerLine, { backgroundColor: dividerBg }]} />
                     </View>
 
-                    {/* Social Row */}
                     <View style={styles.socialRow}>
-                        <LoginGlassButton icon="logo-apple" onPress={onApple} />
-                        <LoginGlassButton icon="logo-google" onPress={onGoogle} />
+                        <LoginGlassButton icon={<FontAwesome5 name="github" size={24} color={iconColor} />} onPress={onGitHub} />
+                        <LoginGlassButton icon={<FontAwesome5 name="apple" size={24} color={iconColor} />} onPress={onApple} />
+                        <LoginGlassButton icon={<FontAwesome5 name="google" size={22} color={iconColor} />} onPress={onGoogle} />
                     </View>
-                </View>
-
-                {/* Terms & Privacy */}
-                <View style={styles.termsContainer}>
-                    <Text style={styles.termsText}>
-                        Devam ederek{' '}
-                        <Text style={styles.termsLink} onPress={onTerms}>Kullanım Koşulları</Text>
-                        {' '}ve{' '}
-                        <Text style={styles.termsLink} onPress={onPrivacy}>Gizlilik Politikamızı</Text>
-                        {' '}kabul etmiş olursunuz.
-                    </Text>
                 </View>
             </ScrollView>
         </View>
@@ -165,124 +106,19 @@ export function LoginOptionsScreen({
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    orb: {
-        position: 'absolute',
-        width: width * 1.5,
-        height: width * 1.5,
-        borderRadius: width,
-        // Using Tokens completely
-        filter: 'blur(100px)' as any, 
-    },
-    orbTop: {
-        backgroundColor: Tokens.accent.orangeDim,
-        top: -width * 0.5,
-        left: -width * 0.5,
-    },
-    orbBottom: {
-        backgroundColor: Tokens.accent.yellowDim,
-        bottom: -width * 0.5,
-        right: -width * 0.5,
-    },
-    header: {
-        paddingHorizontal: 20,
-        zIndex: 10,
-    },
-    backButton: {
-        width: 44,
-        height: 44,
-        borderRadius: Tokens.r.pill,
-        backgroundColor: Tokens.bg.surface1,
-        borderWidth: 0.5,
-        borderColor: Tokens.border.faint,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    content: {
-        flexGrow: 1,
-        paddingHorizontal: 24,
-    },
-    heroSection: {
-        marginTop: 40,
-        marginBottom: 48,
-    },
-    titlePrimary: {
-        fontFamily: 'Syne-Bold',
-        fontWeight: '800',
-        fontSize: 42,
-        color: Tokens.text.primary,
-        lineHeight: 50,
-        marginBottom: 16,
-    },
-    titleSecondary: {
-        color: Tokens.accent.orange,
-        ...Tokens.shadow.glowOrange,
-    },
-    subtitle: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 16,
-        color: Tokens.accent.orange,
-        lineHeight: 24,
-    },
-    optionsContainer: {
-        gap: 16,
-        marginTop: 'auto',
-    },
-    glassButtonContainer: {
-        backgroundColor: Tokens.bg.surface1,
-        borderWidth: 0.5,
-        borderRadius: Tokens.r.xl,
-        overflow: 'hidden',
-    },
-    glassButtonContent: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 18,
-    },
-    glassButtonText: {
-        fontFamily: 'Syne-Bold',
-        fontWeight: '800',
-        fontSize: 16,
-        color: Tokens.text.primary,
-        marginLeft: 16,
-    },
-    divider: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginVertical: 16,
-    },
-    dividerLine: {
-        flex: 1,
-        height: 1,
-        backgroundColor: Tokens.border.faint,
-    },
-    dividerText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 12,
-        color: Tokens.text.muted,
-        paddingHorizontal: 16,
-        letterSpacing: 1,
-    },
-    socialRow: {
-        flexDirection: 'row',
-        gap: 16,
-    },
-    termsContainer: {
-        marginTop: 48,
-        alignItems: 'center',
-    },
-    termsText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 12,
-        color: Tokens.text.muted,
-        textAlign: 'center',
-        lineHeight: 18,
-    },
-    termsLink: {
-        color: Tokens.accent.orange,
-        fontWeight: '700',
-    }
+    container: { flex: 1 },
+    header: { paddingHorizontal: 20, zIndex: 10 },
+    backButton: { width: 44, height: 44, borderRadius: 22, borderWidth: 0.5, alignItems: 'center', justifyContent: 'center' },
+    content: { flexGrow: 1, paddingHorizontal: 24 },
+    heroSection: { marginTop: 40, marginBottom: 48, minHeight: 120 },
+    titlePrimary: { fontFamily: 'Syne-Bold', fontSize: 42, letterSpacing: -1, marginBottom: 0 },
+    titleSecondary: { fontFamily: 'Syne-Bold', fontSize: 42, color: '#F97316', textShadowColor: '#F97316', textShadowRadius: 10, textShadowOffset: {width: 0, height: 0}, letterSpacing: -1, minHeight: 52 },
+    subtitle: { fontFamily: 'DMSans-Regular', fontSize: 16, lineHeight: 24, minHeight: 48 },
+    optionsContainer: { marginTop: 'auto' },
+    glassButtonContainer: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, borderWidth: 0.5, borderRadius: 20 },
+    glassButtonText: { fontFamily: 'Syne-Bold', fontSize: 16, marginLeft: 16 },
+    divider: { flexDirection: 'row', alignItems: 'center', marginVertical: 32 },
+    dividerLine: { flex: 1, height: 1 },
+    dividerText: { fontFamily: 'DMSans-Medium', fontSize: 12, paddingHorizontal: 16, letterSpacing: 1 },
+    socialRow: { flexDirection: 'row', justifyContent: 'center', gap: 16 }
 });

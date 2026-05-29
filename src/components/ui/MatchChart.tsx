@@ -1,16 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import Animated, { 
-    useSharedValue, 
-    useAnimatedProps, 
-    withTiming, 
-    Easing,
-    createAnimatedComponent
-} from 'react-native-reanimated';
 import { Tokens } from '@/theme';
-
-const AnimatedCircle = createAnimatedComponent(Circle);
 
 interface MatchChartProps {
     percentage: number; // 0 to 100
@@ -24,23 +15,6 @@ export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChar
     
     // Yüzdeye karşılık gelen dashoffset (0 = tam dolu, circumference = boş)
     const targetOffset = circumference - (percentage / 100) * circumference;
-    
-    // Animasyonu 0 noktasından (tamamen boş grafikten) başlatıyoruz
-    const dashOffset = useSharedValue(circumference);
-
-    useEffect(() => {
-        // İstenen yüzdeye pürüzsüz animasyon
-        dashOffset.value = withTiming(targetOffset, { 
-            duration: 1500, 
-            easing: Easing.bezier(0.34, 1.56, 0.64, 1) // Cinematic yay efekti
-        });
-    }, [percentage]);
-
-    const animatedProps = useAnimatedProps(() => {
-        return {
-            strokeDashoffset: dashOffset.value,
-        };
-    });
 
     return (
         <View style={[styles.container, { width: size, height: size }]}>
@@ -64,8 +38,8 @@ export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChar
                         fill="none" 
                     />
 
-                    {/* Dönen eşleşme grafiği */}
-                    <AnimatedCircle 
+                    {/* Dönen eşleşme grafiği (Animasyon kaldırıldı) */}
+                    <Circle 
                         cx={size / 2} 
                         cy={size / 2} 
                         r={radius} 
@@ -74,7 +48,7 @@ export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChar
                         strokeLinecap="round" 
                         fill="none"
                         strokeDasharray={circumference}
-                        animatedProps={animatedProps}
+                        strokeDashoffset={targetOffset}
                         transform={`rotate(-90 ${size/2} ${size/2})`} // Grafiği tepeden (saat 12) başlatır
                     />
                 </Svg>

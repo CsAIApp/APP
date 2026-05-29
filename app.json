@@ -8,9 +8,9 @@
     "userInterfaceStyle": "automatic",
     "scheme": "projectmatch",
     "splash": {
-      "image": "./assets/LOGO_EDITTED.png",
+      "backgroundColor": "#02050C",
       "resizeMode": "contain",
-      "backgroundColor": "#001829"
+      "image": "./assets/splash-blank.png"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -23,7 +23,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/LOGO_EDITTED.png",
-        "backgroundColor": "#001829"
+        "backgroundColor": "#02050C"
       },
       "package": "com.projectmatch.app",
       "versionCode": 1

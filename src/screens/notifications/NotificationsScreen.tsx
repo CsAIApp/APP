@@ -117,6 +117,7 @@ interface NotificationsScreenProps {
     onMarkAllRead: () => void;
     onSimilarProjects?: (category: string, technologies: string[]) => void;
     onContactOwner?: (projectId: string, ownerName: string) => void;
+    onBack?: () => void;
 }
 
 export function NotificationsScreen({
@@ -124,6 +125,7 @@ export function NotificationsScreen({
     onMarkAllRead,
     onSimilarProjects,
     onContactOwner,
+    onBack,
 }: NotificationsScreenProps) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
@@ -131,10 +133,8 @@ export function NotificationsScreen({
     const themeColors = getColors(isDarkMode);
     const sections = groupNotificationsByDate(notifications);
 
-    // Light mode için farklı gradient
-    const headerGradient = isDarkMode
-        ? ['#004577', '#002b4a'] as const
-        : ['#FFFFFF', '#F0F4F8'] as const;
+    // Uygulama genelinde dark tema zorunlu olduğu için koyu gradient kullanıyoruz
+    const headerGradient = ['rgba(2, 5, 12, 0.95)', 'rgba(2, 5, 12, 0.8)'] as const;
 
     const getNotificationIcon = (type: Notification['type']) => {
         const icons: Record<string, { name: keyof typeof Ionicons.glyphMap; color: string; bg: string }> = {
@@ -224,17 +224,14 @@ export function NotificationsScreen({
                 <Header
                     title={t('notifications.title')}
                     transparent
+                    showBack
+                    onBack={onBack}
                     rightActions={[
                         {
                             icon: 'checkmark-done-outline',
                             onPress: onMarkAllRead,
                         },
                     ]}
-                    titleComponent={
-                        <TouchableOpacity onPress={onMarkAllRead}>
-                            <Text style={styles.markAllRead}>{t('notifications.markAllRead')}</Text>
-                        </TouchableOpacity>
-                    }
                 />
             </LinearGradient>
 

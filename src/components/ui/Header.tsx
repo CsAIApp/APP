@@ -96,7 +96,7 @@ export function Header({
                 </View>
 
                 {/* Center - Title */}
-                <View style={[styles.centerContainer, centerTitle && styles.centerAbsolute]}>
+                <View style={[styles.centerContainer, centerTitle && styles.centerAbsolute]} pointerEvents="box-none">
                     {titleComponent ? (
                         titleComponent
                     ) : (
@@ -137,7 +137,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         minWidth: 60,
-        zIndex: 1,
+        zIndex: 10,
+        elevation: 10,
     },
     centerContainer: {
         flex: 1,

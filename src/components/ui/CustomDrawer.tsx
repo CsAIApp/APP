@@ -1,17 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
-import Animated, { 
-    useAnimatedStyle, 
-    withTiming, 
-    Easing 
-} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Palette, Typography } from '@/theme';
 import { BrandLogo } from './BrandLogo';
 
 const { width, height } = Dimensions.get('window');
-const DRAWER_WIDTH = 260;
+const DRAWER_WIDTH = width * 0.75;
 
 interface CustomDrawerProps {
     isOpen: boolean;
@@ -19,26 +15,6 @@ interface CustomDrawerProps {
 }
 
 export const CustomDrawer = ({ isOpen, onClose }: CustomDrawerProps) => {
-    
-    // transform: translateX(-100%) -> 0
-    const drawerStyle = useAnimatedStyle(() => {
-        return {
-            transform: [
-                { translateX: withTiming(isOpen ? 0 : -DRAWER_WIDTH, {
-                    duration: 350,
-                    easing: Easing.bezier(0.25, 0.46, 0.45, 0.94) // Exact spec
-                }) }
-            ],
-            opacity: withTiming(isOpen ? 1 : 0, { duration: 250 })
-        };
-    });
-
-    const backdropStyle = useAnimatedStyle(() => {
-        return {
-            opacity: withTiming(isOpen ? 1 : 0, { duration: 300 }),
-            pointerEvents: isOpen ? 'auto' : 'none'
-        };
-    });
 
     const menuItems = [
         { title: 'Ayarlar', icon: 'settings-outline' },
@@ -50,20 +26,21 @@ export const CustomDrawer = ({ isOpen, onClose }: CustomDrawerProps) => {
 
     return (
         <View style={[StyleSheet.absoluteFill, { pointerEvents: isOpen ? 'auto' : 'none', zIndex: 1000 }]}>
-            {/* Backdrop / Overlay */}
-            <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
-                <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose}>
+            <View style={[StyleSheet.absoluteFill, { opacity: isOpen ? 1 : 0 }]}>
+                <TouchableOpacity 
+                    style={StyleSheet.absoluteFill} 
+                    activeOpacity={1} 
+                    onPress={onClose}
+                >
                     <View style={[StyleSheet.absoluteFill, { backgroundColor: Palette.overlay }]} />
                 </TouchableOpacity>
-            </Animated.View>
+            </View>
 
-            {/* Drawer Surface */}
-            <Animated.View style={[styles.drawerContent, drawerStyle]}>
+            <View style={[styles.drawerContent, { transform: [{ translateX: isOpen ? 0 : -DRAWER_WIDTH }] }]}>
                 <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
                 
                 <View style={styles.contentPadded}>
                     <View style={styles.header}>
-                        <BrandLogo size="md" showText={false} />
                         <Text style={styles.brandTitle}>TeamLink</Text>
                     </View>
 
@@ -80,7 +57,7 @@ export const CustomDrawer = ({ isOpen, onClose }: CustomDrawerProps) => {
                     <View style={[styles.divider, { backgroundColor: 'rgba(239,68,68,0.2)' }]} />
                     <DrawerItem title="Çıkış Yap" icon="log-out-outline" isDestructive />
                 </View>
-            </Animated.View>
+            </View>
         </View>
     );
 };
@@ -120,7 +97,6 @@ const styles = StyleSheet.create({
     },
     brandTitle: {
         ...Typography.h2,
-        marginLeft: 12,
         color: Palette.orange,
         fontWeight: '800'
     },

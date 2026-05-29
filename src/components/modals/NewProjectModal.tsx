@@ -31,6 +31,8 @@ interface NewProjectModalProps {
         description: string;
         category: string;
         technologies: string[];
+        openPositions: string[];
+        duration: string;
     }) => void;
 }
 
@@ -50,6 +52,11 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
     const [category, setCategory] = useState('');
     const [techInput, setTechInput] = useState('');
     const [technologies, setTechnologies] = useState<string[]>([]);
+    
+    // New detailed fields
+    const [duration, setDuration] = useState('');
+    const [positionInput, setPositionInput] = useState('');
+    const [openPositions, setOpenPositions] = useState<string[]>([]);
 
     // Application settings states
     const [questionInput, setQuestionInput] = useState('');
@@ -66,6 +73,17 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
 
     const handleRemoveTech = (tech: string) => {
         setTechnologies(technologies.filter(t => t !== tech));
+    };
+
+    const handleAddPosition = () => {
+        if (positionInput.trim() && !openPositions.includes(positionInput.trim())) {
+            setOpenPositions([...openPositions, positionInput.trim()]);
+            setPositionInput('');
+        }
+    };
+
+    const handleRemovePosition = (pos: string) => {
+        setOpenPositions(openPositions.filter(p => p !== pos));
     };
 
     const handleAddQuestion = () => {
@@ -98,6 +116,8 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
             description: description.trim(),
             category,
             technologies,
+            openPositions,
+            duration,
         });
 
         // Reset form
@@ -105,6 +125,9 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
         setDescription('');
         setCategory('');
         setTechnologies([]);
+        setOpenPositions([]);
+        setDuration('');
+        setPositionInput('');
         setCandidateQuestions([]);
         setQuestionInput('');
         setUseExternalLink(false);
@@ -215,6 +238,48 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                             ))}
                         </View>
                     )}
+
+                    {/* Open Positions */}
+                    <Text style={styles.label}>ARANAN ROLLER (AÇIK POZİSYONLAR)</Text>
+                    <View style={styles.techInputRow}>
+                        <TextInput
+                            style={[styles.input, styles.techInput]}
+                            value={positionInput}
+                            onChangeText={setPositionInput}
+                            placeholder="Örn: Frontend, Backend, UI/UX Designer..."
+                            placeholderTextColor={Colors.text.muted}
+                            onSubmitEditing={handleAddPosition}
+                        />
+                        <TouchableOpacity style={styles.addButton} onPress={handleAddPosition}>
+                            <Ionicons name="add" size={24} color={Colors.powerOrange} />
+                        </TouchableOpacity>
+                    </View>
+
+                    {openPositions.length > 0 && (
+                        <View style={styles.techList}>
+                            {openPositions.map((pos, index) => (
+                                <TouchableOpacity
+                                    key={`pos-${index}`}
+                                    style={[styles.techBadge, { borderColor: Colors.powerOrange, backgroundColor: `${Colors.powerOrange}10` }]}
+                                    onPress={() => handleRemovePosition(pos)}
+                                >
+                                    <Text style={[styles.techBadgeText, { color: Colors.powerOrange }]}>{pos}</Text>
+                                    <Ionicons name="close" size={14} color={Colors.powerOrange} />
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    )}
+
+                    {/* Duration */}
+                    <Text style={styles.label}>TAHMİNİ PROJE SÜRESİ</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={duration}
+                        onChangeText={setDuration}
+                        placeholder="Örn: 3 Ay, 6 Ay, Belirsiz..."
+                        placeholderTextColor={Colors.text.muted}
+                        maxLength={50}
+                    />
 
                     {/* Application Settings */}
                     <Text style={styles.label}>BAŞVURU AYARLARI</Text>

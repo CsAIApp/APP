@@ -1,326 +1,554 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, Animated, Modal, TouchableWithoutFeedback } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Defs, Stop, Circle, LinearGradient } from 'react-native-svg';
-import Animated, { 
-    useSharedValue, 
-    useAnimatedStyle, 
-    withRepeat, 
-    withTiming, 
-    Easing,
-    withSpring 
-} from 'react-native-reanimated';
-import { GlassCard } from '@/components';
-import { Palette, Typography } from '@/theme';
+import { getColors } from '@/theme';
+import { useTheme } from '@/context';
+import { UserAvatar } from '@/components';
 
-// Rotating Avatar Ring Component
-const RotatingRing = ({ size = 100 }) => {
-    const spin = useSharedValue(0);
-    
-    useEffect(() => {
-        spin.value = withRepeat(
-            withTiming(360, { duration: 4000, easing: Easing.linear }), 
-            -1, false
-        );
-    }, []);
+const { width } = Dimensions.get('window');
 
-    const animatedStyle = useAnimatedStyle(() => ({
-        transform: [{ rotate: `${spin.value}deg` }]
-    }));
+const tabs = ['Hakkında', 'Oluşturulan', 'Katılım Sağlananlar'];
 
-    return (
-        <Animated.View style={[{ width: size, height: size, position: 'absolute' }, animatedStyle]}>
-            <Svg width={size} height={size}>
-                <Defs>
-                    <LinearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <Stop offset="0%" stopColor={Palette.orange} />
-                        <Stop offset="50%" stopColor={Palette.yellow} stopOpacity={0.8} />
-                        <Stop offset="100%" stopColor="transparent" />
-                    </LinearGradient>
-                </Defs>
-                <Circle 
-                    cx={size/2} cy={size/2} r={size/2 - 2} 
-                    stroke="url(#ringGrad)" strokeWidth="3" fill="none" 
-                    strokeDasharray={`${size * 1.5} ${size * 0.5}`} 
-                    strokeLinecap="round" 
-                />
-            </Svg>
-        </Animated.View>
-    );
-};
+const skills = [
+    { name: 'React', type: 'normal' },
+    { name: 'TypeScript', type: 'normal' },
+    { name: 'UI/UX Design', type: 'highlight' },
+    { name: 'Node.js', type: 'normal' },
+    { name: 'Tailwind CSS', type: 'normal' },
+];
 
-// Bento Grid Card wrapper with press spring
-const BentoCard = ({ children, style, flex, onPress }: any) => {
-    const [isPressed, setIsPressed] = useState(false);
-    const animatedStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: withSpring(isPressed ? 0.96 : 1, { damping: 15 }) }]
-    }));
+const mockProjects = [
+    {
+        id: '1',
+        category: 'YAZILIM',
+        title: 'Kampüs Sosyal Ağı',
+        description: 'Üniversite öğrencilerinin ders notu paylaştığı ve etkinlik düzenlediği bir platform projesi.',
+        likes: 24,
+        comments: 8,
+        avatars: ['https://i.pravatar.cc/100?img=1', 'https://i.pravatar.cc/100?img=2'],
+        extraAvatars: 2
+    },
+    {
+        id: '2',
+        category: 'TASARIM',
+        title: 'Modern Kütüphane UI',
+        description: 'Kütüphane otomasyon sistemleri için modern ve kullanıcı dostu arayüz tasarımı çalışması.',
+        likes: 156,
+        comments: 0,
+        avatars: ['https://i.pravatar.cc/100?img=3'],
+        extraAvatars: 1
+    }
+];
 
-    return (
-        <TouchableOpacity 
-            activeOpacity={1} 
-            onPressIn={() => setIsPressed(true)} 
-            onPressOut={() => setIsPressed(false)}
-            onPress={onPress}
-            style={[{ flex }, style]}
-        >
-            <Animated.View style={[{ flex: 1 }, animatedStyle]}>
-                <GlassCard style={{ flex: 1, padding: 16 }}>
-                    {children}
-                </GlassCard>
-            </Animated.View>
-        </TouchableOpacity>
-    );
-};
-
-export function ProfileScreen() {
+export function ProfileScreen({ navigation }: any) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+    const [activeTab, setActiveTab] = useState('Hakkında');
+    const [isPhotoModalVisible, setPhotoModalVisible] = useState(false);
     
-    return (
-        <View style={styles.container}>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Palette.canvas }]} />
-            
-            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-                <Text style={styles.headerTitle}>Kontrol Merkezi</Text>
-                <TouchableOpacity style={styles.settingsBtn}>
-                    <Ionicons name="settings-outline" size={24} color={Palette.textWhite} />
+    // Animation for header background
+    const scrollY = useRef(new Animated.Value(0)).current;
+    
+    const headerOpacity = scrollY.interpolate({
+        inputRange: [0, 100],
+        outputRange: [0, 1],
+        extrapolate: 'clamp',
+    });
+
+    const renderHeader = () => (
+        <View style={[styles.headerContainer, { height: insets.top + 60, paddingTop: insets.top }]}>
+            {/* Animated solid background */}
+            <Animated.View 
+                style={[
+                    StyleSheet.absoluteFill, 
+                    { backgroundColor: isDarkMode ? themeColors.background.secondary : '#004577', opacity: headerOpacity }
+                ]} 
+            />
+            <View style={styles.headerBtns}>
+                <TouchableOpacity onPress={() => navigation.push('Settings')} style={styles.iconBtn}>
+                    <Ionicons name="menu" size={26} color="#FFFFFF" />
                 </TouchableOpacity>
+                <Text style={styles.headerLogoText}>TEAMLINK</Text>
+                <View style={{ flexDirection: 'row', gap: 16 }}>
+                    <TouchableOpacity style={styles.iconBtn}>
+                        <Ionicons name="search" size={24} color="#FFFFFF" />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
+                        <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
+                    </TouchableOpacity>
+                </View>
             </View>
+        </View>
+    );
 
-            <ScrollView 
-                contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 100 }]}
-                showsVerticalScrollIndicator={false}
-            >
-                {/* Profile Header Block */}
-                <View style={styles.profileHeader}>
-                    <View style={styles.avatarContainer}>
-                        <RotatingRing size={96} />
-                        <View style={styles.avatarInner}>
-                            <Ionicons name="person" size={40} color={Palette.textBodyMuted} />
-                        </View>
-                    </View>
-                    <View style={styles.profileInfo}>
-                        <Text style={styles.nameText}>Funda Zeynep</Text>
-                        <Text style={styles.titleText}>Full-Stack Developer</Text>
-                    </View>
+    const renderProfileInfo = () => (
+        <View>
+            {/* Cover Photo */}
+            <TouchableOpacity activeOpacity={0.9} onPress={() => setPhotoModalVisible(true)}>
+                <Image 
+                    source={{ uri: 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=1000&auto=format&fit=crop' }} 
+                    style={[styles.coverPhoto, { height: insets.top + 140 }]} 
+                />
+            </TouchableOpacity>
+
+            <View style={styles.profileInfoWrapper}>
+                <View style={styles.avatarContainer}>
+                    <TouchableOpacity activeOpacity={0.9} onPress={() => setPhotoModalVisible(true)}>
+                        <UserAvatar source={undefined} name="Öğrenci Adı" size="2xl" style={[styles.avatarImg, { overflow: 'hidden' }]} />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.editAvatarBtn} onPress={() => setPhotoModalVisible(true)}>
+                        <Ionicons name="pencil" size={16} color="#FFFFFF" />
+                    </TouchableOpacity>
                 </View>
-
-                {/* Edit Profile CTA */}
-                <TouchableOpacity style={styles.editBtn}>
-                    <Text style={styles.editBtnText}>Profili Düzenle</Text>
-                </TouchableOpacity>
-
-                <Text style={styles.sectionTitle}>İstatistikler</Text>
-
-                {/* Bento Grid */}
-                <View style={styles.bentoGrid}>
-                    <View style={styles.bentoRow}>
-                        <BentoCard flex={1}>
-                            <View style={styles.bentoHeader}>
-                                <Ionicons name="checkmark-circle" size={20} color={Palette.orange} />
-                            </View>
-                            <Text style={styles.bentoValue}>12</Text>
-                            <Text style={styles.bentoLabel}>Tamamlanan</Text>
-                        </BentoCard>
-                        <View style={{ width: 12 }} />
-                        <BentoCard flex={1}>
-                            <View style={styles.bentoHeader}>
-                                <Ionicons name="shield-checkmark" size={20} color={Palette.yellow} />
-                            </View>
-                            <Text style={styles.bentoValue}>98</Text>
-                            <Text style={styles.bentoLabel}>Güven Puanı</Text>
-                        </BentoCard>
-                    </View>
-                    
-                    <View style={{ height: 12 }} />
-
-                    <View style={styles.bentoRow}>
-                        <BentoCard flex={2}>
-                            <View style={[styles.bentoHeader, { justifyContent: 'space-between', flexDirection: 'row', width: '100%' }]}>
-                                <Text style={styles.bentoLabel}>Aktif Başvurular</Text>
-                                <Ionicons name="arrow-forward" size={20} color={Palette.textBody} />
-                            </View>
-                            <Text style={styles.bentoValue}>3 Proje</Text>
-                            <View style={styles.timelineContainer}>
-                                <View style={styles.timelineDot} />
-                                <View style={styles.timelineLine} />
-                                <View style={styles.timelineDotPassive} />
-                            </View>
-                        </BentoCard>
-                        <View style={{ width: 12 }} />
-                        <BentoCard flex={1}>
-                            <View style={styles.bentoHeader}>
-                                <Ionicons name="star" size={20} color={Palette.orange} />
-                            </View>
-                            <Text style={[styles.bentoValue, { fontSize: 24 }]}>Pro</Text>
-                            <Text style={styles.bentoLabel}>Üyelik</Text>
-                        </BentoCard>
-                    </View>
-                </View>
-
-                <Text style={[styles.sectionTitle, { marginTop: 32 }]}>Yetenek & Beceriler</Text>
                 
-                {/* Draggable Mock List */}
-                <View style={styles.skillsList}>
-                    {['React Native', 'Figma', 'Node.js', 'UI/UX'].map((skill, index) => (
-                        <GlassCard key={index} style={styles.skillItem}>
-                            <Ionicons name="menu" size={20} color={Palette.textBodyMuted} />
-                            <Text style={styles.skillText}>{skill}</Text>
-                            <View style={styles.skillBadge}>
-                                <Text style={styles.skillBadgeText}>İleri</Text>
-                            </View>
-                        </GlassCard>
-                    ))}
-                    <Text style={styles.hintText}>Sıralamak için basılı tut ve sürükle</Text>
+                <Text style={[styles.nameText, { color: themeColors.text.primary }]}>Öğrenci Adı</Text>
+                <Text style={[styles.titleText, { color: themeColors.text.muted }]}>Yazılım Geliştirici | 3. Sınıf</Text>
+                
+                <View style={styles.socialLinks}>
+                    <TouchableOpacity style={styles.socialLinkBtn}>
+                        <Ionicons name="logo-github" size={16} color={themeColors.text.muted} />
+                        <Text style={[styles.socialLinkText, { color: themeColors.text.muted }]}>GitHub</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.socialLinkBtn}>
+                        <Ionicons name="logo-linkedin" size={16} color={themeColors.text.muted} />
+                        <Text style={[styles.socialLinkText, { color: themeColors.text.muted }]}>LinkedIn</Text>
+                    </TouchableOpacity>
                 </View>
 
-            </ScrollView>
+                <Text style={[styles.bioText, { color: themeColors.text.primary }]}>
+                    Full-stack web geliştirme ile ilgileniyorum. React ve Node.js ekosisteminde projeler üretmekten keyif alıyorum.
+                </Text>
+            </View>
+        </View>
+    );
+
+    const renderTabs = () => (
+        <View style={[styles.tabsContainer, { borderBottomColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+            {tabs.map(tab => {
+                const isActive = activeTab === tab;
+                return (
+                    <TouchableOpacity 
+                        key={tab} 
+                        style={[styles.tabBtn, isActive && { borderBottomColor: themeColors.text.primary }]}
+                        onPress={() => setActiveTab(tab)}
+                    >
+                        <Text style={[
+                            styles.tabText, 
+                            { color: isActive ? themeColors.text.primary : themeColors.text.muted },
+                            isActive && { fontFamily: 'DMSans-Medium' }
+                        ]}>
+                            {tab}
+                        </Text>
+                    </TouchableOpacity>
+                );
+            })}
+        </View>
+    );
+
+    const renderContent = () => {
+        if (activeTab === 'Hakkında') {
+            return (
+                <View style={styles.contentPadding}>
+                    <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Yetenekler</Text>
+                    <View style={styles.skillsContainer}>
+                        {skills.map(skill => (
+                            <View 
+                                key={skill.name} 
+                                style={[
+                                    styles.skillPill, 
+                                    { 
+                                        backgroundColor: skill.type === 'highlight' 
+                                            ? 'rgba(249, 115, 22, 0.1)' 
+                                            : (isDarkMode ? themeColors.background.primary : '#F1F5F9')
+                                    }
+                                ]}
+                            >
+                                <Text style={[
+                                    styles.skillText, 
+                                    { color: skill.type === 'highlight' ? '#EA580C' : themeColors.text.primary }
+                                ]}>
+                                    {skill.name}
+                                </Text>
+                            </View>
+                        ))}
+                    </View>
+
+                    <View style={styles.projectsHeader}>
+                        <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Projelerim</Text>
+                        <TouchableOpacity>
+                            <Text style={[styles.seeAllText, { color: themeColors.text.secondary }]}>Tümünü Gör {'>'}</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    {mockProjects.map(project => (
+                        <View key={project.id} style={[styles.projectCard, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+                            <View style={styles.projectCardHeader}>
+                                <View style={[styles.projectCatPill, { backgroundColor: project.category === 'TASARIM' ? 'rgba(249, 115, 22, 0.1)' : 'rgba(0, 102, 153, 0.1)' }]}>
+                                    <Text style={[styles.projectCatText, { color: project.category === 'TASARIM' ? '#EA580C' : '#006699' }]}>{project.category}</Text>
+                                </View>
+                                <TouchableOpacity>
+                                    <Ionicons name="ellipsis-vertical" size={20} color={themeColors.text.muted} />
+                                </TouchableOpacity>
+                            </View>
+                            
+                            <Text style={[styles.projectTitle, { color: themeColors.text.primary }]}>{project.title}</Text>
+                            <Text style={[styles.projectDesc, { color: themeColors.text.primary }]}>{project.description}</Text>
+                            
+                            <View style={styles.projectFooter}>
+                                <View style={styles.avatarGroup}>
+                                    {project.avatars.map((uri, idx) => (
+                                        <Image key={idx} source={{ uri }} style={[styles.miniAvatar, { borderColor: themeColors.background.primary, zIndex: 10 - idx }]} />
+                                    ))}
+                                    {project.extraAvatars > 0 && (
+                                        <View style={[styles.extraAvatar, { backgroundColor: isDarkMode ? themeColors.background.primary : '#E2E8F0', borderColor: themeColors.background.primary }]}>
+                                            <Text style={[styles.extraAvatarText, { color: themeColors.text.primary }]}>+{project.extraAvatars}</Text>
+                                        </View>
+                                    )}
+                                </View>
+                                <View style={styles.statsGroup}>
+                                    <View style={styles.statItem}>
+                                        <Ionicons name="heart-outline" size={16} color={themeColors.text.muted} />
+                                        <Text style={[styles.statText, { color: themeColors.text.muted }]}>{project.likes}</Text>
+                                    </View>
+                                    {project.comments > 0 && (
+                                        <View style={styles.statItem}>
+                                            <Ionicons name="chatbubble-outline" size={16} color={themeColors.text.muted} />
+                                            <Text style={[styles.statText, { color: themeColors.text.muted }]}>{project.comments}</Text>
+                                        </View>
+                                    )}
+                                </View>
+                            </View>
+                        </View>
+                    ))}
+                </View>
+            );
+        }
+        
+        return (
+            <View style={[styles.contentPadding, { alignItems: 'center', marginTop: 40 }]}>
+                <Text style={{ color: themeColors.text.muted }}>Henüz içerik yok.</Text>
+            </View>
+        );
+    };
+
+    const renderPhotoModal = () => (
+        <Modal visible={isPhotoModalVisible} transparent animationType="fade">
+            <TouchableWithoutFeedback onPress={() => setPhotoModalVisible(false)}>
+                <View style={styles.modalOverlay}>
+                    <TouchableWithoutFeedback>
+                        <View style={[styles.modalContent, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF' }]}>
+                            <View style={styles.modalHandle} />
+                            
+                            <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
+                                <Ionicons name="images-outline" size={24} color={themeColors.text.primary} />
+                                <Text style={[styles.modalOptionText, { color: themeColors.text.primary }]}>Fotoğraf Seç</Text>
+                            </TouchableOpacity>
+                            
+                            <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
+                                <Ionicons name="camera-outline" size={24} color={themeColors.text.primary} />
+                                <Text style={[styles.modalOptionText, { color: themeColors.text.primary }]}>Fotoğraf Çek</Text>
+                            </TouchableOpacity>
+                            
+                            <View style={[styles.modalDivider, { backgroundColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]} />
+                            
+                            <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
+                                <Ionicons name="trash-outline" size={24} color="#EF4444" />
+                                <Text style={[styles.modalOptionText, { color: '#EF4444' }]}>Fotoğrafı Kaldır</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </TouchableWithoutFeedback>
+                </View>
+            </TouchableWithoutFeedback>
+        </Modal>
+    );
+
+    return (
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+            {renderHeader()}
+            
+            <Animated.ScrollView 
+                showsVerticalScrollIndicator={false} 
+                contentContainerStyle={{ paddingBottom: 100 }}
+                onScroll={Animated.event(
+                    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+                    { useNativeDriver: true }
+                )}
+                scrollEventThrottle={16}
+            >
+                {renderProfileInfo()}
+                {renderTabs()}
+                {renderContent()}
+            </Animated.ScrollView>
+
+            {renderPhotoModal()}
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: Palette.canvas,
+    container: { flex: 1 },
+    headerContainer: {
+        position: 'absolute',
+        top: 0, left: 0, right: 0,
+        zIndex: 100,
+        justifyContent: 'center',
     },
-    header: {
+    headerBtns: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 24,
-        paddingBottom: 16,
+        paddingHorizontal: 16,
     },
-    headerTitle: {
-        ...Typography.h2,
+    iconBtn: { padding: 4 },
+    headerLogoText: {
+        fontFamily: 'Syne-Bold',
+        fontSize: 20,
+        color: '#FFFFFF',
+        letterSpacing: 0.5,
     },
-    settingsBtn: {
-        padding: 8,
-        backgroundColor: 'rgba(255,255,255,0.05)',
-        borderRadius: 20,
+    coverPhoto: {
+        width: '100%',
+        backgroundColor: '#004577', // fallback
     },
-    scrollContent: {
-        paddingHorizontal: 20,
-        paddingTop: 16,
-    },
-    profileHeader: {
-        flexDirection: 'row',
+    profileInfoWrapper: {
         alignItems: 'center',
-        marginBottom: 24,
+        marginTop: -50, // Pulls avatar up to overlap cover photo
+        paddingHorizontal: 24,
     },
     avatarContainer: {
-        width: 96,
-        height: 96,
+        position: 'relative',
+        marginBottom: 16,
+    },
+    avatarImg: {
+        width: 100, height: 100,
+        borderRadius: 50,
+        borderWidth: 4,
+        borderColor: '#FFFFFF',
+    },
+    editAvatarBtn: {
+        position: 'absolute',
+        bottom: 0, right: -4,
+        backgroundColor: '#F97316',
+        width: 32, height: 32,
+        borderRadius: 16,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    avatarInner: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        backgroundColor: 'rgba(255,255,255,0.05)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    profileInfo: {
-        marginLeft: 20,
-        flex: 1,
+        borderWidth: 3,
+        borderColor: '#FFFFFF',
     },
     nameText: {
-        ...Typography.h1,
+        fontFamily: 'Syne-Bold',
+        fontSize: 22,
         marginBottom: 4,
     },
     titleText: {
-        ...Typography.h3,
-        color: Palette.textBodyMuted,
-    },
-    editBtn: {
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
-        borderRadius: 24,
-        paddingVertical: 12,
-        alignItems: 'center',
-        marginBottom: 32,
-    },
-    editBtnText: {
-        ...Typography.body,
-        fontWeight: '600',
-    },
-    sectionTitle: {
-        ...Typography.h3,
-        marginBottom: 16,
-    },
-    bentoGrid: {
-        width: '100%',
-    },
-    bentoRow: {
-        flexDirection: 'row',
-        width: '100%',
-    },
-    bentoHeader: {
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
         marginBottom: 12,
     },
-    bentoValue: {
-        ...Typography.display,
-        fontSize: 32,
-        marginBottom: 4,
+    socialLinks: {
+        flexDirection: 'row',
+        gap: 16,
+        marginBottom: 16,
     },
-    bentoLabel: {
-        ...Typography.caption,
-        color: Palette.textBodyMuted,
-    },
-    timelineContainer: {
+    socialLinkBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: 12,
+        gap: 6,
     },
-    timelineDot: {
-        width: 8,
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: Palette.orange,
+    socialLinkText: {
+        fontFamily: 'DMSans-Medium',
+        fontSize: 13,
     },
-    timelineDotPassive: {
-        width: 8,
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: 'rgba(255,255,255,0.1)',
+    bioText: {
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
+        textAlign: 'center',
+        lineHeight: 22,
+        marginBottom: 24,
     },
-    timelineLine: {
-        width: 24,
-        height: 2,
-        backgroundColor: Palette.orange,
-        marginHorizontal: 4,
-    },
-    skillsList: {
-        gap: 12,
-    },
-    skillItem: {
+    tabsContainer: {
         flexDirection: 'row',
+        borderBottomWidth: 1,
+    },
+    tabBtn: {
+        flex: 1,
         alignItems: 'center',
-        padding: 16,
         paddingVertical: 12,
+        borderBottomWidth: 2,
+        borderBottomColor: 'transparent',
+    },
+    tabText: {
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
+    },
+    contentPadding: {
+        padding: 24,
+    },
+    sectionTitle: {
+        fontFamily: 'Syne-Bold',
+        fontSize: 16,
+        marginBottom: 12,
+    },
+    skillsContainer: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 32,
+    },
+    skillPill: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8,
     },
     skillText: {
-        ...Typography.body,
-        marginLeft: 12,
-        flex: 1,
+        fontFamily: 'DMSans-Medium',
+        fontSize: 13,
     },
-    skillBadge: {
-        backgroundColor: 'rgba(249,115,22,0.15)',
+    projectsHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    seeAllText: {
+        fontFamily: 'DMSans-Medium',
+        fontSize: 13,
+    },
+    projectCard: {
+        borderRadius: 16,
+        borderWidth: 1,
+        padding: 20,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.03,
+        shadowRadius: 8,
+        elevation: 2,
+    },
+    projectCardHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    projectCatPill: {
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 12,
     },
-    skillBadgeText: {
-        ...Typography.micro,
-        color: Palette.orange,
+    projectCatText: {
+        fontFamily: 'Syne-Bold',
+        fontSize: 10,
+        letterSpacing: 0.5,
     },
-    hintText: {
-        ...Typography.caption,
-        textAlign: 'center',
-        marginTop: 12,
-        color: Palette.textBodyMuted,
+    projectTitle: {
+        fontFamily: 'Syne-Bold',
+        fontSize: 18,
+        marginBottom: 8,
+    },
+    projectDesc: {
+        fontFamily: 'DMSans-Regular',
+        fontSize: 14,
+        lineHeight: 20,
+        marginBottom: 16,
+    },
+    projectFooter: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    avatarGroup: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    miniAvatar: {
+        width: 28, height: 28,
+        borderRadius: 14,
+        borderWidth: 2,
+        marginLeft: -8,
+    },
+    extraAvatar: {
+        width: 28, height: 28,
+        borderRadius: 14,
+        borderWidth: 2,
+        marginLeft: -8,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    extraAvatarText: {
+        fontSize: 10,
+        fontWeight: 'bold',
+    },
+    statsGroup: {
+        flexDirection: 'row',
+        gap: 16,
+    },
+    statItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    statText: {
+        fontFamily: 'DMSans-Regular',
+        fontSize: 13,
+    },
+    fab: {
+        position: 'absolute',
+        bottom: 100, right: 20,
+        elevation: 8,
+        shadowColor: '#F97316',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+    },
+    fabInner: {
+        width: 56, height: 56,
+        borderRadius: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 24,
+    },
+    modalContent: {
+        width: '100%',
+        borderRadius: 20,
+        padding: 24,
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+        elevation: 10,
+    },
+    modalHandle: {
+        width: 40,
+        height: 4,
+        backgroundColor: '#CBD5E1',
+        borderRadius: 2,
+        marginBottom: 24,
+    },
+    modalOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: '100%',
+        paddingVertical: 16,
+    },
+    modalOptionText: {
+        fontFamily: 'DMSans-Medium',
+        fontSize: 16,
+        marginLeft: 16,
+    },
+    modalDivider: {
+        width: '100%',
+        height: 1,
+        marginVertical: 8,
     }
 });

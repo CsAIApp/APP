@@ -14,9 +14,11 @@ import {
     ScrollView,
     Pressable,
     Platform,
+    Alert,
+    TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
     Header,
@@ -24,39 +26,13 @@ import {
     Badge,
     UserAvatar,
     GradientButton,
+    ApplicationModal,
+    ContactBottomSheet,
 } from '@/components';
 import { Colors, getColors, Typography, Spacing, BorderRadius, Shadows } from '@/theme';
-import { useTheme } from '@/context';
+import { useTheme, useGlobalState, useToast } from '@/context';
 
-// Mock proje verisi
-const mockProjectDetail = {
-    id: '1',
-    title: 'Kampüs Etkinlik Ağı',
-    description: 'Üniversite öğrencileri için kampüste düzenlenen etkinlikleri keşfetme, katılma ve organize etme platformu. React Native ile mobil uygulama geliştiriyoruz.',
-    category: 'mobil',
-    technologies: ['React Native', 'TypeScript', 'Firebase', 'Node.js', 'Figma'],
-    owner: {
-        name: 'Elif Yıldırım',
-        avatar: 'https://i.pravatar.cc/150?img=5',
-        role: 'Proje Yöneticisi',
-        university: 'Koç Üniversitesi',
-    },
-    members: [
-        { name: 'Ahmet', avatar: 'https://i.pravatar.cc/150?img=12' },
-        { name: 'Zeynep', avatar: 'https://i.pravatar.cc/150?img=9' },
-    ],
-    requirements: [
-        'React Native deneyimi',
-        'UI/UX tasarım bilgisi',
-        'Takım çalışmasına yatkınlık',
-    ],
-    openPositions: ['Frontend Developer', 'UI Designer'],
-    duration: '3 Ay',
-    isRemote: true,
-    applicationsCount: 12,
-    postedAt: '2 gün önce',
-    status: 'open' as const,
-};
+// Fallback mock removed
 
 interface ProjectDetailScreenProps {
     projectId: string;
@@ -72,15 +48,32 @@ export function ProjectDetailScreen({
     onApply,
     onContact,
     onShare,
-}: ProjectDetailScreenProps) {
+    navigation,
+}: any) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
+    const { state, setState } = useGlobalState();
+    const { showToast } = useToast();
     const [isLiked, setIsLiked] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
+    const [isApplyModalVisible, setIsApplyModalVisible] = useState(false);
+    const [isContactModalVisible, setIsContactModalVisible] = useState(false);
 
-    const project = mockProjectDetail;
+    const project = state.projects.find(p => p.id === projectId);
+    
+    if (!project) {
+        return (
+            <View style={[styles.container, { backgroundColor: themeColors.background.primary, justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: themeColors.text.primary }}>Proje bulunamadı.</Text>
+            </View>
+        );
+    }
+
+    const isOwner = state.user?.id === project.ownerId;
+    const isMember = project.members.some(m => m.id === state.user?.id);
+    const isAdmin = isOwner || (project.admins && project.admins.includes(state.user?.id || ''));
 
     // Light mode için farklı gradient
     const headerGradient = isDarkMode
@@ -119,40 +112,47 @@ export function ProjectDetailScreen({
                 <View style={styles.projectHeader}>
                     <Badge
                         label={project.category.toUpperCase()}
-                        variant="premium"
-                        size="md"
+                        variant="default"
                     />
-                    <Text style={[styles.title, { color: themeColors.text.primary }]}>{project.title}</Text>
+                    <Text style={[styles.title, { color: themeColors.text.primary }]}>{project.name}</Text>
                     <View style={styles.metaRow}>
-                        {project.isRemote && (
-                            <View style={styles.metaItem}>
-                                <Ionicons name="globe-outline" size={18} color={Colors.powerCyan} />
-                                <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{t('remote')}</Text>
-                            </View>
-                        )}
                         <View style={styles.metaItem}>
                             <Ionicons name="time-outline" size={18} color={Colors.powerGold} />
-                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.duration}</Text>
+                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>Proje Ekibi: {project.teamSize} Kişi</Text>
                         </View>
                         <View style={styles.metaItem}>
                             <Ionicons name="people-outline" size={18} color={Colors.powerOrange} />
-                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.applicationsCount} {t('applications')}</Text>
+                            <Text style={[styles.metaText, { color: themeColors.text.secondary }]}>{project.roles.length} Açık Rol</Text>
                         </View>
                     </View>
                 </View>
 
-                {/* Description */}
-                <View style={styles.section}>
+                {project.isPrivate && !isAdmin && !isMember ? (
+                    <View style={[styles.section, { alignItems: 'center', marginTop: 40 }]}>
+                        <Ionicons name="lock-closed-outline" size={64} color={themeColors.text.muted} style={{ marginBottom: 16 }} />
+                        <Text style={{ color: themeColors.text.primary, fontSize: 18, fontFamily: 'Syne-Bold', marginBottom: 8 }}>Bu Proje Gizlidir</Text>
+                        <Text style={{ color: themeColors.text.muted, textAlign: 'center' }}>Proje detayları, kadro ve açıklamalar proje sahibi tarafından gizlenmiştir.</Text>
+                    </View>
+                ) : (
+                    <>
+                        {/* Description */}
+                        <View style={styles.section}>
                     <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.description')}</Text>
                     <Text style={[styles.description, { color: themeColors.text.secondary }]}>{project.description}</Text>
+                    
+                    <TouchableOpacity style={[styles.githubBtn, { borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0', backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF' }]} onPress={() => {}}>
+                        <FontAwesome5 name="github" size={20} color={themeColors.text.primary} />
+                        <Text style={[styles.githubBtnText, { color: themeColors.text.primary }]}>GitHub Reposunu İncele</Text>
+                        <Ionicons name="open-outline" size={16} color={themeColors.text.muted} style={{ marginLeft: 'auto' }} />
+                    </TouchableOpacity>
                 </View>
 
                 {/* Technologies */}
                 <View style={styles.section}>
                     <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.technologies')}</Text>
                     <View style={styles.techGrid}>
-                        {project.technologies.map((tech, index) => (
-                            <Badge key={index} label={tech} variant="skill" size="md" />
+                        {project.stack?.map((tech: string, index: number) => (
+                            <Badge key={index} label={tech} variant="outline" />
                         ))}
                     </View>
                 </View>
@@ -160,57 +160,48 @@ export function ProjectDetailScreen({
                 {/* Open Positions */}
                 <View style={styles.section}>
                     <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.openPositions')}</Text>
-                    {project.openPositions.map((position, index) => (
+                    {project.roles?.map((role: any, index: number) => (
                         <GlassCard
                             key={index}
                             style={styles.positionCard}
-                            variant="accent"
                             padding="md"
                         >
                             <View style={styles.positionRow}>
                                 <Ionicons name="briefcase-outline" size={20} color={Colors.powerOrange} />
-                                <Text style={[styles.positionText, { color: themeColors.text.primary }]}>{position}</Text>
+                                <Text style={[styles.positionText, { color: themeColors.text.primary }]}>{role.title} ({role.level})</Text>
                                 <Ionicons name="chevron-forward" size={20} color={themeColors.text.muted} />
                             </View>
                         </GlassCard>
                     ))}
                 </View>
 
-                {/* Requirements */}
-                <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.requirements')}</Text>
-                    {project.requirements.map((req, index) => (
-                        <View key={index} style={styles.requirementRow}>
-                            <Ionicons name="checkmark-circle" size={20} color={Colors.semantic.success} />
-                            <Text style={[styles.requirementText, { color: themeColors.text.secondary }]}>{req}</Text>
-                        </View>
-                    ))}
-                </View>
-
                 {/* Project Owner */}
                 <View style={styles.section}>
                     <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.projectOwner')}</Text>
-                    <GlassCard padding="lg" variant="light">
+                    <GlassCard padding="lg">
                         <View style={styles.ownerRow}>
-                            <UserAvatar
-                                source={project.owner.avatar}
-                                name={project.owner.name}
-                                size="lg"
-                                showStatus
-                                status="online"
-                            />
-                            <View style={styles.ownerInfo}>
-                                <Text style={[styles.ownerName, { color: themeColors.text.primary }]}>{project.owner.name}</Text>
-                                <Text style={[styles.ownerRole, { color: themeColors.text.secondary }]}>{project.owner.role}</Text>
-                                <Text style={[styles.ownerUniversity, { color: themeColors.text.muted }]}>{project.owner.university}</Text>
-                            </View>
-                            <Pressable
-                                onPress={onContact}
-                                style={[styles.contactButton, { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.border }]}
-                                {...webEvents}
-                            >
-                                <Ionicons name="chatbubble-outline" size={22} color={Colors.powerOrange} />
-                            </Pressable>
+                            <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                                <UserAvatar
+                                    source={undefined}
+                                    name={project.ownerName}
+                                    size="lg"
+                                    showStatus
+                                    status="online"
+                                />
+                                <View style={styles.ownerInfo}>
+                                    <Text style={[styles.ownerName, { color: themeColors.text.primary }]}>{project.ownerName}</Text>
+                                    <Text style={[styles.ownerRole, { color: themeColors.text.secondary }]}>Proje Sahibi</Text>
+                                </View>
+                            </TouchableOpacity>
+                            {!isOwner && (
+                                <Pressable
+                                    onPress={() => setIsContactModalVisible(true)}
+                                    style={[styles.contactButton, { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.border }]}
+                                    {...webEvents}
+                                >
+                                    <Ionicons name="chatbubble-outline" size={22} color={Colors.powerOrange} />
+                                </Pressable>
+                            )}
                         </View>
                     </GlassCard>
                 </View>
@@ -219,19 +210,42 @@ export function ProjectDetailScreen({
                 {project.members.length > 0 && (
                     <View style={styles.section}>
                         <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{t('projectDetail.currentTeam')}</Text>
-                        <View style={styles.membersGrid}>
-                            {project.members.map((member, index) => (
-                                <View key={index} style={styles.memberItem}>
-                                    <UserAvatar source={member.avatar} name={member.name} size="md" />
-                                    <Text style={[styles.memberName, { color: themeColors.text.secondary }]}>{member.name}</Text>
-                                </View>
-                            ))}
+                        <View style={{ gap: 16 }}>
+                            {project.members.map((member, index) => {
+                                const isMemberAdmin = project.admins?.includes(member.id) || member.id === project.ownerId;
+                                return (
+                                    <View key={index} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} onPress={() => navigation.navigate('Profile')}>
+                                            <UserAvatar source={undefined} name={member.name} size="md" />
+                                            <View>
+                                                <Text style={[styles.memberName, { color: themeColors.text.secondary }]}>{member.name}</Text>
+                                                <Text style={[styles.memberName, { color: themeColors.text.muted, fontSize: 11 }]}>{member.role} {isMemberAdmin ? ' (Admin)' : ''}</Text>
+                                            </View>
+                                        </TouchableOpacity>
+                                        {isOwner && member.id !== project.ownerId && !isMemberAdmin && (
+                                            <TouchableOpacity 
+                                                onPress={() => {
+                                                    showToast(`${member.name} admin yapıldı`, 'success');
+                                                    setState({
+                                                        projects: state.projects.map(p => p.id === project.id ? { ...p, admins: [...(p.admins || []), member.id] } : p)
+                                                    });
+                                                }}
+                                                style={{ backgroundColor: 'rgba(34,197,94,0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
+                                            >
+                                                <Text style={{ color: '#22C55E', fontSize: 12, fontWeight: 'bold' }}>Admin Yap</Text>
+                                            </TouchableOpacity>
+                                        )}
+                                    </View>
+                                );
+                            })}
                         </View>
                     </View>
                 )}
+                </>
+                )}
             </ScrollView>
 
-            {/* Fixed Apply Button */}
+            {/* Fixed Action Button */}
             <View style={[
                 styles.applyContainer,
                 {
@@ -240,13 +254,47 @@ export function ProjectDetailScreen({
                     borderTopColor: themeColors.glass.border,
                 }
             ]}>
-                <GradientButton
-                    title={t('projectDetail.applyButton')}
-                    icon="send"
-                    onPress={onApply}
-                    size="xl"
-                />
+                <View style={{ flex: 1 }}>
+                    {isAdmin ? (
+                        <GradientButton
+                            title="Başvuruları İncele"
+                            icon="people-outline"
+                            onPress={() => navigation.navigate('ApplicantList', { projectId: project.id })}
+                            size="xl"
+                        />
+                    ) : isMember ? (
+                        <GradientButton
+                            title="Proje Odasına Git"
+                            icon="chatbubbles-outline"
+                            onPress={() => onContact()}
+                            size="xl"
+                        />
+                    ) : (
+                        <GradientButton
+                            title="Hemen Başvur"
+                            icon="flash"
+                            onPress={() => setIsApplyModalVisible(true)}
+                            size="xl"
+                        />
+                    )}
+                </View>
             </View>
+
+            <ApplicationModal 
+                visible={isApplyModalVisible} 
+                onClose={() => setIsApplyModalVisible(false)} 
+                projectTitle={project.name}
+                roles={project.roles.map(r => r.title)}
+                externalLink={project.externalLink}
+            />
+            <ContactBottomSheet 
+                visible={isContactModalVisible} 
+                onClose={() => setIsContactModalVisible(false)} 
+                ownerEmail={`${project.ownerName.toLowerCase().replace(' ', '')}@example.com`}
+                onDirectMessage={() => {
+                    onContact();
+                }}
+            />
         </View>
     );
 }
@@ -369,5 +417,36 @@ const styles = StyleSheet.create({
         paddingTop: Spacing.lg,
         borderTopWidth: 2,
         ...Shadows.lg,
+        flexDirection: 'row',
+        gap: Spacing.md,
+    },
+    externalApplyBtn: {
+        flex: 1,
+        height: 56,
+        borderRadius: BorderRadius.xl,
+        borderWidth: 1.5,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        gap: Spacing.sm,
+        backgroundColor: 'rgba(249, 115, 22, 0.05)',
+    },
+    externalApplyText: {
+        fontFamily: 'DMSans-Bold',
+        fontSize: 15,
+        letterSpacing: 0.2,
+    },
+    githubBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 16,
+        borderRadius: 16,
+        borderWidth: 1,
+        marginTop: 20,
+    },
+    githubBtnText: {
+        fontFamily: 'Syne-Bold',
+        fontSize: 14,
+        marginLeft: 12,
     },
 });

@@ -1,220 +1,148 @@
 import React, { useState } from 'react';
-import {
-    View,
-    TextInput,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
-    TextInputProps,
-    ViewStyle,
-    StyleProp,
-    Platform
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Tokens } from '@/theme';
+import { View, TextInput, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import Svg, { Path, Rect, Circle } from 'react-native-svg';
+import { Tokens } from '@/theme/Tokens';
+import { useTheme } from '@/context';
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-interface InputProps extends Omit<TextInputProps, 'style'> {
+interface InputProps {
     label?: string;
+    placeholder?: string;
+    type?: 'email' | 'password' | 'text';
+    value: string;
+    onChangeText: (text: string) => void;
     error?: string;
     hint?: string;
-    leftIcon?: IconName;
-    rightIcon?: IconName;
-    onRightIconPress?: () => void;
-    containerStyle?: StyleProp<ViewStyle>;
-    size?: 'sm' | 'md' | 'lg';
+    leftIcon?: string;
+    secureTextEntry?: boolean;
+    keyboardType?: any;
+    autoCapitalize?: any;
 }
 
-export function Input({
-    label,
-    error,
-    hint,
-    leftIcon,
-    rightIcon,
-    onRightIconPress,
-    containerStyle,
-    size = 'md',
-    secureTextEntry,
-    ...props
-}: InputProps) {
+export function Input({ label, placeholder, type = 'text', value, onChangeText, error, hint, secureTextEntry, keyboardType, autoCapitalize }: InputProps) {
     const [isFocused, setIsFocused] = useState(false);
-    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const isPassword = type === 'password' || secureTextEntry;
 
-    // Form alanı standartı: Her input height:52px, font-size:16px (iOS zoom engellemek için 16px minimum)
-    const heights = {
-        sm: 44,
-        md: 52,
-        lg: 60,
+    // Theme awareness
+    let isDark = true;
+    try {
+        const theme = useTheme();
+        isDark = theme.isDarkMode;
+    } catch {
+        isDark = true;
+    }
+
+    // Dynamic colors
+    const wrapperBg = isDark ? 'rgba(255,255,255,0.05)' : '#F8FAFC';
+    const wrapperBorder = isDark ? 'rgba(255,255,255,0.10)' : '#E2E8F0';
+    const labelColor = isDark ? Tokens.text.body : '#475569';
+    const inputColor = isDark ? Tokens.text.primary : '#0F172A';
+    const placeholderColor = isDark ? Tokens.text.muted : '#94A3B8';
+    const hintColor = isDark ? Tokens.text.muted : '#94A3B8';
+    const iconColor = isFocused ? Tokens.accent.orange : (isDark ? 'rgba(241,245,249,0.35)' : '#94A3B8');
+    const eyeColor = isDark ? 'rgba(241,245,249,0.30)' : '#94A3B8';
+
+    const renderIcon = () => {
+        if (type === 'email') {
+            return (
+                <Svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={iconColor} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                    <Rect x="1.5" y="4" width="17" height="13" rx="2" />
+                    <Path d="M1.5 6.5l8.5 5.5 8.5-5.5" />
+                </Svg>
+            );
+        }
+        if (type === 'password' || secureTextEntry) {
+            return (
+                <Svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={iconColor} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                    <Rect x="3" y="9" width="14" height="10" rx="2" />
+                    <Path d="M6 9V6a4 4 0 018 0v3" />
+                    <Circle cx="10" cy="14" r="1.2" fill={iconColor} stroke="none" />
+                </Svg>
+            );
+        }
+        return null;
     };
 
-    const isPassword = secureTextEntry !== undefined;
-    const showPassword = isPassword && isPasswordVisible;
-
     return (
-        <View style={[styles.container, containerStyle]}>
-            {label && (
-                <Text style={styles.label}>{label}</Text>
-            )}
-
-            <View
-                style={[
-                    styles.inputContainer,
-                    { minHeight: heights[size] }, // Prevent collapsing
-                    isFocused && styles.inputFocused,
-                    error && styles.inputError,
-                ]}
-            >
-                {/* Sol İkon (Tıklanabilir değil, bu yüzden pointerEvents none yapılarak inputu asla kapatmaması garantilendi) */}
-                {leftIcon && (
-                    <View style={styles.leftIconContainer} pointerEvents="none">
-                        <Ionicons
-                            name={leftIcon}
-                            size={20}
-                            color={isFocused ? Tokens.accent.orange : Tokens.text.muted}
-                        />
-                    </View>
-                )}
-
-                {/* Ana Input alanı */}
+        <View style={styles.container}>
+            {label && <Text style={[styles.label, { color: labelColor }]}>{label}</Text>}
+            <View style={[
+                styles.inputWrapper, 
+                { backgroundColor: wrapperBg, borderColor: wrapperBorder },
+                isFocused && styles.inputFocused, 
+                error && styles.errorWrapper
+            ]}>
+                <View style={styles.leftIcon}>{renderIcon()}</View>
                 <TextInput
-                    style={[
-                        styles.input,
-                        // Paddingler ikon durumuna göre ayarlandı, inputun hit-box'u kapsayıcıyla birebir aynı.
-                        { paddingLeft: leftIcon ? 8 : 16 },
-                        { paddingRight: (rightIcon || isPassword) ? 8 : 16 },
-                    ]}
-                    placeholderTextColor={Tokens.text.muted}
+                    style={[styles.input, { color: inputColor }]}
+                    placeholder={placeholder}
+                    placeholderTextColor={placeholderColor}
+                    secureTextEntry={isPassword && !showPassword}
+                    keyboardType={keyboardType || (type === 'email' ? 'email-address' : 'default')}
+                    autoCapitalize={autoCapitalize || 'none'}
+                    autoCorrect={false}
+                    value={value}
+                    onChangeText={onChangeText}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
-                    secureTextEntry={isPassword && !showPassword}
-                    // React Native'de hit kilitlenmesini önleyen proplar:
-                    autoCapitalize={props.autoCapitalize || "none"}
-                    autoCorrect={false}
-                    pointerEvents="auto"
-                    {...props}
                 />
-
-                {/* Şifre Göster/Gizle İkonu */}
                 {isPassword && (
-                    <TouchableOpacity
-                        style={styles.rightIconContainer}
-                        onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} // Tıklama alanı genişletildi
+                    <TouchableOpacity 
+                        style={styles.rightIcon} 
+                        onPress={() => setShowPassword(!showPassword)}
                     >
-                        <Ionicons
-                            name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                            size={20}
-                            color={Tokens.text.muted}
-                        />
-                    </TouchableOpacity>
-                )}
-
-                {/* Özel Sağ İkon */}
-                {rightIcon && !isPassword && (
-                    <TouchableOpacity
-                        style={styles.rightIconContainer}
-                        onPress={onRightIconPress}
-                        disabled={!onRightIconPress}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} // Tıklama alanı genişletildi
-                    >
-                        <Ionicons
-                            name={rightIcon}
-                            size={20}
-                            color={Tokens.text.muted}
-                        />
+                        <Svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={eyeColor} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                            {showPassword ? (
+                                <Path d="M2.5 10s3-5.5 7.5-5.5S17.5 10 17.5 10s-3 5.5-7.5 5.5S2.5 10 2.5 10z M1 1l18 18 M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+                            ) : (
+                                <Path d="M2.5 10s3-5.5 7.5-5.5S17.5 10 17.5 10s-3 5.5-7.5 5.5S2.5 10 2.5 10z M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+                            )}
+                        </Svg>
                     </TouchableOpacity>
                 )}
             </View>
-
-            {(error || hint) && (
-                <Text style={[styles.helperText, error && styles.errorText]}>
-                    {error || hint}
-                </Text>
-            )}
+            {hint && <Text style={{ fontFamily: 'DMSans-Regular', fontSize: 12, color: hintColor, marginTop: 4, marginLeft: 4 }}>{hint}</Text>}
         </View>
     );
 }
 
-// Arama input'u
-export function SearchInput({
-    placeholder = 'Ara...',
-    onChangeText,
-    value,
-    ...props
-}: Omit<InputProps, 'leftIcon'>) {
-    return (
-        <Input
-            leftIcon="search-outline"
-            placeholder={placeholder}
-            onChangeText={onChangeText}
-            value={value}
-            size="md"
-            autoCapitalize="none"
-            autoCorrect={false}
-            {...props}
-        />
-    );
-}
-
 const styles = StyleSheet.create({
-    container: {
-        width: '100%',
-        zIndex: 1, // Ensure input stays above backgrounds
-        elevation: 1,
-    },
+    container: { marginBottom: 16, zIndex: 1 },
     label: {
         fontFamily: 'DMSans-Medium',
         fontSize: 12,
-        color: Tokens.text.body,
         marginBottom: 8,
         marginLeft: 4,
         letterSpacing: 0.5,
     },
-    inputContainer: {
+    inputWrapper: {
         flexDirection: 'row',
-        alignItems: 'stretch', // Inputun tüm dikey alanı kaplamasını zorlar
-        borderRadius: Tokens.r.md,
-        backgroundColor: Tokens.bg.surface3,
-        borderWidth: 0.5,
-        borderColor: Tokens.border.white,
+        alignItems: 'center',
+        height: 52,
+        borderWidth: 1,
+        borderRadius: 14,
     },
     inputFocused: {
-        borderColor: Tokens.border.glow,
-        backgroundColor: Tokens.bg.surface2,
-        ...Tokens.shadow.glowOrange,
+        borderColor: Tokens.accent.orange,
     },
-    inputError: {
+    errorWrapper: {
         borderColor: Tokens.accent.red,
     },
-    input: {
-        flex: 1, // Kalan tüm genişliği alır
-        fontFamily: 'DMSans-Regular',
-        fontSize: 16, // iOS Zoom prevention rule
-        color: Tokens.text.primary,
-        paddingVertical: Platform.OS === 'ios' ? 16 : 14, // Ayarlanmış 52px uyumlu dikey padding
-    },
-    leftIconContainer: {
+    leftIcon: {
         paddingLeft: 16,
-        justifyContent: 'center', // İkonu dikey merkezle
+        paddingRight: 12,
     },
-    rightIconContainer: {
-        paddingRight: 16,
-        paddingLeft: 8,
-        justifyContent: 'center', // İkonu dikey merkezle
-        zIndex: 2, // Touchable on top of input area
-        elevation: 2,
-    },
-    helperText: {
+    input: {
+        flex: 1,
+        height: '100%',
         fontFamily: 'DMSans-Regular',
-        fontSize: 12,
-        color: Tokens.text.muted,
-        marginTop: 6,
-        marginLeft: 4,
+        fontSize: 16,
+        paddingRight: 16
     },
-    errorText: {
-        color: Tokens.accent.red,
-    },
+    rightIcon: {
+        paddingRight: 16,
+        paddingLeft: 12,
+        height: '100%',
+        justifyContent: 'center',
+    }
 });

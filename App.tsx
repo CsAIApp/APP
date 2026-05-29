@@ -11,7 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppNavigator } from './src/navigation/AppNavigator';
-import { ThemeProvider, useTheme } from './src/context';
+import { ThemeProvider, useTheme, GlobalStateProvider, ToastProvider } from './src/context';
 import { getColors } from './src/theme';
 import * as Font from 'expo-font';
 import { Syne_700Bold } from '@expo-google-fonts/syne';
@@ -73,7 +73,11 @@ export default function App() {
         <GestureHandlerRootView style={styles.container} onLayout={onLayoutRootView}>
             <SafeAreaProvider>
                 <ThemeProvider>
-                    <AppContent />
+                    <GlobalStateProvider>
+                        <ToastProvider>
+                            <AppContent />
+                        </ToastProvider>
+                    </GlobalStateProvider>
                 </ThemeProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>

@@ -1,62 +1,24 @@
 import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Polygon, Line, Circle, Text as SvgText, Defs, RadialGradient as SvgRadialGradient, Stop } from 'react-native-svg';
-import Animated, { 
-    useSharedValue, 
-    useAnimatedProps, 
-    withSpring, 
-    withRepeat, 
-    withTiming, 
-    Easing 
-} from 'react-native-reanimated';
-import { Palette } from '../../theme';
-
-const AnimatedPolygon = Animated.createAnimatedComponent(Polygon);
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+import { Palette, getColors } from '../../theme';
+import { useTheme } from '../../context';
 
 interface Props {
-    stats: [number, number, number, number, number]; // 0-100 values for [Tech, Design, Marketing, Comm, Lead]
+    stats: [number, number, number, number, number]; // 0-100 values
     size?: number;
+    labels?: string[];
 }
 
-const labels = ['Teknik', 'Tasarım', 'Pazarlama', 'İletişim', 'Liderlik'];
+const DEFAULT_LABELS = ['Teknik', 'Tasarım', 'Pazarlama', 'İletişim', 'Liderlik'];
 
-export const RadarChart = ({ stats, size = 280 }: Props) => {
+export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props) => {
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
     const center = size / 2;
-    const radius = size * 0.35; // 35% of container size
+    const radius = size * 0.28; // 28% of container size to leave space for labels
     const angleStep = (Math.PI * 2) / 5;
-
-    // Pulse animation
-    const pulseValue = useSharedValue(0);
-
-    // Enter animation values
-    const animatedStats = [
-        useSharedValue(0),
-        useSharedValue(0),
-        useSharedValue(0),
-        useSharedValue(0),
-        useSharedValue(0),
-    ];
-
-    useEffect(() => {
-        // Continuous pulse rotation/glow
-        pulseValue.value = withRepeat(
-            withTiming(1, { duration: 3000, easing: Easing.inOut(Easing.ease) }),
-            -1,
-            true
-        );
-
-        // Animate stats in
-        stats.forEach((val, i) => {
-            animatedStats[i].value = withSpring(val, { damping: 12, stiffness: 90 });
-        });
-    }, [stats]);
-
-    const circleAnimatedProps = useAnimatedProps(() => {
-        return {
-            opacity: pulseValue.value
-        };
-    });
 
     // Calculate generic points for background grid
     const getGridPoints = (scale: number) => {
@@ -69,16 +31,17 @@ export const RadarChart = ({ stats, size = 280 }: Props) => {
         return points.trim();
     };
 
-    const animatedProps = useAnimatedProps(() => {
+    // Calculate points for data polygon
+    const getDataPoints = () => {
         let points = '';
         for (let i = 0; i < 5; i++) {
-            const scale = animatedStats[i].value / 100;
+            const scale = stats[i] / 100;
             const x = center + radius * scale * Math.cos(i * angleStep - Math.PI / 2);
             const y = center + radius * scale * Math.sin(i * angleStep - Math.PI / 2);
             points += `${x},${y} `;
         }
-        return { points: points.trim() };
-    });
+        return points.trim();
+    };
 
     return (
         <View style={[styles.container, { width: size, height: size }]}>
@@ -94,13 +57,13 @@ export const RadarChart = ({ stats, size = 280 }: Props) => {
                     </SvgRadialGradient>
                 </Defs>
 
-                {/* Animated Pulsing Background */}
-                <AnimatedCircle 
+                {/* Static Background instead of Animated Pulsing */}
+                <Circle 
                     cx={center} 
                     cy={center} 
                     r={radius * 1.2} 
                     fill="url(#pulseGrad)" 
-                    animatedProps={circleAnimatedProps} 
+                    opacity={0.5} 
                 />
 
                 {/* Grid Background */}
@@ -132,31 +95,59 @@ export const RadarChart = ({ stats, size = 280 }: Props) => {
                 })}
 
                 {/* Data Polygon */}
-                <AnimatedPolygon 
-                    animatedProps={animatedProps} 
+                <Polygon 
+                    points={getDataPoints()} 
                     fill="url(#polyGrad)"
                     stroke={Palette.orange}
                     strokeWidth="2"
                     strokeLinejoin="round"
                 />
 
+                {/* Data Polygon Points */}
+                {[0, 1, 2, 3, 4].map((i) => {
+                    const scale = stats[i] / 100;
+                    const x = center + radius * scale * Math.cos(i * angleStep - Math.PI / 2);
+                    const y = center + radius * scale * Math.sin(i * angleStep - Math.PI / 2);
+                    return (
+                        <Circle 
+                            key={`point-${i}`} 
+                            cx={x} 
+                            cy={y} 
+                            r="4" 
+                            fill="#FFFFFF" 
+                            stroke={Palette.orange} 
+                            strokeWidth="2" 
+                        />
+                    );
+                })}
+
                 {/* Labels */}
                 {[0, 1, 2, 3, 4].map((i) => {
-                    const labelRadius = radius * 1.35;
-                    const x = center + labelRadius * Math.cos(i * angleStep - Math.PI / 2);
-                    const y = center + labelRadius * Math.sin(i * angleStep - Math.PI / 2);
+                    const x = center + (radius * 1.3) * Math.cos(i * angleStep - Math.PI / 2);
+                    const y = center + (radius * 1.3) * Math.sin(i * angleStep - Math.PI / 2);
+                    
+                    // Simple text alignment
+                    let anchor = "middle";
+                    if (i === 1 || i === 2) anchor = "start";
+                    if (i === 3 || i === 4) anchor = "end";
+
+                    // Prevent long labels from breaking layout by abbreviating or breaking
+                    let labelText = labels[i] || '';
+                    if (labelText.length > 15) {
+                        labelText = labelText.substring(0, 12) + '...';
+                    }
+
                     return (
                         <SvgText
                             key={`label-${i}`}
                             x={x}
-                            y={y}
-                            fill={Palette.textBodyMuted}
-                            fontSize="10"
-                            fontWeight="600"
-                            textAnchor="middle"
-                            alignmentBaseline="middle"
+                            y={y + 4} // slight vertical adjust
+                            fill={themeColors.text.primary}
+                            fontSize="11"
+                            fontFamily="DMSans-Medium"
+                            textAnchor={anchor as any}
                         >
-                            {labels[i]}
+                            {labelText}
                         </SvgText>
                     );
                 })}

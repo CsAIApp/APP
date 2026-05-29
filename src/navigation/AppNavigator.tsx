@@ -22,14 +22,19 @@ import { LoginOptionsScreen } from '@/screens/auth/LoginOptionsScreen';
 import { LoginScreen } from '@/screens/auth/LoginScreen';
 import { RegisterScreen } from '@/screens/auth/RegisterScreen';
 import { WelcomeScreen } from '@/screens/auth/WelcomeScreen';
+import { SplashScreen } from '@/screens/auth/SplashScreen';
 import { MatchScreen } from '@/screens/match/MatchScreen';
 import { ExploreScreen } from '@/screens/explore/ExploreScreen';
 import { NotificationsScreen } from '@/screens/notifications/NotificationsScreen';
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
+import { EditProfileScreen } from '@/screens/profile/EditProfileScreen';
+import { EmptyStateScreen } from '@/screens/shared/EmptyStateScreen';
 import { MessagesScreen } from '@/screens/messages/MessagesScreen';
 import { ChatScreen } from '@/screens/messages/ChatScreen';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen';
 import { ProjectDetailScreen } from '@/screens/project/ProjectDetailScreen';
+import { CreateProjectScreen } from '@/screens/project/CreateProjectScreen';
+import { ApplicantListScreen } from '@/screens/project/ApplicantListScreen';
 
 // Stack & Tab types
 export type RootStackParamList = {
@@ -39,9 +44,14 @@ export type RootStackParamList = {
     Chat: { conversationId: string; userName: string; userAvatar?: string; isOnline?: boolean };
     Settings: undefined;
     ProjectDetail: { projectId: string };
+    EditProfile: undefined;
+    EmptyState: { title?: string; message?: string; icon?: string };
+    CreateProject: undefined;
+    ApplicantList: { projectId: string };
 };
 
 export type AuthStackParamList = {
+    Splash: undefined;
     Welcome: undefined;
     Onboarding: undefined;
     LoginOptions: undefined;
@@ -64,11 +74,13 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 function AuthNavigator() {
     return (
         <AuthStack.Navigator
+            initialRouteName="Splash"
             screenOptions={{
                 headerShown: false,
                 animation: 'slide_from_right',
             }}
         >
+            <AuthStack.Screen name="Splash" component={SplashWrapper} options={{ animation: 'fade' }} />
             <AuthStack.Screen name="Welcome" component={WelcomeWrapper} />
             <AuthStack.Screen name="Onboarding" component={OnboardingWrapper} />
             <AuthStack.Screen name="LoginOptions" component={LoginOptionsWrapper} />
@@ -96,16 +108,15 @@ function MainTabNavigator() {
 
 // Screen Wrappers with navigation
 function WelcomeWrapper({ navigation }: any) {
-    return <WelcomeScreen onFinish={() => navigation.replace('Onboarding')} />;
+    return <WelcomeScreen onFinish={() => navigation.navigate('LoginOptions')} />;
+}
+
+function SplashWrapper({ navigation }: any) {
+    return <SplashScreen onFinish={() => navigation.replace('Onboarding')} />;
 }
 
 function OnboardingWrapper({ navigation }: any) {
-    return (
-        <OnboardingScreen
-            onGetStarted={() => navigation.navigate('LoginOptions')}
-            onLogin={() => navigation.replace('Main')}
-        />
-    );
+    return <OnboardingScreen navigation={navigation} />;
 }
 
 function LoginOptionsWrapper({ navigation }: any) {
@@ -116,6 +127,7 @@ function LoginOptionsWrapper({ navigation }: any) {
             onLinkedIn={() => console.log('LinkedIn')}
             onApple={() => console.log('Apple')}
             onGoogle={() => console.log('Google')}
+            onGitHub={() => console.log('GitHub')}
             onTerms={() => console.log('Terms')}
             onPrivacy={() => console.log('Privacy')}
         />
@@ -132,6 +144,7 @@ function LoginWrapper({ navigation }: any) {
             onGoogle={() => console.log('Google')}
             onLinkedIn={() => console.log('LinkedIn')}
             onApple={() => console.log('Apple')}
+            onGitHub={() => console.log('GitHub')}
         />
     );
 }
@@ -150,13 +163,14 @@ function RegisterWrapper({ navigation }: any) {
 
 function MatchWrapper({ navigation }: any) {
     return (
-        <MatchScreen />
+        <MatchScreen navigation={navigation} />
     );
 }
 
 function ExploreWrapper({ navigation }: any) {
     return (
         <ExploreScreen
+            navigation={navigation}
             onProjectPress={(project: any) => navigation.navigate('ProjectDetail', { projectId: project.id })}
             onFilterPress={() => Alert.alert('Filtreler', 'Kategori, teknoloji ve süre filtrelerini seçin')}
             onSearchSubmit={(query: string) => Alert.alert('Arama', `"${query}" için ${Math.floor(Math.random() * 20) + 5} sonuç bulundu`)}
@@ -169,13 +183,28 @@ function NotificationsWrapper({ navigation }: any) {
         <NotificationsScreen
             onNotificationPress={(notif) => Alert.alert('Bildirim', `Bildirim #${notif.id} açıldı`)}
             onMarkAllRead={() => Alert.alert('Başarılı', 'Tüm bildirimler okundu olarak işaretlendi')}
+            onBack={() => navigation.goBack()}
+            onContactOwner={(projectId, ownerName) => 
+                navigation.navigate('Chat', { 
+                    conversationId: 'new', 
+                    userName: ownerName, 
+                    isOnline: true 
+                })
+            }
+            onSimilarProjects={(category, technologies) => 
+                navigation.navigate('EmptyState', { 
+                    title: 'Benzer Projeler', 
+                    message: `${category} kategorisindeki projeler aranıyor...`, 
+                    icon: 'search-outline' 
+                })
+            }
         />
     );
 }
 
 function ProfileWrapper({ navigation }: any) {
     return (
-        <ProfileScreen />
+        <ProfileScreen navigation={navigation} />
     );
 }
 
@@ -197,7 +226,7 @@ function MessagesWrapper({ navigation }: any) {
 }
 
 function ChatWrapper({ route, navigation }: any) {
-    const { userName, userAvatar, isOnline, conversationId } = route.params;
+    const { userName, userAvatar, isOnline, conversationId } = route?.params || {};
     return (
         <ChatScreen
             conversationId={conversationId}
@@ -227,7 +256,7 @@ function SettingsWrapper({ navigation }: any) {
 }
 
 function ProjectDetailWrapper({ route, navigation }: any) {
-    const { projectId } = route.params;
+    const { projectId } = route?.params || {};
     return (
         <ProjectDetailScreen
             projectId={projectId}
@@ -237,6 +266,22 @@ function ProjectDetailWrapper({ route, navigation }: any) {
             onShare={() => Alert.alert('Paylaş', 'Proje linki kopyalandı!')}
         />
     );
+}
+
+function CreateProjectWrapper({ navigation }: any) {
+    return <CreateProjectScreen navigation={navigation} />;
+}
+
+function ApplicantListWrapper({ route, navigation }: any) {
+    return <ApplicantListScreen route={route} navigation={navigation} />;
+}
+
+function EditProfileWrapper({ navigation }: any) {
+    return <EditProfileScreen navigation={navigation} />;
+}
+
+function EmptyStateWrapper({ route, navigation }: any) {
+    return <EmptyStateScreen route={route} navigation={navigation} />;
 }
 
 // Root Navigator
@@ -260,6 +305,10 @@ export function AppNavigator() {
                 <RootStack.Screen name="Chat" component={ChatWrapper} />
                 <RootStack.Screen name="Settings" component={SettingsWrapper} />
                 <RootStack.Screen name="ProjectDetail" component={ProjectDetailWrapper} />
+                <RootStack.Screen name="CreateProject" component={CreateProjectWrapper} />
+                <RootStack.Screen name="EditProfile" component={EditProfileWrapper} />
+                <RootStack.Screen name="EmptyState" component={EmptyStateWrapper} />
+                <RootStack.Screen name="ApplicantList" component={ApplicantListWrapper} />
             </RootStack.Navigator>
         </NavigationContainer>
     );

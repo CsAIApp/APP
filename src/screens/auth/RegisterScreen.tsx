@@ -5,15 +5,14 @@ import {
     Text,
     StyleSheet,
     TouchableOpacity,
-    ScrollView,
-    KeyboardAvoidingView,
-    Platform,
 } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { Header, Input } from '@/components';
 import { GlassButton } from '@/components/ui/GlassButton';
-import { Tokens } from '@/theme';
+import { useTheme } from '@/context';
+import { getColors } from '@/theme';
 
 interface RegisterScreenProps {
     onBack: () => void;
@@ -32,12 +31,26 @@ export function RegisterScreen({
 }: RegisterScreenProps) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [university, setUniversity] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+    // Dynamic colors based on theme
+    const bg = isDarkMode ? '#02050C' : '#FFFFFF';
+    const textPrimary = isDarkMode ? '#F1F5F9' : '#0F172A';
+    const textMuted = isDarkMode ? 'rgba(241,245,249,0.50)' : '#64748B';
+    const dividerBg = isDarkMode ? 'rgba(255,255,255,0.08)' : '#E2E8F0';
+    const dividerTextColor = isDarkMode ? 'rgba(241,245,249,0.30)' : '#94A3B8';
+    const socialBg = isDarkMode ? 'rgba(255,255,255,0.04)' : '#F8FAFC';
+    const socialBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : '#E2E8F0';
+    const socialIcon = isDarkMode ? '#F1F5F9' : '#334155';
+    const checkboxBg = isDarkMode ? 'rgba(255,255,255,0.06)' : '#F8FAFC';
+    const checkboxBorder = isDarkMode ? 'rgba(255,255,255,0.15)' : '#CBD5E1';
 
     const isFormValid = name && email && password && university && acceptedTerms;
 
@@ -52,10 +65,7 @@ export function RegisterScreen({
     };
 
     return (
-        <View style={styles.container}>
-            {/* 1. LAYER: KÜRESEL ARKA PLAN */}
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Tokens.bg.canvas, zIndex: -1 }]} pointerEvents="none" />
-
+        <View style={[styles.container, { backgroundColor: bg }]}>
             <Header
                 title="Aramıza Katıl!"
                 showBack
@@ -63,22 +73,19 @@ export function RegisterScreen({
                 transparent
             />
 
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={styles.keyboardView}
-            >
+            <View style={styles.keyboardView}>
                 <ScrollView
                     contentContainerStyle={[
                         styles.scrollContent,
                         { paddingBottom: insets.bottom + 48 },
                     ]}
                     showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="always"
+                    keyboardShouldPersistTaps="handled"
                 >
                     {/* Welcome Text */}
                     <View style={styles.welcomeSection}>
-                        <Text style={styles.title}>Birlikte İnşa Edelim</Text>
-                        <Text style={styles.subtitle}>
+                        <Text style={[styles.title, { color: textPrimary }]}>Birlikte İnşa Edelim</Text>
+                        <Text style={[styles.subtitle, { color: textMuted }]}>
                             Öğrenci veya profesyonel, ihtiyacın olan vizyona sahip insanları burada bulacaksın.
                         </Text>
                     </View>
@@ -96,14 +103,13 @@ export function RegisterScreen({
 
                         <Input
                             label="E-POSTA"
-                            placeholder="mail@universite.edu.tr"
+                            placeholder="ornek@mail.com"
                             leftIcon="mail-outline"
                             keyboardType="email-address"
                             autoCapitalize="none"
-                            autoComplete="email"
                             value={email}
                             onChangeText={setEmail}
-                            hint="Okul e-postanızı kullanmanız faydalı olabilir."
+                            hint="Herhangi bir e-posta adresinizi kullanabilirsiniz."
                         />
 
                         <Input
@@ -130,12 +136,16 @@ export function RegisterScreen({
                             onPress={() => setAcceptedTerms(!acceptedTerms)}
                             activeOpacity={0.7}
                         >
-                            <View style={[styles.checkbox, acceptedTerms && styles.checkboxChecked]}>
+                            <View style={[
+                                styles.checkbox, 
+                                { backgroundColor: checkboxBg, borderColor: checkboxBorder },
+                                acceptedTerms && styles.checkboxChecked
+                            ]}>
                                 {acceptedTerms && (
                                     <Ionicons name="checkmark" size={14} color="#FFF" />
                                 )}
                             </View>
-                            <Text style={styles.termsText}>
+                            <Text style={[styles.termsText, { color: textMuted }]}>
                                 <Text style={styles.termsLink} onPress={onTerms}>Kullanım Koşulları</Text>
                                 {' '}ve{' '}
                                 <Text style={styles.termsLink} onPress={onPrivacy}>Gizlilik Politikasını</Text>
@@ -144,23 +154,44 @@ export function RegisterScreen({
                         </TouchableOpacity>
 
                         <GlassButton
-                            title="KAYIT OL"
+                            title="E-POSTA İLE KAYIT OL"
                             onPress={handleRegister}
-                            icon="flash"
+                            icon="mail-outline"
                             variant="primary"
                             style={styles.registerButton}
                         />
+
+                        <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 24 }}>
+                            <View style={{ flex: 1, height: 1, backgroundColor: dividerBg }} />
+                            <Text style={{ fontFamily: 'DMSans-Medium', fontSize: 10, color: dividerTextColor, paddingHorizontal: 16, letterSpacing: 1 }}>VEYA ŞUNLARLA DEVAM ET</Text>
+                            <View style={{ flex: 1, height: 1, backgroundColor: dividerBg }} />
+                        </View>
+
+                        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
+                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
+                                <FontAwesome5 name="github" size={24} color={socialIcon} />
+                            </TouchableOpacity>
+                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
+                                <FontAwesome5 name="google" size={22} color={socialIcon} />
+                            </TouchableOpacity>
+                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
+                                <FontAwesome5 name="linkedin" size={24} color={socialIcon} />
+                            </TouchableOpacity>
+                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
+                                <FontAwesome5 name="apple" size={26} color={socialIcon} />
+                            </TouchableOpacity>
+                        </View>
                     </View>
 
                     {/* Login Link */}
                     <View style={styles.loginContainer}>
-                        <Text style={styles.loginText}>Zaten bir hesabın var mı?</Text>
+                        <Text style={[styles.loginText, { color: textMuted }]}>Zaten bir hesabın var mı?</Text>
                         <TouchableOpacity onPress={onLogin}>
                             <Text style={styles.loginLink}>Giriş Yap</Text>
                         </TouchableOpacity>
                     </View>
                 </ScrollView>
-            </KeyboardAvoidingView>
+            </View>
         </View>
     );
 }
@@ -184,13 +215,11 @@ const styles = StyleSheet.create({
         fontFamily: 'Syne-Bold',
         fontSize: 32,
         fontWeight: '800',
-        color: Tokens.text.primary,
         marginBottom: 8,
     },
     subtitle: {
         fontFamily: 'DMSans-Regular',
         fontSize: 16,
-        color: Tokens.text.muted,
         lineHeight: 24,
     },
     form: {
@@ -206,28 +235,24 @@ const styles = StyleSheet.create({
     checkbox: {
         width: 22,
         height: 22,
-        borderRadius: Tokens.r.sm,
+        borderRadius: 6,
         borderWidth: 1,
-        borderColor: Tokens.border.white,
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 2,
-        backgroundColor: Tokens.bg.surface3,
     },
     checkboxChecked: {
-        backgroundColor: Tokens.accent.orange,
-        borderColor: Tokens.accent.orange,
-        ...Tokens.shadow.glowOrange,
+        backgroundColor: '#F97316',
+        borderColor: '#F97316',
     },
     termsText: {
         flex: 1,
         fontFamily: 'DMSans-Regular',
         fontSize: 14,
-        color: Tokens.text.muted,
         lineHeight: 22,
     },
     termsLink: {
-        color: Tokens.accent.orange,
+        color: '#F97316',
         fontWeight: '600',
     },
     loginContainer: {
@@ -240,20 +265,15 @@ const styles = StyleSheet.create({
     loginText: {
         fontFamily: 'DMSans-Regular',
         fontSize: 14,
-        color: Tokens.text.muted,
     },
     loginLink: {
         fontFamily: 'DMSans-Medium',
         fontSize: 14,
-        color: Tokens.accent.orange,
+        color: '#F97316',
         fontWeight: '700',
         textDecorationLine: 'underline',
-        textDecorationColor: Tokens.accent.orangeDim,
     },
     registerButton: {
         marginTop: 16,
-        ...Tokens.shadow.glowOrange,
-        shadowOpacity: 0.8,
-        elevation: 10,
     }
 });

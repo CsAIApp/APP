@@ -1,8 +1,11 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Palette, Typography } from '@/theme';
+import { Typography } from '@/theme';
+import { useTheme } from '@/context';
+import { getColors } from '@/theme/colors';
+import { CreateGroupRoomModal } from '@/components/modals/CreateGroupRoomModal';
 
 interface MessagesScreenProps {
     onBack: () => void;
@@ -25,16 +28,25 @@ const mockChats = [
 
 export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: MessagesScreenProps) {
     const insets = useSafeAreaInsets();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+
+    const [isGroupModalVisible, setIsGroupModalVisible] = useState(false);
+
+    const handleCreateRoom = (roomName: string, selectedUsers: string[]) => {
+        Alert.alert('Başarılı', `${roomName} adlı oda ${selectedUsers.length} kişiyle oluşturuldu.`);
+        // Normalde state update
+    };
 
     const renderHeader = () => (
         <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-            <Text style={styles.headerTitle}>Mesajlar</Text>
+            <Text style={[styles.headerTitle, { color: themeColors.text.primary }]}>Mesajlar</Text>
             <View style={styles.headerActions}>
-                <TouchableOpacity style={styles.iconBtn}>
-                    <Ionicons name="search-outline" size={24} color={Palette.textWhite} />
+                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }]}>
+                    <Ionicons name="search-outline" size={24} color={themeColors.text.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.iconBtn} onPress={onNewMessage}>
-                    <Ionicons name="create-outline" size={24} color={Palette.orange} />
+                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }]} onPress={onNewMessage}>
+                    <Ionicons name="create-outline" size={24} color="#F97316" />
                 </TouchableOpacity>
             </View>
         </View>
@@ -42,14 +54,24 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
 
     const renderProjectRooms = () => (
         <View style={styles.projectsSection}>
-            <Text style={styles.sectionTitle}>Aktif Odalar</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, marginBottom: 16 }}>
+                <Text style={[styles.sectionTitle, { color: themeColors.text.muted, marginBottom: 0, paddingHorizontal: 0, marginRight: 8 }]}>Aktif Odalar</Text>
+                <TouchableOpacity 
+                    onPress={() => setIsGroupModalVisible(true)}
+                    style={{
+                        width: 20, height: 20, borderRadius: 10, backgroundColor: '#22C55E', alignItems: 'center', justifyContent: 'center'
+                    }}
+                >
+                    <Ionicons name="add" size={16} color="#FFFFFF" />
+                </TouchableOpacity>
+            </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.projectsScroll}>
                 {mockProjects.map(project => (
                     <TouchableOpacity key={project.id} style={styles.projectRoomBtn}>
                         <View style={styles.projectRoomAvatar}>
-                            <Ionicons name="people" size={24} color={Palette.orange} />
+                            <Ionicons name="people" size={24} color="#F97316" />
                         </View>
-                        <Text style={styles.projectRoomTitle} numberOfLines={1}>{project.title}</Text>
+                        <Text style={[styles.projectRoomTitle, { color: themeColors.text.secondary }]} numberOfLines={1}>{project.title}</Text>
                     </TouchableOpacity>
                 ))}
             </ScrollView>
@@ -63,18 +85,18 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
             activeOpacity={0.7}
         >
             <View style={styles.avatarContainer}>
-                <View style={styles.avatar}>
-                    <Ionicons name="person" size={20} color={Palette.textBodyMuted} />
+                <View style={[styles.avatar, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#E2E8F0' }]}>
+                    <Ionicons name="person" size={20} color={themeColors.text.muted} />
                 </View>
-                {item.isOnline && <View style={styles.onlineIndicator} />}
+                {item.isOnline && <View style={[styles.onlineIndicator, { borderColor: themeColors.background.primary }]} />}
             </View>
 
             <View style={styles.chatContent}>
                 <View style={styles.chatHeader}>
-                    <Text style={[styles.chatName, item.isUnread && styles.chatNameUnread]}>{item.name}</Text>
-                    <Text style={[styles.chatTime, item.isUnread && styles.chatTimeUnread]}>{item.time}</Text>
+                    <Text style={[styles.chatName, { color: themeColors.text.primary }, item.isUnread && styles.chatNameUnread]}>{item.name}</Text>
+                    <Text style={[styles.chatTime, { color: themeColors.text.muted }, item.isUnread && styles.chatTimeUnread]}>{item.time}</Text>
                 </View>
-                <Text style={[styles.chatMessage, item.isUnread && styles.chatMessageUnread]} numberOfLines={1}>
+                <Text style={[styles.chatMessage, { color: themeColors.text.muted }, item.isUnread && [styles.chatMessageUnread, { color: themeColors.text.primary }]]} numberOfLines={1}>
                     {item.message}
                 </Text>
             </View>
@@ -84,9 +106,7 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
     );
 
     return (
-        <View style={styles.container}>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Palette.canvas }]} />
-            
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             {renderHeader()}
             
             {renderProjectRooms()}
@@ -97,7 +117,13 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
                 renderItem={renderChatItem}
                 contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
                 showsVerticalScrollIndicator={false}
-                ItemSeparatorComponent={() => <View style={{ height: 8 }} />} // Borderless spec setup
+                ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+            />
+
+            <CreateGroupRoomModal 
+                visible={isGroupModalVisible}
+                onClose={() => setIsGroupModalVisible(false)}
+                onCreateRoom={handleCreateRoom}
             />
         </View>
     );
@@ -106,7 +132,6 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Palette.canvas,
     },
     header: {
         flexDirection: 'row',
@@ -126,7 +151,6 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.05)',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -135,9 +159,6 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         ...Typography.h3,
-        color: Palette.textBodyMuted,
-        paddingHorizontal: 24,
-        marginBottom: 16,
     },
     projectsScroll: {
         paddingHorizontal: 24,
@@ -160,7 +181,6 @@ const styles = StyleSheet.create({
     },
     projectRoomTitle: {
         ...Typography.caption,
-        color: Palette.textBody,
         textAlign: 'center',
     },
     chatItem: {
@@ -176,7 +196,6 @@ const styles = StyleSheet.create({
         width: 56,
         height: 56,
         borderRadius: 28,
-        backgroundColor: Palette.surface,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -189,7 +208,6 @@ const styles = StyleSheet.create({
         borderRadius: 7,
         backgroundColor: '#10B981',
         borderWidth: 2,
-        borderColor: Palette.canvas,
     },
     chatContent: {
         flex: 1,
@@ -203,34 +221,29 @@ const styles = StyleSheet.create({
     chatName: {
         ...Typography.bodyLarge,
         fontWeight: '600',
-        color: Palette.textBody,
     },
     chatNameUnread: {
-        color: Palette.textWhite,
         fontWeight: '800',
     },
     chatTime: {
         ...Typography.caption,
-        color: Palette.textBodyMuted,
     },
     chatTimeUnread: {
-        color: Palette.orange,
+        color: '#F97316',
         fontWeight: '600',
     },
     chatMessage: {
         ...Typography.body,
-        color: Palette.textBodyMuted,
     },
     chatMessageUnread: {
-        color: Palette.textBody,
         fontWeight: '600',
     },
     unreadDotGlow: {
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: Palette.orange,
-        shadowColor: Palette.orange,
+        backgroundColor: '#F97316',
+        shadowColor: '#F97316',
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 0.8,
         shadowRadius: 8,

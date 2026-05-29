@@ -206,10 +206,10 @@ export function ProjectCard({
                 {/* Technologies */}
                 <View style={styles.techRow}>
                     {technologies.slice(0, 3).map((tech, index) => (
-                        <Badge key={index} label={tech} size="sm" variant="skill" />
+                        <Badge key={index} label={tech} variant="skill" />
                     ))}
                     {technologies.length > 3 && (
-                        <Badge label={`+${technologies.length - 3}`} size="sm" variant="outline" />
+                        <Badge label={`+${technologies.length - 3}`} variant="outline" />
                     )}
                 </View>
 

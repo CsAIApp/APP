@@ -27,40 +27,8 @@ import {
 } from '@/components';
 import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
 
-const mockMessages: Array<Message | { type: 'date'; date: string }> = [
-    { type: 'date', date: 'BUGÜN' },
-    {
-        id: '1',
-        text: 'Merhaba! Mühendislik projesi için ekip arkadaşı arıyordun, hala güncel mi?',
-        timestamp: '14:20',
-        isOwn: false,
-    },
-    {
-        id: '2',
-        text: 'Evet, kesinlikle! Özellikle veri analitiği kısmında desteğe ihtiyacımız var.',
-        timestamp: '14:22',
-        isOwn: true,
-        isRead: true,
-    },
-    {
-        id: '3',
-        text: 'Geçmişte yaptığım benzer bir projeyi şuradan inceleyebilirsin:',
-        timestamp: '14:25',
-        isOwn: false,
-        attachment: {
-            type: 'file',
-            name: 'Data_Analysis_Final.pdf',
-            size: '2.4 MB',
-        },
-    },
-    {
-        id: '4',
-        text: 'Harika görünüyor! Detayları konuşmak için yarın kütüphanede buluşalım mı?',
-        timestamp: '14:28',
-        isOwn: true,
-        isRead: true,
-    },
-];
+import { getColors } from '@/theme';
+import { useGlobalState, useTheme } from '@/context';
 
 interface ChatScreenProps {
     conversationId: string;
@@ -75,6 +43,7 @@ interface ChatScreenProps {
 }
 
 export function ChatScreen({
+    conversationId,
     userName,
     userAvatar,
     isOnline,
@@ -86,12 +55,51 @@ export function ChatScreen({
 }: ChatScreenProps) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
+    const { isDarkMode } = useTheme();
+    const themeColors = getColors(isDarkMode);
+    const { state, setState } = useGlobalState();
     const [message, setMessage] = useState('');
     const flatListRef = useRef<FlatList>(null);
 
+    const thread = state.messages.find(m => m.id === conversationId);
+    
+    // Group messages with date separators (simple mock logic for dates)
+    const formattedMessages: Array<Message | { type: 'date'; date: string }> = [
+        { type: 'date', date: 'BUGÜN' }
+    ];
+
+    if (thread) {
+        thread.messages.forEach(msg => {
+            formattedMessages.push({
+                id: msg.id,
+                text: msg.text,
+                timestamp: new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                isOwn: msg.senderId === state.user?.id,
+                isRead: msg.status === 'read'
+            });
+        });
+    }
+
     const handleSend = () => {
         if (message.trim()) {
-            onSendMessage(message.trim());
+            if (onSendMessage) {
+                onSendMessage(message.trim());
+            } else {
+                // If not explicitly handled by wrapper, append locally to global state
+                if (thread && state.user) {
+                    const newMsg = {
+                        id: `m${Date.now()}`,
+                        senderId: state.user.id,
+                        text: message.trim(),
+                        time: Date.now(),
+                        status: 'sent' as const
+                    };
+                    const updatedThreads = state.messages.map(t => 
+                        t.id === thread.id ? { ...t, messages: [...t.messages, newMsg] } : t
+                    );
+                    setState({ messages: updatedThreads });
+                }
+            }
             setMessage('');
         }
     };
@@ -104,7 +112,7 @@ export function ChatScreen({
     };
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             {/* Header */}
             <Header
                 showBack
@@ -123,8 +131,8 @@ export function ChatScreen({
                             status={isOnline ? 'online' : 'offline'}
                         />
                         <View style={styles.headerInfo}>
-                            <Text style={styles.headerName}>{userName}</Text>
-                            <Text style={styles.headerStatus}>
+                            <Text style={[styles.headerName, { color: themeColors.text.primary }]}>{userName}</Text>
+                            <Text style={[styles.headerStatus, { color: themeColors.text.secondary }]}>
                                 {isOnline ? t('chat.online') : t('chat.lastSeen')}
                             </Text>
                         </View>
@@ -140,7 +148,7 @@ export function ChatScreen({
                 {/* Messages */}
                 <FlatList
                     ref={flatListRef}
-                    data={mockMessages}
+                    data={formattedMessages}
                     keyExtractor={(item, index) => ('id' in item ? item.id : `date-${index}`)}
                     renderItem={renderItem}
                     contentContainerStyle={styles.messagesList}
@@ -150,20 +158,20 @@ export function ChatScreen({
                 />
 
                 {/* Input */}
-                <View style={[styles.inputContainer, { paddingBottom: insets.bottom + Spacing.sm }]}>
+                <View style={[styles.inputContainer, { paddingBottom: insets.bottom + Spacing.sm, backgroundColor: themeColors.background.primary, borderTopColor: themeColors.glass.border }]}>
                     <TouchableOpacity onPress={() => { }} style={styles.iconButton}>
-                        <Ionicons name="happy-outline" size={24} color={Colors.text.secondary} />
+                        <Ionicons name="happy-outline" size={24} color={themeColors.text.secondary} />
                     </TouchableOpacity>
 
                     <TouchableOpacity onPress={onAttachment} style={styles.iconButton}>
-                        <Ionicons name="attach-outline" size={24} color={Colors.text.secondary} />
+                        <Ionicons name="attach-outline" size={24} color={themeColors.text.secondary} />
                     </TouchableOpacity>
 
-                    <View style={styles.textInputWrapper}>
+                    <View style={[styles.textInputWrapper, { backgroundColor: themeColors.glass.background }]}>
                         <TextInput
-                            style={styles.textInput}
+                            style={[styles.textInput, { color: themeColors.text.primary }]}
                             placeholder={t('chat.messagePlaceholder')}
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={themeColors.text.muted}
                             value={message}
                             onChangeText={setMessage}
                             multiline
@@ -173,13 +181,13 @@ export function ChatScreen({
 
                     <TouchableOpacity
                         onPress={handleSend}
-                        style={[styles.sendButton, message.trim() && styles.sendButtonActive]}
+                        style={[styles.sendButton, message.trim() && { backgroundColor: Colors.powerOrange }]}
                         disabled={!message.trim()}
                     >
                         <Ionicons
                             name="send"
                             size={20}
-                            color={message.trim() ? Colors.text.primary : Colors.text.muted}
+                            color={message.trim() ? '#FFFFFF' : themeColors.text.muted}
                         />
                     </TouchableOpacity>
                 </View>
@@ -191,7 +199,6 @@ export function ChatScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
     },
     headerTitle: {
         flexDirection: 'row',
@@ -238,19 +245,17 @@ const styles = StyleSheet.create({
     },
     textInput: {
         ...Typography.body,
-        color: Colors.text.primary,
         minHeight: 24,
         maxHeight: 100,
+        paddingTop: Platform.OS === 'ios' ? 4 : 0,
     },
     sendButton: {
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: Colors.glass.background,
+        backgroundColor: 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    sendButtonActive: {
-        backgroundColor: Colors.powerOrange,
+        marginLeft: Spacing.xs,
     },
 });

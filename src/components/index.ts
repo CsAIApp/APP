@@ -11,8 +11,10 @@ export { GradientButton } from './ui/GradientButton';
 export { Header } from './ui/Header';
 export { Badge, CategoryBadge, StatusBadge } from './ui/Badge';
 export { TabBar, FloatingActionButton } from './ui/TabBar';
-export { BrandLogo } from './ui/BrandLogo';
+export { ApplicationModal } from './modals/ApplicationModal';
 export { CustomDrawer } from './ui/CustomDrawer';
+export { ContactBottomSheet } from './modals/ContactBottomSheet';
+export { BrandLogo } from './ui/BrandLogo';
 export { GlassButton } from './ui/GlassButton';
 export { RadarChart } from './ui/RadarChart';
 
@@ -32,3 +34,4 @@ export type { Message } from './chat/MessageBubble';
 
 // Modals
 export { NewProjectModal } from './modals/NewProjectModal';
+export * from './modals/ApplicationModal';

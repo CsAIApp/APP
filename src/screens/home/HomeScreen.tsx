@@ -197,8 +197,6 @@ export function HomeScreen({
                 }
             />
 
-            {/* FAB - New Project */}
-            <FloatingActionButton onPress={onNewProject} />
         </View>
     );
 }

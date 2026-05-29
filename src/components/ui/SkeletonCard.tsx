@@ -1,40 +1,10 @@
 import React, { useEffect } from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
-import Animated, { 
-    useSharedValue, 
-    useAnimatedStyle, 
-    withRepeat, 
-    withTiming, 
-    Easing,
-    interpolate
-} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { GlassCard } from './GlassCard';
 import { Palette } from '../../theme';
 
-const { width } = Dimensions.get('window');
-
 export const SkeletonCard = () => {
-    const shimmerPosition = useSharedValue(0);
-
-    useEffect(() => {
-        shimmerPosition.value = withRepeat(
-            withTiming(1, { duration: 1500, easing: Easing.linear }),
-            -1, false
-        );
-    }, []);
-
-    const shimmerStyle = useAnimatedStyle(() => {
-        const translateX = interpolate(
-            shimmerPosition.value,
-            [0, 1],
-            [-width, width]
-        );
-        return {
-            transform: [{ translateX }]
-        };
-    });
-
     return (
         <GlassCard style={styles.container}>
             <View style={styles.header}>
@@ -49,15 +19,15 @@ export const SkeletonCard = () => {
                 <View style={[styles.tag, { width: 80 }]} />
             </View>
 
-            {/* Shimmer Effect */}
-            <Animated.View style={[StyleSheet.absoluteFill, shimmerStyle, { zIndex: 10 }]} pointerEvents="none">
+            {/* Shimmer Effect (Static) */}
+            <View style={[StyleSheet.absoluteFill, { zIndex: 10 }]} pointerEvents="none">
                 <LinearGradient 
                     colors={['transparent', 'rgba(255,255,255,0.08)', 'transparent']}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
                     style={StyleSheet.absoluteFill}
                 />
-            </Animated.View>
+            </View>
         </GlassCard>
     );
 };

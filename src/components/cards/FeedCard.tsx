@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { GlassCard } from '../ui/GlassCard';
 import { Tokens } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { 
     ProjectSoftwareIcon, 
     ProjectAIIcon, 
@@ -42,22 +41,6 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'YazÄ
 
     const iconColor = isPressed ? Tokens.accent.orange : 'rgba(241,245,249,0.35)';
 
-    const animatedIconStyle = useAnimatedStyle(() => {
-        return {
-            ...(isPressed ? Tokens.shadow.glowOrange : {})
-        };
-    });
-
-    const arrowStyle = useAnimatedStyle(() => {
-        return {
-            transform: [
-                { scale: withSpring(isPressed ? 1.2 : 1) },
-                { translateX: withSpring(isPressed ? 4 : 0) }
-            ],
-            opacity: withTiming(isPressed ? 1 : 0.7, { duration: 150 }),
-        };
-    });
-
     return (
         <Pressable 
             onPress={onPress}
@@ -69,9 +52,9 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'YazÄ
                 {/* Header: Type Icon, Owner and Timestamp */}
                 <View style={styles.header}>
                     <View style={styles.typeInfo}>
-                        <Animated.View style={[styles.typeIconContainer, animatedIconStyle]}>
+                        <View style={[styles.typeIconContainer, isPressed && Tokens.shadow.glowOrange]}>
                             {getCategoryIcon(iconColor)}
-                        </Animated.View>
+                        </View>
                         <Text style={styles.categoryText}>{category}</Text>
                     </View>
                     
@@ -89,8 +72,6 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'YazÄ
                     <View style={styles.rolesContainer}>
                         {roles.map((role, idx) => {
                             const isFull = role.current >= role.total;
-                            // Implementing Pill Tags dynamic coloring
-                            // Fallback orange logic for 'roles' per spec
                             const tagStyle = isFull ? styles.tagRed : styles.tagOrange;
                             const textStyle = isFull ? styles.tagRedText : styles.tagOrangeText;
 
@@ -111,9 +92,9 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'YazÄ
                         <Text style={styles.ownerText}>{owner}</Text>
                     </View>
 
-                    <Animated.View style={[styles.actionButton, arrowStyle]}>
+                    <View style={[styles.actionButton, isPressed && { transform: [{ scale: 1.1 }, { translateX: 2 }] }]}>
                         <Ionicons name="arrow-forward" size={20} color={Tokens.accent.orange} />
-                    </Animated.View>
+                    </View>
                 </View>
             </GlassCard>
         </Pressable>

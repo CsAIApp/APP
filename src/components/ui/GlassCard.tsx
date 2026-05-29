@@ -1,59 +1,36 @@
-import React, { useState } from 'react';
-import { StyleSheet, Pressable, ViewStyle, StyleProp } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, ViewStyle } from 'react-native';
+import { Tokens } from '@/theme/Tokens';
 import { BlurView } from 'expo-blur';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { Tokens } from '../../theme';
 
 interface GlassCardProps {
     children: React.ReactNode;
-    style?: StyleProp<ViewStyle>;
-    onPress?: () => void;
-    padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+    style?: ViewStyle | ViewStyle[];
+    padding?: 'none' | 'sm' | 'md' | 'lg';
 }
 
-export const GlassCard = ({ children, style, onPress, padding = 'md' }: GlassCardProps) => {
-    const [isPressed, setIsPressed] = useState(false);
-
-    const paddingValue = {
+export function GlassCard({ children, style, padding = 'md' }: GlassCardProps) {
+    const paddingStyle = {
         none: 0,
         sm: 12,
-        md: 16,
-        lg: 20,
-        xl: 24,
+        md: 20,
+        lg: 24,
     }[padding];
 
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            borderColor: withSpring(isPressed ? Tokens.border.glow : Tokens.border.faint, { damping: 15 }),
-        };
-    });
-
-    const Container = onPress ? Pressable : Animated.View;
-    const containerProps = onPress ? {
-        onPress,
-        onPressIn: () => setIsPressed(true),
-        onPressOut: () => setIsPressed(false),
-        style: [{ padding: paddingValue }, style] as any
-    } : {
-        style: [{ padding: paddingValue }, style]
-    };
-
     return (
-        <Animated.View style={[styles.container, animatedStyle]}>
-            <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
-            <Container {...containerProps}>
-                {children}
-            </Container>
-        </Animated.View>
+        <View style={[styles.container, { padding: paddingStyle }, style]}>
+             <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFillObject} />
+             {children}
+        </View>
     );
-};
+}
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: Tokens.bg.surface1,
+        backgroundColor: 'rgba(255,255,255,0.05)',
         borderWidth: 0.5,
-        borderColor: Tokens.border.faint,
-        borderRadius: Tokens.r.xl,
+        borderColor: 'rgba(249,115,22,0.12)',
+        borderRadius: 20,
         overflow: 'hidden',
         ...Tokens.shadow.card,
     }
