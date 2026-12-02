@@ -11,6 +11,8 @@ import {
     ProjectMobileIcon, 
     ProjectWebIcon 
 } from '@/components/icons/Icons';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export type ProjectCategory = 'Yazılım' | 'AI' | 'Tasarım' | 'Donanım' | 'Mobil' | 'Web';
 
@@ -26,6 +28,8 @@ export interface FeedCardProps {
 }
 
 export const FeedCard = ({ title, description, owner, postedAt, category = 'Yazılım', roles, onPress }: FeedCardProps) => {
+    const styles = useStyles();
+    const tokens = useTokens();
     const [isPressed, setIsPressed] = useState(false);
 
     const getCategoryIcon = (color: string) => {
@@ -39,7 +43,7 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'Yaz�
         }
     };
 
-    const iconColor = isPressed ? Tokens.accent.orange : 'rgba(241,245,249,0.35)';
+    const iconColor = isPressed ? tokens.brand.orange : tokens.text.tertiary;
 
     return (
         <Pressable 
@@ -87,13 +91,13 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'Yaz�
                     
                     <View style={styles.ownerInfo}>
                         <View style={styles.avatarPlaceholder}>
-                            <Ionicons name="person" size={12} color={Tokens.text.muted} />
+                            <Ionicons name="person" size={12} color={tokens.text.tertiary} />
                         </View>
                         <Text style={styles.ownerText}>{owner}</Text>
                     </View>
 
                     <View style={[styles.actionButton, isPressed && { transform: [{ scale: 1.1 }, { translateX: 2 }] }]}>
-                        <Ionicons name="arrow-forward" size={20} color={Tokens.accent.orange} />
+                        <Ionicons name="arrow-forward" size={20} color={tokens.brand.orange} />
                     </View>
                 </View>
             </GlassCard>
@@ -101,7 +105,7 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'Yaz�
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         marginBottom: 16,
     },
@@ -167,7 +171,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     tagOrange: {
-        backgroundColor: 'rgba(249, 115, 22, 0.15)',
+        backgroundColor: tokens.brand.orangeSubtle,
         borderColor: 'rgba(249, 115, 22, 0.3)',
     },
     tagOrangeText: {
@@ -205,4 +209,4 @@ const styles = StyleSheet.create({
     actionButton: {
         padding: 4,
     }
-});
+}));

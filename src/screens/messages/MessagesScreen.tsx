@@ -6,6 +6,8 @@ import { Typography } from '@/theme';
 import { useTheme } from '@/context';
 import { getColors } from '@/theme/colors';
 import { CreateGroupRoomModal } from '@/components/modals/CreateGroupRoomModal';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface MessagesScreenProps {
     onBack: () => void;
@@ -27,6 +29,8 @@ const mockChats = [
 ];
 
 export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: MessagesScreenProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
@@ -42,11 +46,11 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
         <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
             <Text style={[styles.headerTitle, { color: themeColors.text.primary }]}>Mesajlar</Text>
             <View style={styles.headerActions}>
-                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }]}>
+                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: tokens.bg.surface }]}>
                     <Ionicons name="search-outline" size={24} color={themeColors.text.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }]} onPress={onNewMessage}>
-                    <Ionicons name="create-outline" size={24} color="#F97316" />
+                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: tokens.bg.surface }]} onPress={onNewMessage}>
+                    <Ionicons name="create-outline" size={24} color={tokens.brand.orange} />
                 </TouchableOpacity>
             </View>
         </View>
@@ -59,17 +63,17 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
                 <TouchableOpacity 
                     onPress={() => setIsGroupModalVisible(true)}
                     style={{
-                        width: 20, height: 20, borderRadius: 10, backgroundColor: '#22C55E', alignItems: 'center', justifyContent: 'center'
+                        width: 20, height: 20, borderRadius: 10, backgroundColor: tokens.semantic.success, alignItems: 'center', justifyContent: 'center'
                     }}
                 >
-                    <Ionicons name="add" size={16} color="#FFFFFF" />
+                    <Ionicons name="add" size={16} color={tokens.text.onMedia} />
                 </TouchableOpacity>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.projectsScroll}>
                 {mockProjects.map(project => (
                     <TouchableOpacity key={project.id} style={styles.projectRoomBtn}>
                         <View style={styles.projectRoomAvatar}>
-                            <Ionicons name="people" size={24} color="#F97316" />
+                            <Ionicons name="people" size={24} color={tokens.brand.orange} />
                         </View>
                         <Text style={[styles.projectRoomTitle, { color: themeColors.text.secondary }]} numberOfLines={1}>{project.title}</Text>
                     </TouchableOpacity>
@@ -85,7 +89,7 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
             activeOpacity={0.7}
         >
             <View style={styles.avatarContainer}>
-                <View style={[styles.avatar, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#E2E8F0' }]}>
+                <View style={[styles.avatar, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.border.subtle }]}>
                     <Ionicons name="person" size={20} color={themeColors.text.muted} />
                 </View>
                 {item.isOnline && <View style={[styles.onlineIndicator, { borderColor: themeColors.background.primary }]} />}
@@ -129,7 +133,7 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -172,9 +176,9 @@ const styles = StyleSheet.create({
         width: 64,
         height: 64,
         borderRadius: 24,
-        backgroundColor: 'rgba(249,115,22,0.1)',
+        backgroundColor: tokens.brand.orangeSubtle,
         borderWidth: 1,
-        borderColor: 'rgba(249,115,22,0.2)',
+        borderColor: tokens.border.orangeActive,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 8,
@@ -206,7 +210,7 @@ const styles = StyleSheet.create({
         width: 14,
         height: 14,
         borderRadius: 7,
-        backgroundColor: '#10B981',
+        backgroundColor: tokens.semantic.success,
         borderWidth: 2,
     },
     chatContent: {
@@ -229,7 +233,7 @@ const styles = StyleSheet.create({
         ...Typography.caption,
     },
     chatTimeUnread: {
-        color: '#F97316',
+        color: tokens.brand.orange,
         fontWeight: '600',
     },
     chatMessage: {
@@ -242,7 +246,7 @@ const styles = StyleSheet.create({
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: '#E59A40',
+        backgroundColor: tokens.brand.orange,
         marginLeft: 12,
     }
-});
+}));

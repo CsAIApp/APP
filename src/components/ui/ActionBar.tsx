@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
+import { makeStyles } from '@/theme/makeStyles';
 
 export interface ActionBarProps {
   children: React.ReactNode;
@@ -15,6 +15,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
   style,
   testID,
 }) => {
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
@@ -31,14 +32,14 @@ export const ActionBar: React.FC<ActionBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   container: {
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderTopWidth: 1,
-    borderTopColor: DesignTokens.border.subtle,
+    borderTopColor: tokens.border.subtle,
     paddingHorizontal: Spacing.screenPadding,
     paddingTop: Spacing.lg,
   },
-});
+}));
 
 export default ActionBar;

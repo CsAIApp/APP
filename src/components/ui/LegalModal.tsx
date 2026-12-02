@@ -8,10 +8,11 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
 import { Button } from './Button';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export type LegalDocType = 'terms' | 'privacy' | null;
 
@@ -56,6 +57,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   onClose,
   onAcceptBoth,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const isTerms = docType === 'terms';
   const title = isTerms ? 'Kullanım Koşulları' : 'Gizlilik Politikası';
   const body = isTerms ? TERMS_CONTENT : PRIVACY_CONTENT;
@@ -91,7 +94,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <Ionicons
                 name="close"
                 size={Sizing.iconLg}
-                color={DesignTokens.text.secondary}
+                color={tokens.text.secondary}
               />
             </Pressable>
           </View>
@@ -135,10 +138,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   backdrop: {
     flex: 1,
-    backgroundColor: DesignTokens.bg.overlay,
+    backgroundColor: tokens.bg.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.screenPadding,
@@ -146,10 +149,10 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxHeight: '80%',
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: DesignTokens.border.strong,
+    borderColor: tokens.border.strong,
     overflow: 'hidden',
   },
   header: {
@@ -159,11 +162,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.border.subtle,
+    borderBottomColor: tokens.border.subtle,
   },
   title: {
     ...Typography.title,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     flex: 1,
   },
   closeBtn: {
@@ -181,14 +184,14 @@ const styles = StyleSheet.create({
   },
   bodyText: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   footer: {
     padding: Spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: DesignTokens.border.subtle,
-    backgroundColor: DesignTokens.bg.base,
+    borderTopColor: tokens.border.subtle,
+    backgroundColor: tokens.bg.base,
   },
-});
+}));
 
 export default LegalModal;

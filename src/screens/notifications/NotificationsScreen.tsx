@@ -20,6 +20,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassCard, UserAvatar } from '@/components';
 import { Colors, getColors, Typography, Spacing, BorderRadius } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface Notification {
     id: string;
@@ -127,6 +129,8 @@ export function NotificationsScreen({
     onContactOwner,
     onBack,
 }: NotificationsScreenProps) {
+    const styles = useStyles();
+    const tokens = useTokens();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     const { isDarkMode } = useTheme();
@@ -134,14 +138,14 @@ export function NotificationsScreen({
     const sections = groupNotificationsByDate(notifications);
 
     // Uygulama genelinde dark tema zorunlu olduğu için koyu gradient kullanıyoruz
-    const headerGradient = ['rgba(2, 5, 12, 0.95)', 'rgba(2, 5, 12, 0.8)'] as const;
+    const headerGradient = [tokens.bg.header, tokens.bg.header] as const;
 
     const getNotificationIcon = (type: Notification['type']) => {
         const icons: Record<string, { name: keyof typeof Ionicons.glyphMap; color: string; bg: string }> = {
-            application: { name: 'document-text', color: Colors.semantic.info, bg: `${Colors.semantic.info}20` },
-            message: { name: 'chatbubble', color: Colors.powerOrange, bg: `${Colors.powerOrange}20` },
-            accepted: { name: 'checkmark-circle', color: Colors.semantic.success, bg: `${Colors.semantic.success}20` },
-            rejected: { name: 'close-circle', color: Colors.semantic.error, bg: `${Colors.semantic.error}20` },
+            application: { name: 'document-text', color: themeColors.semantic.info, bg: `${themeColors.semantic.info}20` },
+            message: { name: 'chatbubble', color: themeColors.powerOrange, bg: `${themeColors.powerOrange}20` },
+            accepted: { name: 'checkmark-circle', color: themeColors.semantic.success, bg: `${themeColors.semantic.success}20` },
+            rejected: { name: 'close-circle', color: themeColors.semantic.error, bg: `${themeColors.semantic.error}20` },
             system: { name: 'notifications', color: themeColors.text.secondary, bg: themeColors.glass.background },
         };
         return icons[type];
@@ -195,7 +199,7 @@ export function NotificationsScreen({
                                             style={styles.actionButtonPrimary}
                                             onPress={() => handleContactOwner(item.projectId || '', item.ownerName || '')}
                                         >
-                                            <Ionicons name="chatbubble" size={14} color={Colors.powerDark} />
+                                            <Ionicons name="chatbubble" size={14} color={themeColors.text.onAccent} />
                                             <Text style={styles.actionButtonPrimaryText}>{t('notifications.contactOwner')}</Text>
                                         </TouchableOpacity>
                                     )}
@@ -204,7 +208,7 @@ export function NotificationsScreen({
                                             style={[styles.actionButtonSecondary, { backgroundColor: themeColors.glass.background }]}
                                             onPress={() => handleSimilarProjects(item.projectCategory || '', item.technologies || [])}
                                         >
-                                            <Ionicons name="search" size={14} color={Colors.powerOrange} />
+                                            <Ionicons name="search" size={14} color={themeColors.powerOrange} />
                                             <Text style={styles.actionButtonSecondaryText}>{t('notifications.similarProjects')}</Text>
                                         </TouchableOpacity>
                                     )}
@@ -256,7 +260,7 @@ export function NotificationsScreen({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -362,4 +366,4 @@ const styles = StyleSheet.create({
         color: Colors.powerOrange,
         fontWeight: '600',
     },
-});
+}));

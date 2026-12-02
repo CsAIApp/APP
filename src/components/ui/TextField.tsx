@@ -10,9 +10,10 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -46,6 +47,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
     },
     ref
   ) => {
+    const tokens = useTokens();
+    const styles = useStyles();
     const [isFocused, setIsFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
@@ -62,9 +65,9 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
     const hasError = Boolean(error);
 
     const getBorderColor = () => {
-      if (hasError) return DesignTokens.semantic.danger;
-      if (isFocused) return DesignTokens.border.focus;
-      return DesignTokens.border.subtle;
+      if (hasError) return tokens.semantic.danger;
+      if (isFocused) return tokens.border.focus;
+      return tokens.border.subtle;
     };
 
     const renderLeftIcon = () => {
@@ -79,10 +82,10 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
               size={Sizing.iconMd}
               color={
                 hasError
-                  ? DesignTokens.semantic.danger
+                  ? tokens.semantic.danger
                   : isFocused
-                  ? DesignTokens.brand.blue
-                  : DesignTokens.text.tertiary
+                  ? tokens.brand.blue
+                  : tokens.text.tertiary
               }
             />
           </View>
@@ -107,7 +110,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
             styles.inputShell,
             {
               borderColor: getBorderColor(),
-              backgroundColor: DesignTokens.bg.surface,
+              backgroundColor: tokens.bg.surface,
             },
             rest.multiline && styles.multilineShell,
           ]}
@@ -123,8 +126,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
               styles.input,
               rest.multiline && styles.multilineInput,
             ]}
-            placeholderTextColor={DesignTokens.text.tertiary}
-            selectionColor={DesignTokens.brand.orange}
+            placeholderTextColor={tokens.text.tertiary}
+            selectionColor={tokens.brand.orange}
             secureTextEntry={isPassword && !showPassword}
             onFocus={handleFocus}
             onBlur={handleBlur}
@@ -144,7 +147,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 size={Sizing.iconMd}
-                color={DesignTokens.text.secondary}
+                color={tokens.text.secondary}
               />
             </Pressable>
           ) : rightIcon ? (
@@ -177,13 +180,13 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
 
 TextField.displayName = 'TextField';
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   container: {
     width: '100%',
   },
   label: {
     ...Typography.label,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
     marginBottom: Spacing.sm,
   },
   inputShell: {
@@ -209,7 +212,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     ...Typography.body,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     paddingVertical: Spacing.md,
     paddingHorizontal: 0,
   },
@@ -233,14 +236,14 @@ const styles = StyleSheet.create({
   },
   helperText: {
     ...Typography.caption,
-    color: DesignTokens.text.tertiary,
+    color: tokens.text.tertiary,
     marginTop: Spacing.xs,
   },
   errorText: {
     ...Typography.caption,
-    color: DesignTokens.semantic.danger,
+    color: tokens.semantic.danger,
     marginTop: Spacing.xs,
   },
-});
+}));
 
 export default TextField;

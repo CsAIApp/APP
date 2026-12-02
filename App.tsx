@@ -33,6 +33,8 @@ import {
   GlobalStateProvider,
   ToastProvider,
   DrawerProvider,
+  useTheme,
+  useTokens,
 } from './src/context';
 import { DesignTokens } from './src/theme';
 
@@ -41,11 +43,13 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 });
 
 function AppContent() {
+  const { isDarkMode } = useTheme();
+  const tokens = useTokens();
   return (
-    <View style={styles.appRoot}>
+    <View style={[styles.appRoot, { backgroundColor: tokens.bg.base }]}>
       <StatusBar
-        barStyle="light-content"
-        backgroundColor={DesignTokens.bg.base}
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+        backgroundColor={tokens.bg.base}
       />
       <AppNavigator />
     </View>

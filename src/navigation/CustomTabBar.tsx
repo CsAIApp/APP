@@ -3,14 +3,18 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, Feather } from '@expo/vector-icons';
-import { DesignTokens, Spacing, Sizing } from '../theme';
+import { Spacing, Sizing } from '../theme';
 import {
   TabTeamsIcon,
   TabChatIcon,
   TabProfileIcon,
 } from '../components/icons/Icons';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
   const barHeight = 72 + insets.bottom;
 
@@ -30,8 +34,8 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
     };
 
     const color = isFocused
-      ? DesignTokens.brand.orange
-      : DesignTokens.text.tertiary;
+      ? tokens.brand.orange
+      : tokens.text.tertiary;
 
     const getIcon = () => {
       switch (route.name) {
@@ -71,7 +75,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         styles.container,
         {
           height: barHeight,
-          backgroundColor: DesignTokens.bg.base,
+          backgroundColor: tokens.bg.base,
         },
       ]}
     >
@@ -91,7 +95,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
             <Ionicons
               name="add"
               size={28}
-              color={DesignTokens.text.onAccent}
+              color={tokens.text.onAccent}
             />
           </View>
         </TouchableOpacity>
@@ -104,7 +108,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   container: {
     position: 'absolute',
     bottom: 0,
@@ -117,7 +121,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: DesignTokens.border.subtle,
+    backgroundColor: tokens.border.subtle,
   },
   content: {
     flex: 1,
@@ -141,7 +145,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: DesignTokens.brand.orange,
+    backgroundColor: tokens.brand.orange,
     position: 'absolute',
     bottom: -Spacing.sm,
   },
@@ -154,10 +158,10 @@ const styles = StyleSheet.create({
     width: Sizing.buttonPrimary,
     height: Sizing.buttonPrimary,
     borderRadius: Sizing.buttonPrimary / 2,
-    backgroundColor: DesignTokens.brand.orange,
+    backgroundColor: tokens.brand.orange,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));
 
 export default CustomTabBar;

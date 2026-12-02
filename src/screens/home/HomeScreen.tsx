@@ -30,6 +30,8 @@ import {
 } from '@/components';
 import { Colors, Gradients, Typography, Spacing, BorderRadius, getColors } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 // Kategori filtreleri
 const categories = [
@@ -92,6 +94,8 @@ export function HomeScreen({
     onNewProject,
     onProfilePress,
 }: HomeScreenProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     const { isDarkMode } = useTheme();
@@ -114,7 +118,7 @@ export function HomeScreen({
     return (
         <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
             <LinearGradient
-                colors={isDarkMode ? ['#0052A3', '#001829'] : ['#FFFFFF', '#F8FAFC']}
+                colors={isDarkMode ? ['#0052A3', '#001829'] : [tokens.bg.surface, tokens.bg.elevated]}
                 style={styles.headerGradient}
             >
                 {/* Custom Header with Logo & Actions */}
@@ -152,7 +156,7 @@ export function HomeScreen({
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
                                 >
-                                    <Text style={[styles.categoryTextActive, { color: '#FFFFFF' }]}>{t(category.labelKey)}</Text>
+                                    <Text style={[styles.categoryTextActive, { color: tokens.text.onAccent }]}>{t(category.labelKey)}</Text>
                                 </LinearGradient>
                             ) : (
                                 <View style={[styles.categoryPillInactive, { backgroundColor: themeColors.glass.background }]}>
@@ -183,7 +187,7 @@ export function HomeScreen({
                     <RefreshControl
                         refreshing={isRefreshing}
                         onRefresh={handleRefresh}
-                        tintColor={Colors.powerOrange}
+                        tintColor={themeColors.powerOrange}
                     />
                 }
                 ListHeaderComponent={
@@ -201,7 +205,7 @@ export function HomeScreen({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
         backgroundColor: Colors.background.primary,
@@ -291,4 +295,4 @@ const styles = StyleSheet.create({
         ...Typography.body,
         color: Colors.text.muted,
     },
-});
+}));

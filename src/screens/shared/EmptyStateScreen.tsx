@@ -4,14 +4,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header } from '@/components';
 import { Palette, Typography } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export function EmptyStateScreen({ route, navigation }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { title = 'İçerik Yok', message = 'Burada henüz gösterilecek bir veri bulunmuyor.', icon = 'document-text-outline' } = route.params || {};
 
     return (
         <View style={styles.container}>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Palette.canvas }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: tokens.bg.base }]} />
             
             <Header
                 title={title}
@@ -22,7 +26,7 @@ export function EmptyStateScreen({ route, navigation }: any) {
 
             <View style={styles.content}>
                 <View style={styles.iconCircle}>
-                    <Ionicons name={icon} size={64} color={Palette.textBodyMuted} />
+                    <Ionicons name={icon} size={64} color={tokens.text.tertiary} />
                 </View>
                 <Text style={styles.messageTitle}>Henüz Veri Yok</Text>
                 <Text style={styles.messageText}>{message}</Text>
@@ -31,7 +35,7 @@ export function EmptyStateScreen({ route, navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -46,9 +50,9 @@ const styles = StyleSheet.create({
         width: 120,
         height: 120,
         borderRadius: 60,
-        backgroundColor: 'rgba(255,255,255,0.02)',
+        backgroundColor: tokens.bg.surface,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderColor: tokens.border.subtle,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 24,
@@ -65,4 +69,4 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         lineHeight: 24,
     }
-});
+}));

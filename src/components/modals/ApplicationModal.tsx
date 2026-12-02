@@ -6,6 +6,8 @@ import { Typography } from '@/theme';
 import { useTheme } from '@/context';
 import { getColors } from '@/theme/colors';
 import { SpotlightModal } from './SpotlightModal';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface ApplicationModalProps {
     visible: boolean;
@@ -17,6 +19,8 @@ interface ApplicationModalProps {
 }
 
 export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, roles, externalLink }: ApplicationModalProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     
@@ -69,7 +73,7 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                         {!externalLink && (
                             <View style={styles.progressContainer}>
                                 <View style={styles.progressTrack}>
-                                    <View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: progress === 100 ? '#22C55E' : '#F97316' }]} />
+                                    <View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: progress === 100 ? tokens.semantic.success : tokens.brand.orange }]} />
                                 </View>
                                 <Text style={[styles.progressText, { color: themeColors.text.muted }]}>%{progress} Tamamlandı</Text>
                             </View>
@@ -94,12 +98,12 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                                         key={role} 
                                         style={[
                                             styles.roleCard, 
-                                            { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0' },
+                                            { backgroundColor: tokens.bg.elevated, borderColor: tokens.border.subtle },
                                             selectedRole === role && styles.roleCardActive
                                         ]}
                                         onPress={() => setSelectedRole(role)}
                                     >
-                                        <View style={[styles.radioOuter, { borderColor: isDarkMode ? 'rgba(255,255,255,0.2)' : '#94A3B8' }, selectedRole === role && styles.radioOuterActive]}>
+                                        <View style={[styles.radioOuter, { borderColor: tokens.border.strong }, selectedRole === role && styles.radioOuterActive]}>
                                             {selectedRole === role && <View style={styles.radioInner} />}
                                         </View>
                                         <Text style={[styles.roleText, { color: themeColors.text.primary }, selectedRole === role && styles.roleTextActive]}>{role}</Text>
@@ -110,7 +114,7 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                             </View>
 
                             <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>Eklemek istediğin bir not var mı? (İsteğe bağlı)</Text>
-                            <View style={[styles.noteInputContainer, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0' }]}>
+                            <View style={[styles.noteInputContainer, { backgroundColor: tokens.bg.elevated, borderColor: tokens.border.subtle }]}>
                                 <TextInput
                                     style={[styles.noteInput, { color: themeColors.text.primary }]}
                                     placeholder="Projeye neden katılmak istediğinden bahset..."
@@ -125,11 +129,11 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                         </ScrollView>
                     )}
 
-                    <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0' }]}>
+                    <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderColor: tokens.border.subtle }]}>
                         <TouchableOpacity 
                             style={[
                                 styles.submitButton, 
-                                { opacity: progress === 100 || externalLink ? 1 : 0.5, backgroundColor: progress === 100 && !externalLink ? '#22C55E' : '#F97316' }
+                                { opacity: progress === 100 || externalLink ? 1 : 0.5, backgroundColor: progress === 100 && !externalLink ? tokens.semantic.success : tokens.brand.orange }
                             ]}
                             disabled={progress < 100 && !externalLink}
                             onPress={handleApply}
@@ -137,7 +141,7 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                             <Text style={styles.submitButtonText}>
                                 {externalLink ? "LİNK İLE DEVAM ET" : (progress === 100 ? "BAŞVURUYU GÖNDER" : "BİLGİLERİ DOLDURUN")}
                             </Text>
-                            {externalLink && <Ionicons name="open-outline" size={20} color="#FFFFFF" style={{marginLeft: 8}} />}
+                            {externalLink && <Ionicons name="open-outline" size={20} color={tokens.text.onAccent} style={{marginLeft: 8}} />}
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -146,11 +150,11 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     modalOverlay: {
         flex: 1,
         justifyContent: 'flex-end',
-        backgroundColor: 'rgba(2,5,12,0.4)',
+        backgroundColor: tokens.bg.scrim,
     },
     modalContainer: {
         borderTopLeftRadius: 24,
@@ -161,7 +165,7 @@ const styles = StyleSheet.create({
     handle: {
         width: 40,
         height: 4,
-        backgroundColor: 'rgba(148,163,184,0.3)',
+        backgroundColor: tokens.border.strong,
         borderRadius: 2,
         alignSelf: 'center',
         marginTop: 12,
@@ -169,7 +173,7 @@ const styles = StyleSheet.create({
     },
     header: { paddingHorizontal: 24, marginBottom: 16 },
     title: { ...Typography.h2, marginBottom: 4 },
-    subtitle: { ...Typography.body, color: '#F97316' },
+    subtitle: { ...Typography.body, color: tokens.brand.orange },
     progressContainer: { marginTop: 16 },
     progressTrack: { height: 6, backgroundColor: 'rgba(148,163,184,0.2)', borderRadius: 3, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 3 },
@@ -180,8 +184,8 @@ const styles = StyleSheet.create({
     roleCard: { flexDirection: 'row', alignItems: 'center', padding: 16, borderWidth: 1, borderRadius: 16 },
     roleCardActive: { backgroundColor: 'rgba(249,115,22,0.08)', borderColor: 'rgba(249,115,22,0.4)' },
     radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
-    radioOuterActive: { borderColor: '#F97316' },
-    radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#F97316' },
+    radioOuterActive: { borderColor: tokens.brand.orange },
+    radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: tokens.brand.orange },
     roleText: { ...Typography.body },
     roleTextActive: { fontWeight: '600' },
     noteInputContainer: { borderWidth: 1, borderRadius: 16, padding: 16, height: 120 },
@@ -191,9 +195,9 @@ const styles = StyleSheet.create({
     externalDesc: { ...Typography.body, textAlign: 'center' },
     footer: { padding: 24, paddingBottom: 40, borderTopWidth: 1 },
     submitButton: { height: 56, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-    submitButtonText: { ...Typography.buttonPrimary, color: '#FFFFFF', letterSpacing: 1 },
+    submitButtonText: { ...Typography.buttonPrimary, color: tokens.text.onAccent, letterSpacing: 1 },
     successCard: { padding: 40, borderRadius: 24, alignItems: 'center', minWidth: 300 },
     successIconWrapper: { marginBottom: 24, backgroundColor: 'rgba(34,197,94,0.1)', padding: 16, borderRadius: 40 },
     successTitle: { ...Typography.headline, marginBottom: 8 },
     successMessage: { ...Typography.body, textAlign: 'center' }
-});
+}));

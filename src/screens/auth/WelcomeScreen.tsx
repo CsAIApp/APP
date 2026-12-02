@@ -4,8 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSharedValue } from 'react-native-reanimated';
 import { Spacing } from '../../theme/spacing';
 import { AppBackground, TeamLinkLogo, Button } from '../../components';
+import { makeStyles } from '@/theme/makeStyles';
 
 export function WelcomeScreen({ onFinish }: { onFinish: () => void }) {
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
   const logoProgress = useSharedValue(1);
 
@@ -34,7 +36,7 @@ export function WelcomeScreen({ onFinish }: { onFinish: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   container: {
     flex: 1,
   },
@@ -47,6 +49,6 @@ const styles = StyleSheet.create({
   bottomSection: {
     paddingHorizontal: Spacing.screenPadding,
   },
-});
+}));
 
 export default WelcomeScreen;

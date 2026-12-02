@@ -1,12 +1,14 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { DesignTokens, Typography, Spacing } from '@/theme';
+import { Typography, Spacing } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
 
 interface SplashScreenProps {
     onFinish: () => void;
 }
 
 export function SplashScreen({ onFinish }: SplashScreenProps) {
+    const styles = useStyles();
     useEffect(() => {
         onFinish();
     }, [onFinish]);
@@ -21,10 +23,10 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
-        backgroundColor: DesignTokens.bg.base,
+        backgroundColor: tokens.bg.base,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -34,10 +36,10 @@ const styles = StyleSheet.create({
     },
     logoText: {
         ...Typography.headline,
-        color: DesignTokens.text.primary,
+        color: tokens.text.primary,
     },
     tagline: {
         ...Typography.label,
-        color: DesignTokens.text.secondary,
+        color: tokens.text.secondary,
     },
-});
+}));

@@ -4,6 +4,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
 
 const { width } = Dimensions.get('window');
 
@@ -14,6 +15,7 @@ interface SpotlightModalProps {
 }
 
 export function SpotlightModal({ visible, type, onClose }: SpotlightModalProps) {
+    const styles = useStyles();
     const [scale] = useState(new Animated.Value(0.8));
     const [opacity] = useState(new Animated.Value(0));
     const [glowOpacity] = useState(new Animated.Value(0));
@@ -136,7 +138,7 @@ export function SpotlightModal({ visible, type, onClose }: SpotlightModalProps) 
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.6)',
@@ -183,7 +185,7 @@ const styles = StyleSheet.create({
     },
     messageText: {
         ...Typography.headline,
-        color: '#FFFFFF',
+        color: tokens.text.onMedia,
         textAlign: 'center',
     }
-});
+}));

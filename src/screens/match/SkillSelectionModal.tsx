@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { SKILLS_POOL } from '@/constants/skills';
 import { getColors, Typography } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface SkillSelectionModalProps {
     visible: boolean;
@@ -23,6 +25,8 @@ export function SkillSelectionModal({
     title = "5 Temel Yeteneğini Seç",
     subtitle = "Eşleşme oranların bu 5 yeteneğe göre hesaplanacaktır."
 }: SkillSelectionModalProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -62,7 +66,7 @@ export function SkillSelectionModal({
                     <View style={styles.header}>
                         <Text style={[styles.title, { color: themeColors.text.primary }]}>{title}</Text>
                         <Text style={[styles.subtitle, { color: themeColors.text.muted }]}>{subtitle}</Text>
-                        <Text style={[styles.counter, { color: selected.length === 5 ? '#10B981' : '#F97316' }]}>
+                        <Text style={[styles.counter, { color: selected.length === 5 ? tokens.semantic.success : tokens.brand.orange }]}>
                             {selected.length}/5 Seçildi
                         </Text>
                     </View>
@@ -74,8 +78,8 @@ export function SkillSelectionModal({
                                 styles.searchInput, 
                                 { 
                                     color: themeColors.text.primary,
-                                    backgroundColor: isDarkMode ? themeColors.background.secondary : '#F8FAFC',
-                                    borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0'
+                                    backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.elevated,
+                                    borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle
                                 }
                             ]}
                             placeholder="Yetenek ara..."
@@ -95,27 +99,27 @@ export function SkillSelectionModal({
                                         style={[
                                             styles.skillPill,
                                             { 
-                                                backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF',
-                                                borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0'
+                                                backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface,
+                                                borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle
                                             },
-                                            isSelected && [styles.skillPillActive, { backgroundColor: 'rgba(16,185,129,0.1)', borderColor: '#10B981' }]
+                                            isSelected && [styles.skillPillActive, { backgroundColor: tokens.status.successBg, borderColor: tokens.semantic.success }]
                                         ]}
                                         onPress={() => toggleSkill(skill)}
                                     >
                                         <Text style={[
                                             styles.skillText,
-                                            { color: isSelected ? '#10B981' : themeColors.text.primary }
+                                            { color: isSelected ? tokens.semantic.success : themeColors.text.primary }
                                         ]}>
                                             {skill}
                                         </Text>
-                                        {isSelected && <Ionicons name="checkmark-circle" size={16} color="#10B981" style={{ marginLeft: 6 }} />}
+                                        {isSelected && <Ionicons name="checkmark-circle" size={16} color={tokens.semantic.success} style={{ marginLeft: 6 }} />}
                                     </TouchableOpacity>
                                 );
                             })}
                         </View>
                     </ScrollView>
 
-                    <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderTopColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+                    <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderTopColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
                         <TouchableOpacity 
                             style={[
                                 styles.saveBtn, 
@@ -138,10 +142,10 @@ export function SkillSelectionModal({
     );
 }
 
-const styles = StyleSheet.create({
-    modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(2,5,12,0.4)' },
+const useStyles = makeStyles((tokens) => ({
+    modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: tokens.bg.scrim },
     modalContainer: { borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%' },
-    handle: { width: 40, height: 4, backgroundColor: 'rgba(148,163,184,0.3)', borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
+    handle: { width: 40, height: 4, backgroundColor: tokens.border.strong, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
     header: { paddingHorizontal: 24, marginBottom: 16 },
     title: { ...Typography.title, marginBottom: 4 },
     subtitle: { ...Typography.body, marginBottom: 8 },
@@ -157,4 +161,4 @@ const styles = StyleSheet.create({
     footer: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 24, borderTopWidth: 1, paddingBottom: 40 },
     saveBtn: { height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
     saveBtnText: { ...Typography.buttonPrimary, letterSpacing: 1 }
-});
+}));

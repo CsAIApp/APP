@@ -20,11 +20,12 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
 import { useDrawer } from '../../context';
 import { TeamLinkLogo } from './TeamLinkLogo';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface CustomDrawerProps {
   isOpen?: boolean;
@@ -50,6 +51,7 @@ export const CustomDrawer: React.FC<CustomDrawerProps> = ({
   onClose: propOnClose,
   onSelectItem,
 }) => {
+    const styles = useStyles();
   const { width: windowWidth } = useWindowDimensions();
   const drawerWidth = Math.round(windowWidth * 0.78);
   const insets = useSafeAreaInsets();
@@ -242,6 +244,8 @@ const StaggeredDrawerBlockItem: React.FC<StaggeredDrawerBlockItemProps> = ({
   progress,
   onPress,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const [isPressed, setIsPressed] = useState(false);
 
   const startProgress = 0.14 + index * 0.1;
@@ -281,7 +285,7 @@ const StaggeredDrawerBlockItem: React.FC<StaggeredDrawerBlockItemProps> = ({
             name={icon}
             size={Sizing.iconMd}
             color={
-              isPressed ? DesignTokens.brand.orange : DesignTokens.text.primary
+              isPressed ? tokens.brand.orange : tokens.text.primary
             }
           />
         </View>
@@ -292,8 +296,8 @@ const StaggeredDrawerBlockItem: React.FC<StaggeredDrawerBlockItemProps> = ({
             styles.itemText,
             {
               color: isPressed
-                ? DesignTokens.brand.orange
-                : DesignTokens.text.primary,
+                ? tokens.brand.orange
+                : tokens.text.primary,
             },
           ]}
         >
@@ -304,7 +308,7 @@ const StaggeredDrawerBlockItem: React.FC<StaggeredDrawerBlockItemProps> = ({
           name="chevron-forward"
           size={Sizing.iconSm}
           color={
-            isPressed ? DesignTokens.brand.orange : DesignTokens.text.tertiary
+            isPressed ? tokens.brand.orange : tokens.text.tertiary
           }
         />
       </Pressable>
@@ -314,29 +318,29 @@ const StaggeredDrawerBlockItem: React.FC<StaggeredDrawerBlockItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   rootOverlay: {
     zIndex: 1000,
     elevation: 1000,
   },
   scrim: {
-    backgroundColor: DesignTokens.bg.scrim,
+    backgroundColor: tokens.bg.scrim,
   },
   curtainOuter: {
     position: 'absolute',
     top: 0,
     left: 0,
     overflow: 'hidden',
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderRightWidth: 1,
     borderBottomWidth: 1,
-    borderColor: DesignTokens.border.strong,
+    borderColor: tokens.border.strong,
     borderBottomRightRadius: Radius.lg,
     borderBottomLeftRadius: Radius.lg,
   },
   curtainInner: {
     paddingHorizontal: Spacing.screenPadding,
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
   },
   header: {
     flexDirection: 'row',
@@ -345,14 +349,14 @@ const styles = StyleSheet.create({
   },
   headerDivider: {
     height: 1,
-    backgroundColor: DesignTokens.border.subtle,
+    backgroundColor: tokens.border.subtle,
     marginBottom: Spacing.md,
   },
   menuBlocksWrapper: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     overflow: 'hidden',
   },
   blockItem: {
@@ -361,25 +365,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
   },
   blockItemActive: {
-    backgroundColor: DesignTokens.brand.orangeMuted,
+    backgroundColor: tokens.brand.orangeMuted,
   },
   iconBadge: {
     width: Sizing.avatarSm,
     height: Sizing.avatarSm,
     borderRadius: Radius.sm,
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.md,
   },
   iconBadgeActive: {
-    borderColor: DesignTokens.brand.orange,
-    backgroundColor: DesignTokens.brand.orangeMuted,
+    borderColor: tokens.brand.orange,
+    backgroundColor: tokens.brand.orangeMuted,
   },
   itemText: {
     flex: 1,
@@ -387,9 +391,9 @@ const styles = StyleSheet.create({
   },
   itemDivider: {
     height: 1,
-    backgroundColor: DesignTokens.border.subtle,
+    backgroundColor: tokens.border.subtle,
     marginHorizontal: Spacing.md,
   },
-});
+}));
 
 export default CustomDrawer;

@@ -17,7 +17,8 @@ import Svg, {
   Rect,
   Path,
 } from 'react-native-svg';
-import { DesignTokens } from '../../theme/colors';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export type AppBackgroundIntensity = 'auth' | 'list';
 
@@ -69,6 +70,8 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
   disableMotion = false,
   testID = 'app-background',
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const reducedMotion = useReducedMotion();
   const shouldAnimate = !disableMotion && !reducedMotion;
   const preset = AMBIENT_OPACITY_PRESETS[intensity];
@@ -165,22 +168,22 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
               >
                 <Stop
                   offset="0%"
-                  stopColor={DesignTokens.banner.blue}
+                  stopColor={tokens.banner.blue}
                   stopOpacity={preset.blueOrb}
                 />
                 <Stop
                   offset="38%"
-                  stopColor={DesignTokens.brand.indigo}
+                  stopColor={tokens.brand.indigo}
                   stopOpacity={preset.blueOrb * 0.58}
                 />
                 <Stop
                   offset="74%"
-                  stopColor={DesignTokens.brand.navy}
+                  stopColor={tokens.brand.navy}
                   stopOpacity={preset.blueOrb * 0.18}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={DesignTokens.bg.base}
+                  stopColor={tokens.bg.base}
                   stopOpacity={0}
                 />
               </RadialGradient>
@@ -196,17 +199,17 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
               >
                 <Stop
                   offset="0%"
-                  stopColor={DesignTokens.brand.blue}
+                  stopColor={tokens.brand.blue}
                   stopOpacity={preset.midBlueOrb}
                 />
                 <Stop
                   offset="55%"
-                  stopColor={DesignTokens.brand.indigo}
+                  stopColor={tokens.brand.indigo}
                   stopOpacity={preset.midBlueOrb * 0.4}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={DesignTokens.bg.base}
+                  stopColor={tokens.bg.base}
                   stopOpacity={0}
                 />
               </RadialGradient>
@@ -220,17 +223,17 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
               >
                 <Stop
                   offset="0%"
-                  stopColor={DesignTokens.banner.blue}
+                  stopColor={tokens.banner.blue}
                   stopOpacity={0}
                 />
                 <Stop
                   offset="45%"
-                  stopColor={DesignTokens.brand.blue}
+                  stopColor={tokens.brand.blue}
                   stopOpacity={preset.ribbonBlue}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={DesignTokens.brand.indigo}
+                  stopColor={tokens.brand.indigo}
                   stopOpacity={0}
                 />
               </SvgLinearGradient>
@@ -270,22 +273,22 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
               >
                 <Stop
                   offset="0%"
-                  stopColor={DesignTokens.brand.orange}
+                  stopColor={tokens.brand.orange}
                   stopOpacity={preset.orangeOrb}
                 />
                 <Stop
                   offset="42%"
-                  stopColor={DesignTokens.banner.red}
+                  stopColor={tokens.banner.red}
                   stopOpacity={preset.orangeOrb * 0.45}
                 />
                 <Stop
                   offset="78%"
-                  stopColor={DesignTokens.brand.indigo}
+                  stopColor={tokens.brand.indigo}
                   stopOpacity={preset.orangeOrb * 0.14}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={DesignTokens.bg.base}
+                  stopColor={tokens.bg.base}
                   stopOpacity={0}
                 />
               </RadialGradient>
@@ -299,17 +302,17 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
               >
                 <Stop
                   offset="0%"
-                  stopColor={DesignTokens.brand.orange}
+                  stopColor={tokens.brand.orange}
                   stopOpacity={0}
                 />
                 <Stop
                   offset="50%"
-                  stopColor={DesignTokens.banner.orange}
+                  stopColor={tokens.banner.orange}
                   stopOpacity={preset.ribbonOrange}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={DesignTokens.banner.red}
+                  stopColor={tokens.banner.red}
                   stopOpacity={0}
                 />
               </SvgLinearGradient>
@@ -335,10 +338,10 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
           >
             <Defs>
               <SvgLinearGradient id="tlEdgeScrim" x1="0%" y1="0%" x2="0%" y2="100%">
-                <Stop offset="0%" stopColor={DesignTokens.bg.base} stopOpacity={0.72} />
-                <Stop offset="12%" stopColor={DesignTokens.bg.base} stopOpacity={0} />
-                <Stop offset="86%" stopColor={DesignTokens.bg.base} stopOpacity={0} />
-                <Stop offset="100%" stopColor={DesignTokens.bg.base} stopOpacity={0.78} />
+                <Stop offset="0%" stopColor={tokens.bg.base} stopOpacity={0.72} />
+                <Stop offset="12%" stopColor={tokens.bg.base} stopOpacity={0} />
+                <Stop offset="86%" stopColor={tokens.bg.base} stopOpacity={0} />
+                <Stop offset="100%" stopColor={tokens.bg.base} stopOpacity={0.78} />
               </SvgLinearGradient>
             </Defs>
             <Rect x="0" y="0" width="400" height="860" fill="url(#tlEdgeScrim)" />
@@ -352,10 +355,10 @@ export const AppBackground: React.FC<AppBackgroundProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   root: {
     flex: 1,
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
   },
   fixedLayer: {
     position: 'absolute',
@@ -363,7 +366,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     overflow: 'hidden',
   },
   overscanLayer: {
@@ -383,6 +386,6 @@ const styles = StyleSheet.create({
   contentLayer: {
     flex: 1,
   },
-});
+}));
 
 export default AppBackground;

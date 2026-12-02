@@ -7,13 +7,13 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Sizing } from '../../theme/spacing';
 import {
   Typography,
   MAX_FONT_SIZE_MULTIPLIER,
   MAX_HEADING_FONT_SIZE_MULTIPLIER,
 } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
 
 export interface SectionHeaderProps {
   title: string;
@@ -34,6 +34,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   style,
   testID,
 }) => {
+    const styles = useStyles();
   return (
     <View testID={testID} style={[styles.container, style]}>
       <View style={styles.textColumn}>
@@ -79,7 +80,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -91,15 +92,15 @@ const styles = StyleSheet.create({
   },
   labelText: {
     ...Typography.label,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   titleText: {
     ...Typography.title,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   subtitleText: {
     ...Typography.caption,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
     marginTop: Spacing.xs,
   },
   actionTouch: {
@@ -111,8 +112,8 @@ const styles = StyleSheet.create({
   },
   actionText: {
     ...Typography.label,
-    color: DesignTokens.brand.orange,
+    color: tokens.brand.orange,
   },
-});
+}));
 
 export default SectionHeader;

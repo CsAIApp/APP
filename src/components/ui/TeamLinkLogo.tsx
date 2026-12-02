@@ -6,7 +6,9 @@ import Animated, {
     interpolate,
     Extrapolation,
 } from 'react-native-reanimated';
-import { DesignTokens, Typography } from '@/theme';
+import { Typography } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface TeamLinkLogoProps {
     /**
@@ -30,6 +32,11 @@ interface TeamLinkLogoProps {
      * Optional tagline in drawer mode
      */
     showSubtitle?: boolean;
+    /**
+     * Render the wordmark in a light color, for headers that sit on a photo
+     * or a dark banner regardless of the active theme.
+     */
+    onMedia?: boolean;
 }
 
 const ICON_WIDTH = 42;
@@ -43,7 +50,10 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
     expanded = false,
     variant = 'header',
     showSubtitle = false,
+    onMedia = false,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
     // 1. Container stretches downward from square (42x42) to vertical rectangle (42x50)
     const containerAnimStyle = useAnimatedStyle(() => {
         const h = interpolate(
@@ -174,7 +184,7 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
                 <Animated.View
                     style={[
                         styles.dot,
-                        { backgroundColor: DesignTokens.logo.orange },
+                        { backgroundColor: tokens.logo.orange },
                         orangeDotStyle,
                     ]}
                 />
@@ -183,7 +193,7 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
                 <Animated.View
                     style={[
                         styles.dot,
-                        { backgroundColor: DesignTokens.logo.yellow },
+                        { backgroundColor: tokens.logo.yellow },
                         yellowDotStyle,
                     ]}
                 />
@@ -192,7 +202,7 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
                 <Animated.View
                     style={[
                         styles.dot,
-                        { backgroundColor: DesignTokens.logo.navy },
+                        { backgroundColor: tokens.logo.navy },
                         navyDotStyle,
                     ]}
                 />
@@ -201,14 +211,14 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
                 <Animated.View
                     style={[
                         styles.dot,
-                        { backgroundColor: DesignTokens.logo.blue },
+                        { backgroundColor: tokens.logo.blue },
                         blueDotStyle,
                     ]}
                 />
             </Animated.View>
 
             <Animated.View style={[styles.textColumn, headerTextAnimStyle]}>
-                <Text style={styles.brandWordmark}>TEAMLINK</Text>
+                <Text style={[styles.brandWordmark, onMedia && { color: tokens.text.onMedia }]}>TEAMLINK</Text>
                 {showSubtitle && (
                     <Text style={styles.brandSubtitle}>Geleceği Birlikte İnşa Et</Text>
                 )}
@@ -217,7 +227,7 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     touchTarget: {
         minWidth: 44,
         minHeight: 44,
@@ -226,8 +236,8 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     iconBox: {
-        backgroundColor: DesignTokens.logo.containerBg,
-        borderColor: DesignTokens.logo.containerBorder,
+        backgroundColor: tokens.logo.containerBg,
+        borderColor: tokens.logo.containerBorder,
         borderWidth: 1.2,
         borderRadius: 11,
         position: 'relative',
@@ -252,7 +262,7 @@ const styles = StyleSheet.create({
         left: 0,
         height: 1.6,
         borderRadius: 1,
-        backgroundColor: DesignTokens.logo.lineGray,
+        backgroundColor: tokens.logo.lineGray,
     },
     textColumn: {
         justifyContent: 'center',
@@ -260,11 +270,11 @@ const styles = StyleSheet.create({
     brandWordmark: {
         ...Typography.cardTitle,
         letterSpacing: 1.2,
-        color: DesignTokens.text.primary,
+        color: tokens.text.primary,
     },
     brandSubtitle: {
         ...Typography.caption,
-        color: DesignTokens.text.muted,
+        color: tokens.text.muted,
         marginTop: 2,
     },
-});
+}));
