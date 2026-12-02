@@ -9,9 +9,10 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -49,6 +50,8 @@ export const Button: React.FC<ButtonProps> = ({
   accessibilityHint,
   testID,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const isInteractionBlocked = disabled || loading;
 
   const handlePress = () => {
@@ -100,8 +103,8 @@ export const Button: React.FC<ButtonProps> = ({
           testID={testID ? `${testID}-spinner` : 'button-spinner'}
           color={
             variant === 'primary'
-              ? DesignTokens.text.onAccent
-              : DesignTokens.text.primary
+              ? tokens.text.onAccent
+              : tokens.text.primary
           }
           size="small"
         />
@@ -129,7 +132,7 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   base: {
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.xl,
@@ -142,26 +145,26 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   primary: {
-    backgroundColor: DesignTokens.brand.orange,
+    backgroundColor: tokens.brand.orange,
     borderWidth: 0,
   },
   primaryPressed: {
-    backgroundColor: DesignTokens.brand.orangePressed,
+    backgroundColor: tokens.brand.orangePressed,
   },
   secondary: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderWidth: 1,
-    borderColor: DesignTokens.border.strong,
+    borderColor: tokens.border.strong,
   },
   secondaryPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   ghost: {
     backgroundColor: 'transparent',
     borderWidth: 0,
   },
   ghostPressed: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
   },
   disabled: {
     opacity: 0.5,
@@ -182,17 +185,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   textPrimary: {
-    color: DesignTokens.text.onAccent,
+    color: tokens.text.onAccent,
   },
   textSecondary: {
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   textGhost: {
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   textDisabled: {
     opacity: 0.9,
   },
-});
+}));
 
 export default Button;

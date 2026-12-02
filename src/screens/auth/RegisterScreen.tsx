@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome5 } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import {
   Typography,
@@ -36,6 +35,8 @@ import {
   validatePassword,
   validateTermsAccepted,
 } from '../../utils/validation';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export type SocialProvider = 'github' | 'google' | 'linkedin' | 'apple';
 
@@ -79,6 +80,8 @@ export function RegisterScreen({
   onApple,
   onSocialRegister,
 }: RegisterScreenProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
 
@@ -458,7 +461,7 @@ export function RegisterScreen({
                   <FontAwesome5
                     name="github"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -481,7 +484,7 @@ export function RegisterScreen({
                   <FontAwesome5
                     name="google"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -504,7 +507,7 @@ export function RegisterScreen({
                   <FontAwesome5
                     name="linkedin"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -527,7 +530,7 @@ export function RegisterScreen({
                   <FontAwesome5
                     name="apple"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -576,7 +579,7 @@ export function RegisterScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   screen: {
     flex: 1,
   },
@@ -593,12 +596,12 @@ const styles = StyleSheet.create({
   },
   headline: {
     ...Typography.headline,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     marginBottom: Spacing.sm,
   },
   subtitle: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   formSection: {
     gap: Spacing.lg,
@@ -614,12 +617,12 @@ const styles = StyleSheet.create({
   },
   termsBodyText: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   termsLinkText: {
     ...Typography.body,
     fontWeight: '500',
-    color: DesignTokens.brand.orange,
+    color: tokens.brand.orange,
     textDecorationLine: 'underline',
   },
   socialGrid: {
@@ -631,9 +634,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: '46%',
     minHeight: Sizing.buttonSecondary,
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderWidth: 1,
-    borderColor: DesignTokens.border.strong,
+    borderColor: tokens.border.strong,
     borderRadius: Radius.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -642,11 +645,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   socialButtonPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   socialButtonLabel: {
     ...Typography.buttonSecondary,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   footerRow: {
     flexDirection: 'row',
@@ -657,7 +660,7 @@ const styles = StyleSheet.create({
   },
   footerPrompt: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   footerLinkTouch: {
     minHeight: Sizing.minTouchTarget,
@@ -666,8 +669,8 @@ const styles = StyleSheet.create({
   },
   footerLinkText: {
     ...Typography.bodyStrong,
-    color: DesignTokens.brand.orange,
+    color: tokens.brand.orange,
   },
-});
+}));
 
 export default RegisterScreen;

@@ -5,10 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context';
 import { getColors, Typography, Spacing } from '@/theme';
 import { LinearGradient } from 'expo-linear-gradient';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 const { width } = Dimensions.get('window');
 
 export function OnboardingScreen({ navigation }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
@@ -54,13 +58,13 @@ export function OnboardingScreen({ navigation }: any) {
                     {/* Action Button */}
                     <TouchableOpacity activeOpacity={0.8} onPress={onStart} style={styles.buttonWrapper}>
                         <LinearGradient 
-                            colors={['#F97316', '#EA580C']} 
+                            colors={[tokens.brand.orange, tokens.brand.orangePressed]} 
                             style={styles.actionButton}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
                         >
                             <Text style={styles.buttonText}>Hadi Başlayalım</Text>
-                            <Ionicons name="arrow-forward" size={20} color="#FFFFFF" style={{ marginLeft: 8 }} />
+                            <Ionicons name="arrow-forward" size={20} color={tokens.text.onAccent} style={{ marginLeft: 8 }} />
                         </LinearGradient>
                     </TouchableOpacity>
                 </View>
@@ -81,8 +85,8 @@ export function OnboardingScreen({ navigation }: any) {
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cardsScroll}>
                         {/* Card 1 */}
                         <View style={[styles.featureCard, { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.borderLight }]}>
-                            <View style={[styles.iconBox, { backgroundColor: '#004577' }]}>
-                                <Ionicons name="bulb-outline" size={24} color="#FFFFFF" />
+                            <View style={[styles.iconBox, { backgroundColor: tokens.logo.navy }]}>
+                                <Ionicons name="bulb-outline" size={24} color={tokens.text.onMedia} />
                             </View>
                             <Text style={[styles.cardTitle, { color: themeColors.text.primary }]}>Yapay Zeka Eşleşmesi</Text>
                             <Text style={[styles.cardDesc, { color: themeColors.text.muted }]}>
@@ -92,8 +96,8 @@ export function OnboardingScreen({ navigation }: any) {
 
                         {/* Card 2 */}
                         <View style={[styles.featureCard, { backgroundColor: themeColors.glass.background, borderColor: themeColors.glass.borderLight }]}>
-                            <View style={[styles.iconBox, { backgroundColor: '#006699' }]}>
-                                <Ionicons name="globe-outline" size={24} color="#FFFFFF" />
+                            <View style={[styles.iconBox, { backgroundColor: tokens.logo.blue }]}>
+                                <Ionicons name="globe-outline" size={24} color={tokens.text.onMedia} />
                             </View>
                             <Text style={[styles.cardTitle, { color: themeColors.text.primary }]}>Global Proje Keşfi</Text>
                             <Text style={[styles.cardDesc, { color: themeColors.text.muted }]}>
@@ -109,7 +113,7 @@ export function OnboardingScreen({ navigation }: any) {
                         marginBottom: insets.bottom + Spacing.xl
                     }]}>
                         <View style={styles.ctaTextContainer}>
-                            <Text style={[styles.ctaTitle, { color: '#F97316' }]}>KEŞFETMEYE HAZIR MISIN?</Text>
+                            <Text style={[styles.ctaTitle, { color: tokens.brand.orange }]}>KEŞFETMEYE HAZIR MISIN?</Text>
                             <Text style={[styles.ctaDesc, { color: themeColors.text.muted }]}>Projelerin seni bekliyor.</Text>
                         </View>
                         <TouchableOpacity style={styles.ctaButton} onPress={onStart}>
@@ -123,7 +127,7 @@ export function OnboardingScreen({ navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -160,7 +164,7 @@ const styles = StyleSheet.create({
     },
     highlightText: {
         ...Typography.headline,
-        color: '#F97316',
+        color: tokens.brand.orange,
         textAlign: 'center',
     },
     subtitleText: {
@@ -186,7 +190,7 @@ const styles = StyleSheet.create({
     },
     buttonText: {
         ...Typography.bodyStrong,
-        color: '#FFFFFF',
+        color: tokens.text.onAccent,
     },
     sponsorsBand: {
         flexDirection: 'row',
@@ -271,13 +275,13 @@ const styles = StyleSheet.create({
         ...Typography.caption,
     },
     ctaButton: {
-        backgroundColor: '#C27339', // Slightly muted orange/brown matching user image
+        backgroundColor: tokens.brand.orange,
         paddingHorizontal: 20,
         paddingVertical: 10,
         borderRadius: 12,
     },
     ctaButtonText: {
         ...Typography.label,
-        color: '#FFFFFF',
+        color: tokens.text.onAccent,
     }
-});
+}));

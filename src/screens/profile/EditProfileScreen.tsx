@@ -5,8 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassButton } from '@/components';
 import { getColors, Typography } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export function EditProfileScreen({ navigation }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
@@ -24,7 +28,7 @@ export function EditProfileScreen({ navigation }: any) {
     const renderInput = (label: string, value: string, setter: (t: string) => void, placeholder: string, icon?: any, multiline = false) => (
         <View style={styles.inputWrapper}>
             <Text style={[styles.label, { color: themeColors.text.secondary }]}>{label}</Text>
-            <View style={[styles.inputContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }, multiline && { height: 100, alignItems: 'flex-start' }]}>
+            <View style={[styles.inputContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }, multiline && { height: 100, alignItems: 'flex-start' }]}>
                 {icon && <Ionicons name={icon} size={20} color={themeColors.text.muted} style={{ marginRight: 12, marginTop: multiline ? 12 : 0 }} />}
                 <TextInput
                     style={[styles.input, { color: themeColors.text.primary }, multiline && { height: '100%', paddingTop: 12 }]}
@@ -54,7 +58,7 @@ export function EditProfileScreen({ navigation }: any) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={styles.avatarSection}>
-                        <View style={[styles.avatarCircle, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#F1F5F9', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+                        <View style={[styles.avatarCircle, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.elevated, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
                             <Ionicons name="camera-outline" size={32} color={themeColors.text.muted} />
                         </View>
                         <Text style={styles.changeAvatarText}>Fotoğrafı Değiştir</Text>
@@ -81,7 +85,7 @@ export function EditProfileScreen({ navigation }: any) {
                         <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Yetenekler</Text>
                         <View style={styles.skillsContainer}>
                             {['React Native', 'Figma', 'Node.js', 'UI/UX'].map((skill, index) => (
-                                <View key={index} style={[styles.skillBadge, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+                                <View key={index} style={[styles.skillBadge, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
                                     <Text style={[styles.skillText, { color: themeColors.text.primary }]}>{skill}</Text>
                                     <TouchableOpacity style={styles.removeIcon}>
                                         <Ionicons name="close-circle" size={16} color={themeColors.text.muted} />
@@ -89,7 +93,7 @@ export function EditProfileScreen({ navigation }: any) {
                                 </View>
                             ))}
                             <TouchableOpacity style={styles.addSkillBadge}>
-                                <Ionicons name="add" size={16} color="#F97316" />
+                                <Ionicons name="add" size={16} color={tokens.brand.orange} />
                                 <Text style={styles.addSkillText}>Yetenek Ekle</Text>
                             </TouchableOpacity>
                         </View>
@@ -108,7 +112,7 @@ export function EditProfileScreen({ navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -131,7 +135,7 @@ const styles = StyleSheet.create({
     },
     changeAvatarText: {
         ...Typography.label,
-        color: '#F97316',
+        color: tokens.brand.orange,
     },
     formSection: {
         gap: 16,
@@ -199,7 +203,7 @@ const styles = StyleSheet.create({
     },
     addSkillText: {
         ...Typography.label,
-        color: '#F97316',
+        color: tokens.brand.orange,
         marginLeft: 4,
     }
-});
+}));

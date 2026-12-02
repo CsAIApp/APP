@@ -8,9 +8,10 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export interface CheckboxProps {
   checked: boolean;
@@ -33,6 +34,8 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   style,
   testID,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const handleToggle = () => {
     if (disabled) return;
     onChange(!checked);
@@ -64,7 +67,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
               <Ionicons
                 name="checkmark"
                 size={16}
-                color={DesignTokens.text.onAccent}
+                color={tokens.text.onAccent}
               />
             ) : null}
           </View>
@@ -102,7 +105,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   wrapper: {
     width: '100%',
   },
@@ -129,15 +132,15 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   boxUnchecked: {
-    backgroundColor: DesignTokens.bg.surface,
-    borderColor: DesignTokens.border.strong,
+    backgroundColor: tokens.bg.surface,
+    borderColor: tokens.border.strong,
   },
   boxChecked: {
-    backgroundColor: DesignTokens.brand.orange,
-    borderColor: DesignTokens.brand.orange,
+    backgroundColor: tokens.brand.orange,
+    borderColor: tokens.brand.orange,
   },
   boxError: {
-    borderColor: DesignTokens.semantic.warning,
+    borderColor: tokens.semantic.warning,
   },
   labelContainer: {
     flex: 1,
@@ -145,14 +148,14 @@ const styles = StyleSheet.create({
   },
   labelText: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   errorText: {
     ...Typography.caption,
-    color: DesignTokens.semantic.warning,
+    color: tokens.semantic.warning,
     marginTop: Spacing.xs,
     paddingLeft: Spacing.xs,
   },
-});
+}));
 
 export default Checkbox;

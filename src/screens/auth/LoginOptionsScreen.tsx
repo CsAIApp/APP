@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import {
   Typography,
@@ -21,6 +20,8 @@ import {
   Button,
   Divider,
 } from '../../components';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export function LoginOptionsScreen({
   onBack,
@@ -30,6 +31,8 @@ export function LoginOptionsScreen({
   onGoogle,
   onGitHub,
 }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
@@ -74,7 +77,7 @@ export function LoginOptionsScreen({
                 <Ionicons
                   name="mail-outline"
                   size={Sizing.iconMd}
-                  color={DesignTokens.text.onAccent}
+                  color={tokens.text.onAccent}
                 />
               }
             />
@@ -88,7 +91,7 @@ export function LoginOptionsScreen({
                 <FontAwesome5
                   name="linkedin"
                   size={Sizing.iconMd}
-                  color={DesignTokens.text.primary}
+                  color={tokens.text.primary}
                 />
               }
             />
@@ -109,7 +112,7 @@ export function LoginOptionsScreen({
                 <FontAwesome5
                   name="github"
                   size={Sizing.iconMd}
-                  color={DesignTokens.text.primary}
+                  color={tokens.text.primary}
                 />
                 <Text
                   maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -132,7 +135,7 @@ export function LoginOptionsScreen({
                 <FontAwesome5
                   name="apple"
                   size={Sizing.iconMd}
-                  color={DesignTokens.text.primary}
+                  color={tokens.text.primary}
                 />
                 <Text
                   maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -155,7 +158,7 @@ export function LoginOptionsScreen({
                 <FontAwesome5
                   name="google"
                   size={Sizing.iconMd}
-                  color={DesignTokens.text.primary}
+                  color={tokens.text.primary}
                 />
                 <Text
                   maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -172,7 +175,7 @@ export function LoginOptionsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   screen: {
     flex: 1,
   },
@@ -187,12 +190,12 @@ const styles = StyleSheet.create({
   },
   titlePrimary: {
     ...Typography.headline,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     marginBottom: Spacing.md,
   },
   subtitle: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   optionsContainer: {
     gap: Spacing.md,
@@ -208,8 +211,8 @@ const styles = StyleSheet.create({
     minHeight: Sizing.buttonSecondary,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: DesignTokens.border.strong,
-    backgroundColor: DesignTokens.bg.surface,
+    borderColor: tokens.border.strong,
+    backgroundColor: tokens.bg.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -217,12 +220,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   socialBtnPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   socialLabel: {
     ...Typography.buttonSecondary,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
-});
+}));
 
 export default LoginOptionsScreen;

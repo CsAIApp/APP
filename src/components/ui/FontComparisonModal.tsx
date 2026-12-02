@@ -8,7 +8,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import {
   Typography,
@@ -17,6 +16,8 @@ import {
   MAX_HEADING_FONT_SIZE_MULTIPLIER,
 } from '../../theme/typography';
 import { ProjectCard, Project } from '../cards/ProjectCard';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export const TURKISH_GLYPH_TEST_STRING = 'Ağ Şİ Çö Üı İiIı ğüşiöç';
 export const TURKISH_GLYPH_TEST = TURKISH_GLYPH_TEST_STRING;
@@ -43,6 +44,8 @@ export const FontComparisonModal: React.FC<FontComparisonModalProps> = ({
   visible,
   onClose,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const families = [
     {
       key: 'manrope',
@@ -88,7 +91,7 @@ export const FontComparisonModal: React.FC<FontComparisonModalProps> = ({
               <Ionicons
                 name="close"
                 size={Sizing.iconLg}
-                color={DesignTokens.text.primary}
+                color={tokens.text.primary}
               />
             </Pressable>
           </View>
@@ -158,19 +161,19 @@ export const FontComparisonModal: React.FC<FontComparisonModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   backdrop: {
     flex: 1,
-    backgroundColor: DesignTokens.bg.overlay,
+    backgroundColor: tokens.bg.overlay,
     justifyContent: 'center',
     padding: Spacing.screenPadding,
   },
   panel: {
     maxHeight: '90%',
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderRadius: Radius.panel,
     borderWidth: 1,
-    borderColor: DesignTokens.border.strong,
+    borderColor: tokens.border.strong,
     overflow: 'hidden',
   },
   header: {
@@ -180,12 +183,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.border.subtle,
-    backgroundColor: DesignTokens.bg.surface,
+    borderBottomColor: tokens.border.subtle,
+    backgroundColor: tokens.bg.surface,
   },
   headerTitle: {
     ...Typography.bodyStrong,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     flex: 1,
   },
   closeBtn: {
@@ -204,20 +207,20 @@ const styles = StyleSheet.create({
   },
   familyLabel: {
     ...Typography.label,
-    color: DesignTokens.brand.orange,
+    color: tokens.brand.orange,
   },
   glyphBox: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     padding: Spacing.md,
     gap: Spacing.xs,
   },
   glyphLine: {
     ...Typography.body,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
-});
+}));
 
 export default FontComparisonModal;

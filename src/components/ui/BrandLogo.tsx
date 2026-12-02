@@ -10,6 +10,7 @@ import { View, Text, StyleSheet, ViewStyle, Image } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path, G } from 'react-native-svg';
 import { Colors, getColors, Spacing, BorderRadius } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
 
 interface BrandLogoProps {
     size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
@@ -26,6 +27,7 @@ const sizeMap = {
 };
 
 export function BrandLogo({ size = 'md', showText = true, style }: BrandLogoProps) {
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     const dimensions = sizeMap[size];
@@ -46,6 +48,7 @@ export function BrandLogo({ size = 'md', showText = true, style }: BrandLogoProp
 
 // Alternatif: Logo ikonu tek başına (PM harfleri içinde)
 export function BrandLogoIcon({ size = 'md', style }: Omit<BrandLogoProps, 'showText'>) {
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     const dimensions = sizeMap[size];
@@ -61,7 +64,7 @@ export function BrandLogoIcon({ size = 'md', style }: Omit<BrandLogoProps, 'show
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -94,4 +97,4 @@ const styles = StyleSheet.create({
         letterSpacing: 0.5,
         marginTop: -2,
     },
-});
+}));

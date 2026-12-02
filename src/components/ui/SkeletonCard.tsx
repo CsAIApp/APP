@@ -1,13 +1,14 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius } from '../../theme/spacing';
+import { makeStyles } from '@/theme/makeStyles';
 
 /**
  * Static SkeletonCard (No shimmer, no pulse, no gradient).
  * Used only if network/data is delayed.
  */
 export const SkeletonCard: React.FC<{ testID?: string }> = ({ testID }) => {
+    const styles = useStyles();
   return (
     <View testID={testID || 'skeleton-card'} style={styles.container}>
       <View style={styles.badgeRow}>
@@ -24,11 +25,11 @@ export const SkeletonCard: React.FC<{ testID?: string }> = ({ testID }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   container: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     borderRadius: Radius.card,
     padding: Spacing.cardPadding,
     marginBottom: Spacing.md,
@@ -42,19 +43,19 @@ const styles = StyleSheet.create({
     width: 72,
     height: 24,
     borderRadius: Radius.chip,
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   typeBlock: {
     width: 96,
     height: 24,
     borderRadius: Radius.chip,
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   titleLine: {
     width: '75%',
     height: 24,
     borderRadius: Radius.chip,
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
     marginBottom: Spacing.lg,
   },
   tagsRow: {
@@ -65,14 +66,14 @@ const styles = StyleSheet.create({
     width: 76,
     height: 32,
     borderRadius: Radius.chip,
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   tagBlockShort: {
     width: 48,
     height: 32,
     borderRadius: Radius.chip,
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
-});
+}));
 
 export default SkeletonCard;

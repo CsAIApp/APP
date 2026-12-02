@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Tokens, Typography } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface MatchChartProps {
     percentage: number; // 0 to 100
@@ -10,6 +12,8 @@ interface MatchChartProps {
 }
 
 export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChartProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const radius = (size - strokeWidth) / 2;
     const circumference = radius * 2 * Math.PI;
     
@@ -23,8 +27,8 @@ export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChar
                 <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
                     <Defs>
                         <LinearGradient id="match-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                            <Stop offset="0%" stopColor={Tokens.accent.orange} />
-                            <Stop offset="100%" stopColor={Tokens.accent.yellow} />
+                            <Stop offset="0%" stopColor={tokens.brand.orange} />
+                            <Stop offset="100%" stopColor={tokens.logo.yellow} />
                         </LinearGradient>
                     </Defs>
                     
@@ -33,7 +37,7 @@ export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChar
                         cx={size / 2} 
                         cy={size / 2} 
                         r={radius} 
-                        stroke={Tokens.bg.surface2}
+                        stroke={tokens.bg.elevated}
                         strokeWidth={strokeWidth} 
                         fill="none" 
                     />
@@ -63,7 +67,7 @@ export function MatchChart({ percentage, size = 64, strokeWidth = 4 }: MatchChar
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         justifyContent: 'center',
         alignItems: 'center',
@@ -90,4 +94,4 @@ const styles = StyleSheet.create({
         textTransform: 'uppercase',
         letterSpacing: 0.5,
     }
-});
+}));

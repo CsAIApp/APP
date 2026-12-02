@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
 
 export interface DividerProps {
   label?: string;
@@ -11,6 +11,7 @@ export interface DividerProps {
 }
 
 export const Divider: React.FC<DividerProps> = ({ label, style, testID }) => {
+    const styles = useStyles();
   if (!label) {
     return <View testID={testID} style={[styles.lineOnly, style]} />;
   }
@@ -29,11 +30,11 @@ export const Divider: React.FC<DividerProps> = ({ label, style, testID }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   lineOnly: {
     height: 1,
     width: '100%',
-    backgroundColor: DesignTokens.border.subtle,
+    backgroundColor: tokens.border.subtle,
     marginVertical: Spacing.lg,
   },
   container: {
@@ -45,13 +46,13 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: DesignTokens.border.subtle,
+    backgroundColor: tokens.border.subtle,
   },
   label: {
     ...Typography.caption,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
     marginHorizontal: Spacing.md,
   },
-});
+}));
 
 export default Divider;

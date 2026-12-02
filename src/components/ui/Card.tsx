@@ -6,8 +6,8 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius } from '../../theme/spacing';
+import { makeStyles } from '@/theme/makeStyles';
 
 export interface CardProps {
   children: React.ReactNode;
@@ -26,6 +26,7 @@ export const Card: React.FC<CardProps> = ({
   accessibilityLabel,
   testID,
 }) => {
+    const styles = useStyles();
   if (onPress) {
     return (
       <Pressable
@@ -51,21 +52,21 @@ export const Card: React.FC<CardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   card: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     overflow: 'hidden',
   },
   cardPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
-    borderColor: DesignTokens.border.strong,
+    backgroundColor: tokens.bg.elevated,
+    borderColor: tokens.border.strong,
   },
   content: {
     padding: Spacing.cardPadding,
   },
-});
+}));
 
 export default Card;

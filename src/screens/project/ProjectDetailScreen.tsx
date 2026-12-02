@@ -8,7 +8,6 @@ import {
   Share,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
 import {
@@ -24,6 +23,8 @@ import {
   ContactBottomSheet,
 } from '../../components';
 import { useGlobalState } from '../../context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export interface ProjectDetail {
   id: string;
@@ -89,6 +90,8 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
   onShare,
   onOwnerPress,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [showContactSheet, setShowContactSheet] = useState(false);
@@ -184,7 +187,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
               <Ionicons
                 name="share-outline"
                 size={Sizing.iconMd}
-                color={DesignTokens.text.primary}
+                color={tokens.text.primary}
               />
             </Pressable>
           }
@@ -220,7 +223,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
                 <Ionicons
                   name="business-outline"
                   size={Sizing.iconSm}
-                  color={DesignTokens.text.secondary}
+                  color={tokens.text.secondary}
                 />
                 <Text
                   maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -289,7 +292,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
                       <Ionicons
                         name="briefcase-outline"
                         size={Sizing.iconMd}
-                        color={DesignTokens.brand.orange}
+                        color={tokens.brand.orange}
                       />
                     </View>
                     <View style={styles.roleTextContainer}>
@@ -319,7 +322,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
                       <Ionicons
                         name="chevron-forward"
                         size={Sizing.iconMd}
-                        color={DesignTokens.text.tertiary}
+                        color={tokens.text.tertiary}
                       />
                     )}
                   </View>
@@ -389,7 +392,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
                     <Ionicons
                       name="chatbubble-outline"
                       size={Sizing.iconMd}
-                      color={DesignTokens.brand.orange}
+                      color={tokens.brand.orange}
                     />
                   </Pressable>
                 </View>
@@ -513,7 +516,7 @@ const SAMPLE_PROJECT: ProjectDetail = {
   ],
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   screen: {
     flex: 1,
   },
@@ -528,7 +531,7 @@ const styles = StyleSheet.create({
     marginRight: -Spacing.sm,
   },
   headerIconBtnPressed: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
   },
   scrollView: {
     flex: 1,
@@ -549,7 +552,7 @@ const styles = StyleSheet.create({
   },
   projectTitle: {
     ...Typography.headline,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   companyRow: {
     flexDirection: 'row',
@@ -559,14 +562,14 @@ const styles = StyleSheet.create({
   },
   companyText: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   section: {
     marginBottom: Spacing.sectionGap,
   },
   descriptionText: {
     ...Typography.body,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -585,7 +588,7 @@ const styles = StyleSheet.create({
     width: Sizing.avatarMd,
     height: Sizing.avatarMd,
     borderRadius: Radius.sm,
-    backgroundColor: DesignTokens.brand.orangeMuted,
+    backgroundColor: tokens.brand.orangeMuted,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.md,
@@ -596,15 +599,15 @@ const styles = StyleSheet.create({
   },
   roleTitle: {
     ...Typography.bodyStrong,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   roleTitleFilled: {
-    color: DesignTokens.text.tertiary,
+    color: tokens.text.tertiary,
     textDecorationLine: 'line-through',
   },
   roleLevel: {
     ...Typography.caption,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
     marginTop: Spacing.xs,
   },
   teamMemberRow: {
@@ -628,12 +631,12 @@ const styles = StyleSheet.create({
   },
   memberName: {
     ...Typography.bodyStrong,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     flexShrink: 1,
   },
   memberRoleText: {
     ...Typography.caption,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
     marginTop: Spacing.xs,
   },
   ownerBadgeWrapper: {
@@ -645,16 +648,16 @@ const styles = StyleSheet.create({
     minWidth: Sizing.minTouchTarget,
     minHeight: Sizing.minTouchTarget,
     borderRadius: Radius.md,
-    backgroundColor: DesignTokens.brand.orangeMuted,
+    backgroundColor: tokens.brand.orangeMuted,
     borderWidth: 1,
-    borderColor: DesignTokens.brand.orange,
+    borderColor: tokens.brand.orange,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   contactButtonPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
-});
+}));
 
 export default ProjectDetailScreen;

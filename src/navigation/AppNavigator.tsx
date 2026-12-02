@@ -8,12 +8,12 @@
  */
 
 import React, { useState } from 'react';
-import { NavigationContainer, DarkTheme, CommonActions } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, DefaultTheme, CommonActions } from '@react-navigation/native';
+import type { ThemeTokens } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Alert } from 'react-native';
 import { AppBackground, NewProjectModal } from '@/components';
-import { DesignTokens } from '@/theme';
 
 import { CustomTabBar } from './CustomTabBar';
 
@@ -36,6 +36,7 @@ import { SettingsScreen } from '@/screens/settings/SettingsScreen';
 import { ProjectDetailScreen } from '@/screens/project/ProjectDetailScreen';
 import { CreateProjectScreen } from '@/screens/project/CreateProjectScreen';
 import { ApplicantListScreen } from '@/screens/project/ApplicantListScreen';
+import { useTheme, useTokens } from '@/context/ThemeContext';
 
 // Stack & Tab types
 export type RootStackParamList = {
@@ -73,13 +74,14 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 // Auth Navigator
 function AuthNavigator() {
+    const tokens = useTokens();
     return (
         <AuthStack.Navigator
             initialRouteName="Welcome"
             screenOptions={{
                 headerShown: false,
                 animation: 'slide_from_right',
-                contentStyle: { backgroundColor: DesignTokens.bg.base },
+                contentStyle: { backgroundColor: tokens.bg.base },
             }}
         >
             <AuthStack.Screen name="Welcome" component={WelcomeWrapper} />
@@ -92,17 +94,17 @@ function AuthNavigator() {
     );
 }
 
-const NavDarkTheme = {
-    ...DarkTheme,
+const buildNavTheme = (tokens: ThemeTokens, isDarkMode: boolean) => ({
+    ...(isDarkMode ? DarkTheme : DefaultTheme),
     colors: {
-        ...DarkTheme.colors,
-        primary: DesignTokens.brand.orange,
-        background: DesignTokens.bg.base,
-        card: DesignTokens.bg.base,
-        text: DesignTokens.text.primary,
-        border: DesignTokens.border.subtle,
+        ...(isDarkMode ? DarkTheme : DefaultTheme).colors,
+        primary: tokens.brand.orange,
+        background: tokens.bg.base,
+        card: tokens.bg.base,
+        text: tokens.text.primary,
+        border: tokens.border.subtle,
     },
-};
+});
 
 function resetToRootRoute(navigation: any, routeName: keyof RootStackParamList) {
     const rootNav = navigation.getParent() ?? navigation;
@@ -315,16 +317,19 @@ function EmptyStateWrapper({ route, navigation }: any) {
 
 // Root Navigator
 export function AppNavigator() {
+    const tokens = useTokens();
+    const { isDarkMode } = useTheme();
+    const navTheme = React.useMemo(() => buildNavTheme(tokens, isDarkMode), [tokens, isDarkMode]);
     const [isAuthenticated] = useState(false);
 
     return (
-        <NavigationContainer theme={NavDarkTheme}>
+        <NavigationContainer theme={navTheme}>
             <RootStack.Navigator
                 screenOptions={{
                     headerShown: false,
                     animation: 'slide_from_right',
                     gestureEnabled: true,
-                    contentStyle: { backgroundColor: DesignTokens.bg.base },
+                    contentStyle: { backgroundColor: tokens.bg.base },
                 }}
             >
                 {!isAuthenticated ? (

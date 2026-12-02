@@ -186,12 +186,12 @@ test('Radius scale matches 8 (chip), 12 (card), 16 (panel), 9999 (full)', () => 
   expect(Radius.full).toBe(9999);
 });
 
-test('TypeScale minimum is 13dp and strictly ascending (13 < 14 < 15 < 16 < 17 < 20 < 22 < 28) with Manrope font family', () => {
-  expect(TypeScale.caption).toBe(13);
-  expect(TypeScale.label).toBe(14);
-  expect(TypeScale.chip).toBe(15);
-  expect(TypeScale.body).toBe(16);
-  expect(TypeScale.bodyStrong).toBe(17);
+test('TypeScale minimum is 14dp and strictly ascending (14 < 15 < 16 < 17 < 18 < 20 < 22 < 28) with Manrope font family', () => {
+  expect(TypeScale.caption).toBe(14);
+  expect(TypeScale.label).toBe(15);
+  expect(TypeScale.chip).toBe(16);
+  expect(TypeScale.body).toBe(17);
+  expect(TypeScale.bodyStrong).toBe(18);
   expect(TypeScale.cardTitle).toBe(20);
   expect(TypeScale.title).toBe(22);
   expect(TypeScale.headline).toBe(28);
@@ -207,14 +207,14 @@ test('TypeScale minimum is 13dp and strictly ascending (13 < 14 < 15 < 16 < 17 <
     TypeScale.headline,
   ];
   for (let i = 0; i < ordered.length; i++) {
-    expect(ordered[i]).toBeGreaterThanOrEqual(13);
+    expect(ordered[i]).toBeGreaterThanOrEqual(14);
     if (i > 0) {
       expect(ordered[i] > ordered[i - 1]).toBe(true);
     }
   }
 
-  expect(Typography.body.fontSize).toBe(16);
-  expect(Typography.body.lineHeight).toBe(24);
+  expect(Typography.body.fontSize).toBe(17);
+  expect(Typography.body.lineHeight).toBe(25);
   expect(Typography.cardTitle.fontSize).toBe(20);
   expect(Typography.title.fontSize).toBe(22);
   expect(Typography.headline.fontSize).toBe(28);

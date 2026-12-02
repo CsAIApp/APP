@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Tokens } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface ProfileRingProps {
     score?: number; // 0 to 100
@@ -14,6 +16,8 @@ export function ProfileRing({
     size = 120, 
     strokeWidth = 3 
 }: ProfileRingProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const radius = (size - strokeWidth) / 2;
     const circumference = radius * 2 * Math.PI;
     
@@ -36,7 +40,7 @@ export function ProfileRing({
                         cx={size / 2} 
                         cy={size / 2} 
                         r={radius} 
-                        stroke={Tokens.border.faint}
+                        stroke={tokens.border.subtle}
                         strokeWidth={strokeWidth} 
                         fill="none" 
                     />
@@ -59,7 +63,7 @@ export function ProfileRing({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         justifyContent: 'center',
         alignItems: 'center',
@@ -72,4 +76,4 @@ const styles = StyleSheet.create({
         shadowRadius: 12,
         elevation: 6,
     }
-});
+}));

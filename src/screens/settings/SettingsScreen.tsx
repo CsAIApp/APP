@@ -14,6 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header } from '@/components';
 import { getColors, Typography } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -41,6 +43,8 @@ export function SettingsScreen({
     onChangePassword,
     onLanguage,
 }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode, toggleTheme } = useTheme();
     const themeColors = getColors(isDarkMode);
@@ -152,11 +156,11 @@ export function SettingsScreen({
             activeOpacity={0.7}
             style={[
                 styles.settingItem,
-                !isLast && { borderBottomWidth: 1, borderBottomColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }
+                !isLast && { borderBottomWidth: 1, borderBottomColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }
             ]}
         >
             <View style={styles.settingLeft}>
-                <View style={[styles.iconContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#F1F5F9' }]}>
+                <View style={[styles.iconContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.elevated }]}>
                     <Ionicons
                         name={item.icon}
                         size={20}
@@ -171,8 +175,10 @@ export function SettingsScreen({
                     <Switch
                         value={item.switchValue}
                         onValueChange={item.onToggle}
-                        trackColor={{ false: isDarkMode ? themeColors.background.secondary : '#E2E8F0', true: '#F97316' }}
-                        thumbColor={'#FFFFFF'}
+                        trackColor={{ false: tokens.border.strong, true: tokens.brand.orange }}
+                        thumbColor={tokens.logo.containerBg}
+                        ios_backgroundColor={tokens.border.strong}
+                        {...({ activeThumbColor: tokens.logo.containerBg } as object)}
                     />
                 ) : (
                     <>
@@ -196,7 +202,7 @@ export function SettingsScreen({
                 {sections.map((section) => (
                     <View key={section.title} style={styles.section}>
                         <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>{section.title}</Text>
-                        <View style={[styles.card, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+                        <View style={[styles.card, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
                             {section.items.map((item, index) =>
                                 renderSettingItem(item, index === section.items.length - 1)
                             )}
@@ -206,7 +212,7 @@ export function SettingsScreen({
 
                 {/* Logout Button */}
                 <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
-                    <Ionicons name="log-out-outline" size={20} color="#EF4444" />
+                    <Ionicons name="log-out-outline" size={20} color={tokens.semantic.danger} />
                     <Text style={styles.logoutText}>Çıkış Yap</Text>
                 </TouchableOpacity>
 
@@ -217,7 +223,7 @@ export function SettingsScreen({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -279,15 +285,15 @@ const styles = StyleSheet.create({
         paddingVertical: 16,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: '#EF4444',
+        borderColor: tokens.semantic.danger,
     },
     logoutText: {
         ...Typography.buttonSecondary,
-        color: '#EF4444',
+        color: tokens.semantic.danger,
     },
     versionText: {
         ...Typography.caption,
         textAlign: 'center',
         marginTop: 32,
     },
-});
+}));

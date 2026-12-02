@@ -6,6 +6,7 @@ export * from './colors';
 export * from './typography';
 export * from './spacing';
 export * from './Tokens';
+export * from './makeStyles';
 
 import { Palette, Gradients, Colors, getColors } from './colors';
 import { Typography, FontFamily } from './typography';

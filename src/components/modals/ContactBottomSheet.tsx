@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Modal, TouchableOpacity, TouchableWithoutFeedba
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, getColors } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
 
 interface ContactBottomSheetProps {
     visible: boolean;
@@ -12,6 +13,7 @@ interface ContactBottomSheetProps {
 }
 
 export function ContactBottomSheet({ visible, onClose, onDirectMessage, ownerEmail }: ContactBottomSheetProps) {
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -56,7 +58,7 @@ export function ContactBottomSheet({ visible, onClose, onDirectMessage, ownerEma
                             </TouchableOpacity>
 
                             <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-                                <Text style={[styles.cancelText, { color: Colors.semantic.error }]}>İptal</Text>
+                                <Text style={[styles.cancelText, { color: themeColors.semantic.error }]}>İptal</Text>
                             </TouchableOpacity>
                         </View>
                     </TouchableWithoutFeedback>
@@ -66,7 +68,7 @@ export function ContactBottomSheet({ visible, onClose, onDirectMessage, ownerEma
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.5)',
@@ -106,4 +108,4 @@ const styles = StyleSheet.create({
     cancelText: {
         ...Typography.button,
     }
-});
+}));

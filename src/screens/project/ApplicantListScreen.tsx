@@ -6,10 +6,14 @@ import { getColors, Typography } from '@/theme';
 import { useTheme, useGlobalState } from '@/context';
 import { Header, UserAvatar, GlassButton } from '@/components';
 import { Applicant } from '@/context/GlobalStateContext';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 // Mocks removed as per user request to show real or empty data
 
 export function ApplicantListScreen({ route, navigation }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const { projectId } = route.params;
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
@@ -107,8 +111,8 @@ export function ApplicantListScreen({ route, navigation }: any) {
             <TouchableOpacity 
                 style={[
                     styles.applicantCard, 
-                    { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' },
-                    isSelected && { borderColor: '#22C55E', backgroundColor: isDarkMode ? 'rgba(34,197,94,0.1)' : '#F0FDF4' },
+                    { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle },
+                    isSelected && { borderColor: tokens.semantic.success, backgroundColor: tokens.status.successBg },
                     isRejected && { opacity: 0.6 }
                 ]}
                 onPress={() => toggleSelection(item.id)}
@@ -117,7 +121,7 @@ export function ApplicantListScreen({ route, navigation }: any) {
                 {/* En soldaki TİK alanı */}
                 <View style={styles.tickArea}>
                     <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
-                        {isSelected && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+                        {isSelected && <Ionicons name="checkmark" size={16} color={tokens.text.onAccent} />}
                     </View>
                 </View>
 
@@ -131,7 +135,7 @@ export function ApplicantListScreen({ route, navigation }: any) {
                         </View>
                         {isRejected && (
                             <View style={[styles.statusBadge, { backgroundColor: 'rgba(239,68,68,0.1)' }]}>
-                                <Text style={[styles.statusBadgeText, { color: '#EF4444' }]}>REDDEDİLDİ</Text>
+                                <Text style={[styles.statusBadgeText, { color: tokens.semantic.danger }]}>REDDEDİLDİ</Text>
                             </View>
                         )}
                     </View>
@@ -146,14 +150,14 @@ export function ApplicantListScreen({ route, navigation }: any) {
                     <View style={styles.actionsRow}>
                         {item.status === 'accepted' ? (
                             <TouchableOpacity 
-                                style={[styles.actionBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#F1F5F9' }]}
+                                style={[styles.actionBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : tokens.bg.elevated }]}
                                 onPress={() => startChat(item)}
                             >
                                 <Ionicons name="chatbubble-outline" size={16} color={themeColors.text.primary} />
                                 <Text style={[styles.actionText, { color: themeColors.text.primary }]}>Mesaj Yaz</Text>
                             </TouchableOpacity>
                         ) : item.status === 'rejected' ? (
-                            <Text style={[styles.statusNoteText, { color: '#EF4444' }]}>Bu aday reddedildi.</Text>
+                            <Text style={[styles.statusNoteText, { color: tokens.semantic.danger }]}>Bu aday reddedildi.</Text>
                         ) : (
                             <Text style={[styles.statusNoteText, { color: themeColors.text.muted }]}>Aday henüz kabul edilmedi.</Text>
                         )}
@@ -169,14 +173,14 @@ export function ApplicantListScreen({ route, navigation }: any) {
                 <Header title="Başvurular" showBack onBack={() => navigation.goBack()} />
             </View>
 
-            <View style={[styles.toolbar, { borderBottomColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+            <View style={[styles.toolbar, { borderBottomColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
                 <TouchableOpacity style={styles.toolBtn} onPress={handleAcceptSelected}>
-                    <Ionicons name="checkmark-circle-outline" size={20} color="#22C55E" />
-                    <Text style={[styles.toolBtnText, { color: '#22C55E' }]}>Kabul Et</Text>
+                    <Ionicons name="checkmark-circle-outline" size={20} color={tokens.semantic.success} />
+                    <Text style={[styles.toolBtnText, { color: tokens.semantic.success }]}>Kabul Et</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.toolBtn} onPress={handleRejectSelected}>
-                    <Ionicons name="close-circle-outline" size={20} color="#EF4444" />
-                    <Text style={[styles.toolBtnText, { color: '#EF4444' }]}>Red Maili At</Text>
+                    <Ionicons name="close-circle-outline" size={20} color={tokens.semantic.danger} />
+                    <Text style={[styles.toolBtnText, { color: tokens.semantic.danger }]}>Red Maili At</Text>
                 </TouchableOpacity>
             </View>
 
@@ -196,7 +200,7 @@ export function ApplicantListScreen({ route, navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: { flex: 1 },
     toolbar: {
         flexDirection: 'row',
@@ -208,12 +212,12 @@ const styles = StyleSheet.create({
     toolBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.05)',
+        backgroundColor: tokens.bg.elevated,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
+        borderColor: tokens.border.subtle,
         gap: 6,
     },
     toolBtnText: {
@@ -241,13 +245,13 @@ const styles = StyleSheet.create({
         height: 24,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#94A3B8',
+        borderColor: tokens.border.strong,
         alignItems: 'center',
         justifyContent: 'center',
     },
     checkboxSelected: {
-        backgroundColor: '#22C55E',
-        borderColor: '#22C55E',
+        backgroundColor: tokens.semantic.success,
+        borderColor: tokens.semantic.success,
     },
     contentArea: {
         flex: 1,
@@ -310,4 +314,4 @@ const styles = StyleSheet.create({
     actionText: {
         ...Typography.caption,
     }
-});
+}));

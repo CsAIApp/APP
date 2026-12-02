@@ -26,7 +26,6 @@ import {
     FontComparisonModal,
 } from '@/components';
 import {
-    DesignTokens,
     Typography,
     Spacing,
     Radius,
@@ -36,6 +35,8 @@ import {
 } from '@/theme';
 import { useDrawer } from '@/context';
 import { useGlobalState } from '@/context/GlobalStateContext';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 const { height } = Dimensions.get('window');
 
@@ -52,6 +53,8 @@ export function ExploreScreen({
     isLoading = false,
     onSearchSubmit,
 }: ExploreScreenProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { state } = useGlobalState();
     const { isOpen, progress, toggleDrawer, closeDrawer, syncOpenState } = useDrawer();
@@ -170,7 +173,7 @@ export function ExploreScreen({
                         <Ionicons
                             name="notifications-outline"
                             size={24}
-                            color={DesignTokens.text.primary}
+                            color={tokens.text.primary}
                         />
                         <View style={styles.notificationDot} />
                     </TouchableOpacity>
@@ -195,22 +198,22 @@ export function ExploreScreen({
             style={[
                 styles.searchContainer,
                 {
-                    backgroundColor: DesignTokens.bg.surface,
-                    borderColor: DesignTokens.border.card,
+                    backgroundColor: tokens.bg.surface,
+                    borderColor: tokens.border.card,
                 },
             ]}
         >
-            <Ionicons name="search" size={20} color={DesignTokens.text.tertiary} />
+            <Ionicons name="search" size={20} color={tokens.text.tertiary} />
             <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 onSubmitEditing={() => onSearchSubmit?.(searchQuery)}
                 returnKeyType="search"
                 placeholder="Proje veya takım arkadaşı ara"
-                placeholderTextColor={DesignTokens.text.tertiary}
+                placeholderTextColor={tokens.text.tertiary}
                 allowFontScaling
                 maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-                style={[styles.searchInput, { color: DesignTokens.text.primary }]}
+                style={[styles.searchInput, { color: tokens.text.primary }]}
                 testID="explore-search-input"
             />
         </View>
@@ -233,11 +236,11 @@ export function ExploreScreen({
                             styles.categoryPill,
                             {
                                 backgroundColor: isActive
-                                    ? DesignTokens.brand.orange
-                                    : DesignTokens.bg.surface,
+                                    ? tokens.brand.orange
+                                    : tokens.bg.surface,
                                 borderColor: isActive
-                                    ? DesignTokens.brand.orange
-                                    : DesignTokens.border.card,
+                                    ? tokens.brand.orange
+                                    : tokens.border.card,
                             },
                         ]}
                         onPress={() => setActiveCategory(cat)}
@@ -250,8 +253,8 @@ export function ExploreScreen({
                                 styles.categoryText,
                                 {
                                     color: isActive
-                                        ? DesignTokens.text.onAccent
-                                        : DesignTokens.text.primary,
+                                        ? tokens.text.onAccent
+                                        : tokens.text.primary,
                                 },
                             ]}
                         >
@@ -297,7 +300,7 @@ export function ExploreScreen({
                                             maxFontSizeMultiplier={MAX_HEADING_FONT_SIZE_MULTIPLIER}
                                             style={[
                                                 styles.sectionTitle,
-                                                { color: DesignTokens.text.primary },
+                                                { color: tokens.text.primary },
                                             ]}
                                         >
                                             Senin için Seçtiklerimiz
@@ -312,7 +315,7 @@ export function ExploreScreen({
                                                 maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                                                 style={[
                                                     styles.seeAllText,
-                                                    { color: DesignTokens.brand.orange },
+                                                    { color: tokens.brand.orange },
                                                 ]}
                                             >
                                                 Tümünü gör
@@ -347,7 +350,7 @@ export function ExploreScreen({
                                             maxFontSizeMultiplier={MAX_HEADING_FONT_SIZE_MULTIPLIER}
                                             style={[
                                                 styles.sectionTitle,
-                                                { color: DesignTokens.text.primary },
+                                                { color: tokens.text.primary },
                                             ]}
                                         >
                                             Popüler Projeler
@@ -388,7 +391,7 @@ export function ExploreScreen({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
         backgroundColor: 'transparent',
@@ -413,15 +416,15 @@ const styles = StyleSheet.create({
         minHeight: 36,
         paddingHorizontal: Spacing.xs + 2,
         borderRadius: Radius.sm,
-        backgroundColor: DesignTokens.bg.elevated,
+        backgroundColor: tokens.bg.elevated,
         borderWidth: 1,
-        borderColor: DesignTokens.border.subtle,
+        borderColor: tokens.border.subtle,
         alignItems: 'center',
         justifyContent: 'center',
     },
     fontCompareBtnText: {
         ...Typography.label,
-        color: DesignTokens.text.secondary,
+        color: tokens.text.secondary,
     },
     iconBtn: {
         minWidth: Sizing.minTouchTarget,
@@ -436,9 +439,9 @@ const styles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: DesignTokens.banner.red,
+        backgroundColor: tokens.banner.red,
         borderWidth: 1,
-        borderColor: DesignTokens.text.primary,
+        borderColor: tokens.text.primary,
     },
     avatarBtn: {
         width: 36,
@@ -513,4 +516,4 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         gap: Spacing.md,
     },
-});
+}));
