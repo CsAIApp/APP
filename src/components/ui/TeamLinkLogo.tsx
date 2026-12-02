@@ -32,10 +32,47 @@ interface TeamLinkLogoProps {
     showSubtitle?: boolean;
 }
 
-const ICON_WIDTH = 42;
-const CLOSED_HEIGHT = 42;
-const OPEN_HEIGHT = 50;
+const ICON_SIZE = 42;
 const DOT_SIZE = 7.5;
+const LINE_THICKNESS = 2;
+
+/*
+ * Geometry from the TeamLink logo sketch, as fractions of the (square) icon box.
+ * Closed (menu): two rows, a dot at each end and a bar between them
+ *   orange — yellow
+ *   navy   — blue
+ * Open (logo): navy & blue on top, an X in the middle, orange & yellow below,
+ * the bottom pair sitting closer to the centre than the top pair.
+ */
+const CLOSED_ROW_TOP = 0.375;
+const CLOSED_ROW_BOTTOM = 0.625;
+const CLOSED_DOT_LEFT = 0.19;
+const CLOSED_DOT_RIGHT = 0.81;
+const CLOSED_BAR_LENGTH = 0.38;
+
+const OPEN_TOP_ROW = 0.22;
+const OPEN_BOTTOM_ROW = 0.78;
+const OPEN_TOP_LEFT = 0.26;
+const OPEN_TOP_RIGHT = 0.74;
+const OPEN_BOTTOM_LEFT = 0.37;
+const OPEN_BOTTOM_RIGHT = 0.63;
+const OPEN_X_LENGTH = 0.4;
+const OPEN_X_ANGLE = 30;
+
+/** Fraction of the box -> top/left offset of a dot whose centre sits there. */
+const dotPos = (fraction: number) => fraction * ICON_SIZE - DOT_SIZE / 2;
+
+// Dot offsets precomputed outside the worklets (worklets cannot call plain JS helpers)
+const D_CLOSED_DOT_LEFT = dotPos(CLOSED_DOT_LEFT);
+const D_CLOSED_DOT_RIGHT = dotPos(CLOSED_DOT_RIGHT);
+const D_CLOSED_ROW_BOTTOM = dotPos(CLOSED_ROW_BOTTOM);
+const D_CLOSED_ROW_TOP = dotPos(CLOSED_ROW_TOP);
+const D_OPEN_BOTTOM_LEFT = dotPos(OPEN_BOTTOM_LEFT);
+const D_OPEN_BOTTOM_RIGHT = dotPos(OPEN_BOTTOM_RIGHT);
+const D_OPEN_BOTTOM_ROW = dotPos(OPEN_BOTTOM_ROW);
+const D_OPEN_TOP_LEFT = dotPos(OPEN_TOP_LEFT);
+const D_OPEN_TOP_RIGHT = dotPos(OPEN_TOP_RIGHT);
+const D_OPEN_TOP_ROW = dotPos(OPEN_TOP_ROW);
 
 export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
     progress,
@@ -44,32 +81,24 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
     variant = 'header',
     showSubtitle = false,
 }) => {
-    // 1. Container stretches downward from square (42x42) to vertical rectangle (42x50)
-    const containerAnimStyle = useAnimatedStyle(() => {
-        const h = interpolate(
-            progress.value,
-            [0, 1],
-            [CLOSED_HEIGHT, OPEN_HEIGHT],
-            Extrapolation.CLAMP
-        );
-        return {
-            width: ICON_WIDTH,
-            height: h,
-        };
-    });
+    // 1. The icon box stays square; only its contents move
+    const containerAnimStyle = useAnimatedStyle(() => ({
+        width: ICON_SIZE,
+        height: ICON_SIZE,
+    }));
 
     // 2. Top-Row Dots in Closed State (Orange & Yellow) slide DOWN to bottom row in Open State
     const orangeDotStyle = useAnimatedStyle(() => {
-        const topY = interpolate(progress.value, [0, 1], [9, 34.5], Extrapolation.CLAMP);
-        const leftX = interpolate(progress.value, [0, 1], [7, 10], Extrapolation.CLAMP);
+        const topY = interpolate(progress.value, [0, 1], [D_CLOSED_ROW_TOP, D_OPEN_BOTTOM_ROW], Extrapolation.CLAMP);
+        const leftX = interpolate(progress.value, [0, 1], [D_CLOSED_DOT_LEFT, D_OPEN_BOTTOM_LEFT], Extrapolation.CLAMP);
         return {
             transform: [{ translateX: leftX }, { translateY: topY }],
         };
     });
 
     const yellowDotStyle = useAnimatedStyle(() => {
-        const topY = interpolate(progress.value, [0, 1], [9, 34.5], Extrapolation.CLAMP);
-        const leftX = interpolate(progress.value, [0, 1], [27.5, 24.5], Extrapolation.CLAMP);
+        const topY = interpolate(progress.value, [0, 1], [D_CLOSED_ROW_TOP, D_OPEN_BOTTOM_ROW], Extrapolation.CLAMP);
+        const leftX = interpolate(progress.value, [0, 1], [D_CLOSED_DOT_RIGHT, D_OPEN_BOTTOM_RIGHT], Extrapolation.CLAMP);
         return {
             transform: [{ translateX: leftX }, { translateY: topY }],
         };
@@ -77,16 +106,16 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
 
     // 3. Bottom-Row Dots in Closed State (Navy & Blue) slide UP to top row in Open State
     const navyDotStyle = useAnimatedStyle(() => {
-        const topY = interpolate(progress.value, [0, 1], [25.5, 7.5], Extrapolation.CLAMP);
-        const leftX = interpolate(progress.value, [0, 1], [7, 7], Extrapolation.CLAMP);
+        const topY = interpolate(progress.value, [0, 1], [D_CLOSED_ROW_BOTTOM, D_OPEN_TOP_ROW], Extrapolation.CLAMP);
+        const leftX = interpolate(progress.value, [0, 1], [D_CLOSED_DOT_LEFT, D_OPEN_TOP_LEFT], Extrapolation.CLAMP);
         return {
             transform: [{ translateX: leftX }, { translateY: topY }],
         };
     });
 
     const blueDotStyle = useAnimatedStyle(() => {
-        const topY = interpolate(progress.value, [0, 1], [25.5, 7.5], Extrapolation.CLAMP);
-        const leftX = interpolate(progress.value, [0, 1], [27.5, 27.5], Extrapolation.CLAMP);
+        const topY = interpolate(progress.value, [0, 1], [D_CLOSED_ROW_BOTTOM, D_OPEN_TOP_ROW], Extrapolation.CLAMP);
+        const leftX = interpolate(progress.value, [0, 1], [D_CLOSED_DOT_RIGHT, D_OPEN_TOP_RIGHT], Extrapolation.CLAMP);
         return {
             transform: [{ translateX: leftX }, { translateY: topY }],
         };
@@ -94,28 +123,28 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
 
     // 4. Two horizontal gray lines converge to vertical center and rotate into an "X"
     const line1Style = useAnimatedStyle(() => {
-        const centerY = interpolate(progress.value, [0, 1], [12, 24.2], Extrapolation.CLAMP);
-        const rotateDeg = interpolate(progress.value, [0, 1], [0, 34], Extrapolation.CLAMP);
-        const lineW = interpolate(progress.value, [0, 1], [9, 14], Extrapolation.CLAMP);
+        const centerY = interpolate(progress.value, [0, 1], [CLOSED_ROW_TOP * ICON_SIZE, 0.5 * ICON_SIZE], Extrapolation.CLAMP);
+        const rotateDeg = interpolate(progress.value, [0, 1], [0, OPEN_X_ANGLE], Extrapolation.CLAMP);
+        const lineW = interpolate(progress.value, [0, 1], [CLOSED_BAR_LENGTH, OPEN_X_LENGTH], Extrapolation.CLAMP) * ICON_SIZE;
         return {
             width: lineW,
             transform: [
-                { translateX: (ICON_WIDTH - lineW) / 2 },
-                { translateY: centerY },
+                { translateX: (ICON_SIZE - lineW) / 2 },
+                { translateY: centerY - LINE_THICKNESS / 2 },
                 { rotateZ: `${rotateDeg}deg` },
             ],
         };
     });
 
     const line2Style = useAnimatedStyle(() => {
-        const centerY = interpolate(progress.value, [0, 1], [28.5, 24.2], Extrapolation.CLAMP);
-        const rotateDeg = interpolate(progress.value, [0, 1], [0, -34], Extrapolation.CLAMP);
-        const lineW = interpolate(progress.value, [0, 1], [9, 14], Extrapolation.CLAMP);
+        const centerY = interpolate(progress.value, [0, 1], [CLOSED_ROW_BOTTOM * ICON_SIZE, 0.5 * ICON_SIZE], Extrapolation.CLAMP);
+        const rotateDeg = interpolate(progress.value, [0, 1], [0, -OPEN_X_ANGLE], Extrapolation.CLAMP);
+        const lineW = interpolate(progress.value, [0, 1], [CLOSED_BAR_LENGTH, OPEN_X_LENGTH], Extrapolation.CLAMP) * ICON_SIZE;
         return {
             width: lineW,
             transform: [
-                { translateX: (ICON_WIDTH - lineW) / 2 },
-                { translateY: centerY },
+                { translateX: (ICON_SIZE - lineW) / 2 },
+                { translateY: centerY - LINE_THICKNESS / 2 },
                 { rotateZ: `${rotateDeg}deg` },
             ],
         };
@@ -250,7 +279,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 0,
         left: 0,
-        height: 1.6,
+        height: LINE_THICKNESS,
         borderRadius: 1,
         backgroundColor: DesignTokens.logo.lineGray,
     },
