@@ -33,7 +33,7 @@ import {
   validateFullName,
   validateEmail,
   validateUniversityDepartment,
-  validatePassword,
+  validateNewPassword,
   validateTermsAccepted,
 } from '../../utils/validation';
 
@@ -151,7 +151,7 @@ export function RegisterScreen({
       const r = validateUniversityDepartment(university);
       setErrors((prev) => ({ ...prev, university: r.error }));
     } else if (field === 'password') {
-      const r = validatePassword(password);
+      const r = validateNewPassword(password);
       setErrors((prev) => ({ ...prev, password: r.error }));
     }
   };
@@ -162,7 +162,7 @@ export function RegisterScreen({
     const nameRes = validateFullName(name);
     const emailRes = validateEmail(email);
     const uniRes = validateUniversityDepartment(university);
-    const passRes = validatePassword(password);
+    const passRes = validateNewPassword(password);
     const termsRes = validateTermsAccepted(acceptedTerms);
 
     setTouched({
@@ -364,8 +364,8 @@ export function RegisterScreen({
                 ref={passwordRef}
                 testID="register-password-input"
                 label="Şifre"
-                placeholder="En az 8 karakter"
-                helperText="En az 8 karakter."
+                placeholder="En az 8 karakter, ör. Takim.2026"
+                helperText="En az 8 karakter; büyük harf, küçük harf, rakam ve sembol."
                 leftIconName="lock-closed-outline"
                 isPassword
                 autoCapitalize="none"
@@ -379,7 +379,7 @@ export function RegisterScreen({
                   if (touched.password) {
                     setErrors((prev) => ({
                       ...prev,
-                      password: validatePassword(val).error,
+                      password: validateNewPassword(val).error,
                     }));
                   }
                 }}

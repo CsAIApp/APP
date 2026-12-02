@@ -60,6 +60,26 @@ export function validatePassword(value: string): FieldValidationResult {
   return { valid: true, sanitizedValue: '' };
 }
 
+/**
+ * Kayıtta yeni şifre kontrolü. Backend (ASP.NET Identity varsayılanları) büyük harf,
+ * küçük harf, rakam ve sembol istiyor. Identity harfleri yalnızca İngilizce A-Z / a-z olarak
+ * sayar (Ş, ğ gibi harfler sembol sayılır, büyük/küçük harf yerine geçmez); aynı kuralı burada uygulayarak kullanıcıya
+ * sunucunun belirsiz "şifre yeterince güçlü değil" hatası yerine net bir mesaj gösteriyoruz.
+ */
+export function validateNewPassword(value: string): FieldValidationResult {
+  const base = validatePassword(value);
+  if (!base.valid) return base;
+  const missing: string[] = [];
+  if (!/[A-Z]/.test(value)) missing.push('bir büyük harf (A-Z)');
+  if (!/[a-z]/.test(value)) missing.push('bir küçük harf (a-z)');
+  if (!/[0-9]/.test(value)) missing.push('bir rakam');
+  if (!/[^A-Za-z0-9]/.test(value)) missing.push('bir sembol (ör. ! . -)');
+  if (missing.length > 0) {
+    return { valid: false, error: `Şifre en az ${missing.join(', ')} içermeli.`, sanitizedValue: '' };
+  }
+  return { valid: true, sanitizedValue: '' };
+}
+
 export function validateTermsAccepted(accepted: boolean): { valid: boolean; error?: string } {
   if (!accepted) {
     return {

@@ -14,6 +14,7 @@ import {
   validateEmail,
   validateUniversityDepartment,
   validatePassword,
+  validateNewPassword,
   validateTermsAccepted,
 } from '../utils/validation';
 import { DesignTokens } from '../theme/colors';
@@ -151,6 +152,15 @@ test('validatePassword enforces minimum 8 characters and never echoes password i
   const ok = validatePassword('GucluSifre123');
   expect(ok.valid).toBe(true);
   expect(ok.sanitizedValue).toBe('');
+});
+
+test('validateNewPassword matches backend rules (upper, lower, digit, symbol)', () => {
+  expect(validateNewPassword('sifre1234').valid).toBe(false);
+  expect(validateNewPassword('GucluSifre123').error).toContain('sembol');
+  expect(validateNewPassword('GUCLU.2026').error).toContain('küçük harf');
+  expect(validateNewPassword('Şifre.2026').error).toContain('büyük harf');
+  expect(validateNewPassword('Sifre.ğ2026').valid).toBe(true);
+  expect(validateNewPassword('GucluSifre2026!').valid).toBe(true);
 });
 
 test('validateTermsAccepted blocks when false and returns calm Turkish warning', () => {
