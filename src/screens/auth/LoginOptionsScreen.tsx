@@ -5,24 +5,25 @@ import {
     Text,
     StyleSheet,
     TouchableOpacity,
-    ScrollView,
     Dimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { 
-    useAnimatedStyle, 
+import Animated, {
+    useAnimatedStyle,
     withSpring,
     useSharedValue,
     withRepeat,
     withSequence,
     withTiming,
-    Easing
+    Easing,
+    useAnimatedScrollHandler,
 } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
+import { ScrollRevealText } from '@/components';
 import { Tokens } from '@/theme';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 // Custom Glass Button for LoginOptions to perfectly match prompt's rigid constraints
 const LoginGlassButton = ({ icon, text, onPress }: { icon: any, text?: string, onPress: () => void }) => {
@@ -37,9 +38,9 @@ const LoginGlassButton = ({ icon, text, onPress }: { icon: any, text?: string, o
     });
 
     return (
-        <TouchableOpacity 
-            activeOpacity={1} 
-            onPress={onPress} 
+        <TouchableOpacity
+            activeOpacity={1}
+            onPress={onPress}
             onPressIn={() => setIsPressed(true)}
             onPressOut={() => setIsPressed(false)}
             style={{ width: text ? 'auto' : '100%', flex: text ? 0 : 1 }}
@@ -67,6 +68,7 @@ export function LoginOptionsScreen({
 }: any) {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
+    const scrollY = useSharedValue(0);
 
     // Pulse animation for orbs
     const pulseValue = useSharedValue(0.6);
@@ -85,54 +87,76 @@ export function LoginOptionsScreen({
         opacity: pulseValue.value
     }));
 
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (event) => {
+            scrollY.value = event.contentOffset.y;
+        }
+    });
+
     return (
         <View style={styles.container}>
             {/* 1. LAYER: KESİNLİKLE var(--bg-canvas) */}
             <View style={[StyleSheet.absoluteFill, { backgroundColor: Tokens.bg.canvas }]} />
 
             {/* 2. LAYER: Yumuşak Bulanık Enerji Parıltıları (Glow Orbs) */}
-            <Animated.View style={[StyleSheet.absoluteFill, animatedGlowStyle, { pointerEvents: 'none' }]}>
+            <Animated.View style={[StyleSheet.absoluteFill, animatedGlowStyle, { pointerEvents: 'none' }]}
+            >
                 <View style={[styles.orb, styles.orbTop]} />
                 <View style={[styles.orb, styles.orbBottom]} />
             </Animated.View>
 
             {/* Header: Back Button */}
-            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+            <View style={[styles.header, { paddingTop: insets.top + 16 }]}
+            >
                 <TouchableOpacity onPress={onBack} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color={Tokens.text.primary} />
                 </TouchableOpacity>
             </View>
 
-            <ScrollView
+            <Animated.ScrollView
                 contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48 }]}
                 showsVerticalScrollIndicator={false}
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
             >
                 {/* Hero Section */}
                 <View style={styles.heroSection}>
                     <Text style={styles.titlePrimary}>
-                        Bağlanmaya{'\n'}
+                        Bağlanmaya{'
+'}
                         <Text style={styles.titleSecondary}>Hazır mısın?</Text>
                     </Text>
-                    
+
                     <Text style={styles.subtitle}>
                         Ekiplerini keşfetmek ve yeni projeler inşa etmek için tercih ettiğin giriş yöntemini seç.
                     </Text>
+
+                    <ScrollRevealText
+                        text="When does a man die? When he is hit by a bullet? No! When he suffers a disease? No! When he ate a soup made out of a poisonous mushroom? No! A man dies when he is forgotten!"
+                        scrollY={scrollY}
+                        baseOpacity={0}
+                        enableBlur
+                        baseRotation={5}
+                        blurStrength={10}
+                        containerStyle={styles.quoteContainer}
+                        textStyle={styles.quoteText}
+                    />
                 </View>
 
                 {/* Login Options */}
                 <View style={styles.optionsContainer}>
                     {/* Primary Button */}
-                    <LoginGlassButton 
-                        icon="school-outline" 
-                        text="Üniversite E-postası ile Devam Et" 
-                        onPress={onUniversityEmail} 
+                    <LoginGlassButton
+                        icon="school-outline"
+                        text="Üniversite E-postası ile Devam Et"
+                        onPress={onUniversityEmail}
                     />
 
                     {/* Secondary Button */}
-                    <LoginGlassButton 
-                        icon="logo-linkedin" 
-                        text="LinkedIn ile Devam Et" 
-                        onPress={onLinkedIn} 
+                    <LoginGlassButton
+                        icon="logo-linkedin"
+                        text="LinkedIn ile Devam Et"
+                        onPress={onLinkedIn}
                     />
 
                     {/* Divider KESİNLİKLE hex içermez, token tabanlı */}
@@ -159,7 +183,7 @@ export function LoginOptionsScreen({
                         {' '}kabul etmiş olursunuz.
                     </Text>
                 </View>
-            </ScrollView>
+            </Animated.ScrollView>
         </View>
     );
 }
@@ -174,7 +198,7 @@ const styles = StyleSheet.create({
         height: width * 1.5,
         borderRadius: width,
         // Using Tokens completely
-        filter: 'blur(100px)' as any, 
+        filter: 'blur(100px)' as any,
     },
     orbTop: {
         backgroundColor: Tokens.accent.orangeDim,
@@ -225,6 +249,15 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: Tokens.accent.orange,
         lineHeight: 24,
+    },
+    quoteContainer: {
+        marginTop: 20,
+    },
+    quoteText: {
+        fontFamily: 'DMSans-Medium',
+        fontSize: 15,
+        color: Tokens.text.primary,
+        lineHeight: 22,
     },
     optionsContainer: {
         gap: 16,

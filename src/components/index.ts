@@ -15,6 +15,7 @@ export { BrandLogo } from './ui/BrandLogo';
 export { CustomDrawer } from './ui/CustomDrawer';
 export { GlassButton } from './ui/GlassButton';
 export { RadarChart } from './ui/RadarChart';
+export { ScrollRevealText } from './ui/ScrollRevealText';
 
 // Form Components
 export { Input, SearchInput } from './forms/Input';
