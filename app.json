@@ -31,10 +31,10 @@
     "plugins": [
       "expo-asset",
       "expo-localization",
-      "expo-font"
-    ],
-    "experiments": {
-      "typedRoutes": true
-    }
+      "expo-font",
+      "expo-image",
+      "expo-splash-screen",
+      "expo-status-bar"
+    ]
   }
 }

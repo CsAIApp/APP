@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Keyboard, Touchab
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassButton } from '@/components';
-import { getColors } from '@/theme';
+import { getColors, Typography } from '@/theme';
 import { useTheme } from '@/context';
 
 export function EditProfileScreen({ navigation }: any) {
@@ -130,8 +130,7 @@ const styles = StyleSheet.create({
         marginBottom: 12,
     },
     changeAvatarText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 14,
+        ...Typography.label,
         color: '#F97316',
     },
     formSection: {
@@ -141,8 +140,7 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     label: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 12,
+        ...Typography.caption,
         marginBottom: 8,
         marginLeft: 4,
         letterSpacing: 0.5,
@@ -157,8 +155,7 @@ const styles = StyleSheet.create({
     },
     input: {
         flex: 1,
-        fontFamily: 'DMSans-Regular',
-        fontSize: 15,
+        ...Typography.body,
     },
     divider: {
         height: 1,
@@ -166,8 +163,7 @@ const styles = StyleSheet.create({
         marginVertical: 8,
     },
     sectionTitle: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 18,
+        ...Typography.cardTitle,
         marginBottom: 8,
     },
     skillsContainer: {
@@ -184,8 +180,7 @@ const styles = StyleSheet.create({
         borderRadius: 20,
     },
     skillText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.label,
         marginRight: 8,
     },
     removeIcon: {
@@ -203,8 +198,7 @@ const styles = StyleSheet.create({
         borderStyle: 'dashed',
     },
     addSkillText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.label,
         color: '#F97316',
         marginLeft: 4,
     }

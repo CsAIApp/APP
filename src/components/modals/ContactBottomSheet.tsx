@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
         borderTopLeftRadius: BorderRadius.xl,
         borderTopRightRadius: BorderRadius.xl,
         padding: Spacing.lg,
-        paddingBottom: Spacing.xxl,
+        paddingBottom: Spacing['2xl'],
     },
     handle: {
         width: 40,
@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
     },
     optionText: {
         ...Typography.body,
-        fontSize: 16,
     },
     cancelButton: {
         marginTop: Spacing.xl,
@@ -106,6 +105,5 @@ const styles = StyleSheet.create({
     },
     cancelText: {
         ...Typography.button,
-        fontSize: 16,
     }
 });

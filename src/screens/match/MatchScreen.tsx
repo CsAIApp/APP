@@ -230,7 +230,7 @@ export function MatchScreen({ navigation }: any) {
     };
 
     return (
-        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+        <View style={[styles.container, { backgroundColor: 'transparent' }]}>
             <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
                 {renderTabs()}
             </View>
@@ -266,17 +266,17 @@ const styles = StyleSheet.create({
     tabContainer: { flexDirection: 'row', padding: 4, borderRadius: 16 },
     tabBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 12 },
     tabBtnActive: { elevation: 2, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
-    tabText: { fontFamily: 'Syne-Bold', fontSize: 14 },
+    tabText: { ...Typography.label },
     emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-    emptyTitle: { fontFamily: 'Syne-Bold', fontSize: 20, marginTop: 16, marginBottom: 24, textAlign: 'center' },
+    emptyTitle: { ...Typography.cardTitle, marginTop: 16, marginBottom: 24, textAlign: 'center' },
     createBtn: { paddingHorizontal: 24, paddingVertical: 16, borderRadius: 16 },
-    createBtnText: { fontFamily: 'Syne-Bold', fontSize: 14 },
+    createBtnText: { ...Typography.label },
     projectSelector: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 24, marginHorizontal: 24, borderRadius: 16, marginTop: 8 },
-    selectorText: { fontFamily: 'DMSans-Medium', fontSize: 14, marginRight: 8 },
+    selectorText: { ...Typography.label, marginRight: 8 },
     radarContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     bottomPanel: { borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 32, paddingHorizontal: 24 },
-    nameText: { fontFamily: 'Syne-Bold', fontSize: 28, marginBottom: 4 },
-    roleText: { fontFamily: 'DMSans-Medium', fontSize: 16, marginBottom: 24 },
+    nameText: { ...Typography.headline, marginBottom: 4 },
+    roleText: { ...Typography.body, marginBottom: 24 },
     actionRow: { flexDirection: 'row', gap: 16 },
     passButton: { flex: 1 },
     inviteButton: { flex: 1 }

@@ -1,196 +1,292 @@
-/**
- * Header Component
- * 
- * Ekran başlığı bileşeni.
- * Geri butonu, başlık, ve aksiyon butonları ile.
- * Light/Dark mode uyumlu.
- */
-
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, StatusBar } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ViewStyle,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, getColors, Typography, Spacing, ComponentSize } from '@/theme';
-import { useTheme } from '@/context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DesignTokens } from '../../theme/colors';
+import { Spacing, Sizing } from '../../theme/spacing';
+import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
+import { UserAvatar } from '../cards/UserAvatar';
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-interface HeaderAction {
-    icon: IconName;
-    onPress: () => void;
-    badge?: number;
-    color?: string;
+interface HeaderRightAction {
+  icon: keyof typeof Ionicons.glyphMap | string;
+  onPress: () => void;
 }
 
 interface HeaderProps {
-    title?: string;
-    subtitle?: string;
-    showBack?: boolean;
-    onBack?: () => void;
-    leftAction?: HeaderAction;
-    rightActions?: HeaderAction[];
-    transparent?: boolean;
-    centerTitle?: boolean;
-    titleComponent?: React.ReactNode;
+  title?: string;
+  titleComponent?: React.ReactNode;
+  subtitle?: string;
+  showBack?: boolean;
+  onBackPress?: () => void;
+  onBack?: () => void;
+  showNotifications?: boolean;
+  notificationCount?: number;
+  onNotificationPress?: () => void;
+  showMenu?: boolean;
+  onMenuPress?: () => void;
+  showProfile?: boolean;
+  profileUri?: string;
+  profileName?: string;
+  onProfilePress?: () => void;
+  rightContent?: React.ReactNode;
+  rightActions?: HeaderRightAction[];
+  transparent?: boolean;
+  style?: ViewStyle;
+  centerTitle?: boolean;
+  testID?: string;
 }
 
-export function Header({
-    title,
-    subtitle,
-    showBack = false,
-    onBack,
-    leftAction,
-    rightActions = [],
-    transparent = false,
-    centerTitle = true,
-    titleComponent,
-}: HeaderProps) {
-    const insets = useSafeAreaInsets();
-    const { isDarkMode } = useTheme();
-    const themeColors = getColors(isDarkMode);
+export const Header: React.FC<HeaderProps> = ({
+  title,
+  titleComponent,
+  subtitle,
+  showBack = false,
+  onBackPress,
+  onBack,
+  showNotifications = false,
+  notificationCount = 0,
+  onNotificationPress,
+  showMenu = false,
+  onMenuPress,
+  showProfile = false,
+  profileUri,
+  profileName = 'Kullanıcı',
+  onProfilePress,
+  rightContent,
+  rightActions,
+  transparent = true,
+  style,
+  centerTitle = false,
+  testID,
+}) => {
+  const insets = useSafeAreaInsets();
+  const handleBack = onBackPress || onBack;
 
-    const renderAction = (action: HeaderAction, index: number) => (
-        <TouchableOpacity
-            key={index}
-            onPress={action.onPress}
-            style={styles.actionButton}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-            <Ionicons
-                name={action.icon}
-                size={24}
-                color={action.color || themeColors.text.primary}
-            />
-            {action.badge !== undefined && action.badge > 0 && (
-                <View style={styles.badge}>
-                    <Text style={styles.badgeText}>
-                        {action.badge > 99 ? '99+' : action.badge}
-                    </Text>
-                </View>
-            )}
-        </TouchableOpacity>
-    );
-
-    return (
-        <>
-            <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
-            <View
-                style={[
-                    styles.container,
-                    { paddingTop: insets.top + Spacing.sm },
-                    !transparent && { backgroundColor: themeColors.background.primary },
-                ]}
+  return (
+    <View
+      testID={testID}
+      style={[
+        styles.outer,
+        { paddingTop: insets.top },
+        !transparent && styles.solidBg,
+        style,
+      ]}
+    >
+      <View style={styles.bar}>
+        <View style={styles.leftSection}>
+          {showBack && (
+            <Pressable
+              testID="header-back-button"
+              onPress={handleBack}
+              accessibilityRole="button"
+              accessibilityLabel="Geri dön"
+              style={styles.iconButton}
             >
-                {/* Left Side */}
-                <View style={styles.leftContainer}>
-                    {showBack && onBack && (
-                        <TouchableOpacity
-                            onPress={onBack}
-                            style={styles.backButton}
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                        >
-                            <Ionicons name="chevron-back" size={28} color={themeColors.text.primary} />
-                        </TouchableOpacity>
-                    )}
-                    {leftAction && renderAction(leftAction, -1)}
-                </View>
+              <Ionicons
+                name="chevron-back"
+                size={Sizing.iconLg}
+                color={DesignTokens.text.primary}
+              />
+            </Pressable>
+          )}
 
-                {/* Center - Title */}
-                <View style={[styles.centerContainer, centerTitle && styles.centerAbsolute]} pointerEvents="box-none">
-                    {titleComponent ? (
-                        titleComponent
-                    ) : (
-                        <View style={styles.titleWrapper}>
-                            {title && (
-                                <Text style={[styles.title, { color: themeColors.text.primary }]} numberOfLines={1}>
-                                    {title}
-                                </Text>
-                            )}
-                            {subtitle && (
-                                <Text style={[styles.subtitle, { color: themeColors.text.secondary }]} numberOfLines={1}>
-                                    {subtitle}
-                                </Text>
-                            )}
-                        </View>
-                    )}
-                </View>
+          {showMenu && (
+            <Pressable
+              testID="header-menu-button"
+              onPress={onMenuPress}
+              accessibilityRole="button"
+              accessibilityLabel="Menüyü aç"
+              style={styles.iconButton}
+            >
+              <Ionicons
+                name="menu"
+                size={Sizing.iconLg}
+                color={DesignTokens.text.primary}
+              />
+            </Pressable>
+          )}
 
-                {/* Right Side */}
-                <View style={styles.rightContainer}>
-                    {rightActions.map((action, index) => renderAction(action, index))}
-                </View>
+          {titleComponent ? (
+            <View style={styles.leftTitleBlock}>{titleComponent}</View>
+          ) : !centerTitle && title ? (
+            <View style={styles.leftTitleBlock}>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                numberOfLines={1}
+                style={styles.title}
+              >
+                {title}
+              </Text>
+              {subtitle ? (
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  numberOfLines={1}
+                  style={styles.subtitle}
+                >
+                  {subtitle}
+                </Text>
+              ) : null}
             </View>
-        </>
-    );
-}
+          ) : null}
+        </View>
+
+        {centerTitle && title ? (
+          <View style={styles.centerSection}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              numberOfLines={1}
+              style={styles.centerTitleText}
+            >
+              {title}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.spacer} />
+        )}
+
+        <View style={styles.rightSection}>
+          {rightContent}
+
+          {rightActions &&
+            rightActions.map((act, idx) => (
+              <Pressable
+                key={idx}
+                onPress={act.onPress}
+                accessibilityRole="button"
+                style={styles.iconButton}
+              >
+                <Ionicons
+                  name={act.icon as keyof typeof Ionicons.glyphMap}
+                  size={Sizing.iconMd}
+                  color={DesignTokens.text.primary}
+                />
+              </Pressable>
+            ))}
+
+          {showNotifications && (
+            <Pressable
+              testID="header-notifications-button"
+              onPress={onNotificationPress}
+              accessibilityRole="button"
+              accessibilityLabel="Bildirimler"
+              style={styles.iconButton}
+            >
+              <Ionicons
+                name="notifications-outline"
+                size={Sizing.iconMd}
+                color={DesignTokens.text.primary}
+              />
+              {notificationCount > 0 && <View style={styles.notificationDot} />}
+            </Pressable>
+          )}
+
+          {showProfile && (
+            <Pressable
+              testID="header-profile-button"
+              onPress={onProfilePress}
+              accessibilityRole="button"
+              accessibilityLabel="Profil"
+              style={styles.profileButton}
+            >
+              <UserAvatar source={profileUri} name={profileName} size="md" />
+            </Pressable>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-    container: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: Spacing.base,
-        paddingBottom: Spacing.sm,
-        minHeight: ComponentSize.headerHeight,
-    },
-    leftContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        minWidth: 60,
-        zIndex: 10,
-        elevation: 10,
-    },
-    centerContainer: {
-        flex: 1,
-        alignItems: 'center',
-    },
-    centerAbsolute: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    rightContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        minWidth: 60,
-        gap: Spacing.md,
-        zIndex: 1,
-    },
-    backButton: {
-        marginRight: Spacing.xs,
-    },
-    actionButton: {
-        padding: Spacing.xs,
-        position: 'relative',
-    },
-    titleWrapper: {
-        alignItems: 'center',
-    },
-    title: {
-        ...Typography.navTitle,
-    },
-    subtitle: {
-        ...Typography.caption,
-        marginTop: 2,
-    },
-    badge: {
-        position: 'absolute',
-        top: 0,
-        right: 0,
-        backgroundColor: Colors.powerOrange,
-        borderRadius: 10,
-        minWidth: 18,
-        height: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 4,
-    },
-    badgeText: {
-        color: '#FFFFFF',
-        fontSize: 10,
-        fontWeight: '700',
-    },
+  outer: {
+    width: '100%',
+    backgroundColor: 'transparent',
+  },
+  solidBg: {
+    backgroundColor: DesignTokens.bg.base,
+    borderBottomWidth: 1,
+    borderBottomColor: DesignTokens.border.subtle,
+  },
+  bar: {
+    minHeight: Sizing.headerHeight,
+    paddingHorizontal: Spacing.screenPadding,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  leftSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minWidth: Sizing.minTouchTarget,
+    minHeight: Sizing.minTouchTarget,
+  },
+  leftTitleBlock: {
+    marginLeft: Spacing.sm,
+  },
+  title: {
+    ...Typography.title,
+    color: DesignTokens.text.primary,
+  },
+  subtitle: {
+    ...Typography.caption,
+    color: DesignTokens.text.secondary,
+    marginTop: Spacing.xs,
+  },
+  centerSection: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.sm,
+  },
+  centerTitleText: {
+    ...Typography.bodyStrong,
+    color: DesignTokens.text.primary,
+    textAlign: 'center',
+  },
+  spacer: {
+    flex: 1,
+  },
+  rightSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    minWidth: Sizing.minTouchTarget,
+    minHeight: Sizing.minTouchTarget,
+    gap: Spacing.xs,
+  },
+  iconButton: {
+    width: Sizing.minTouchTarget,
+    height: Sizing.minTouchTarget,
+    minWidth: Sizing.minTouchTarget,
+    minHeight: Sizing.minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: -Spacing.sm,
+    borderRadius: Sizing.minTouchTarget / 2,
+  },
+  notificationDot: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.md,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: DesignTokens.brand.orange,
+    borderWidth: 1.5,
+    borderColor: DesignTokens.bg.base,
+  },
+  profileButton: {
+    minWidth: Sizing.minTouchTarget,
+    minHeight: Sizing.minTouchTarget,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
+
+export default Header;

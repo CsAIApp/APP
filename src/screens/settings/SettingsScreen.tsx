@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-native-localize'; // fallback or adjust if using i18next
+// fallback or adjust if using i18next
 import {
     View,
     Text,
@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header } from '@/components';
-import { getColors } from '@/theme';
+import { getColors, Typography } from '@/theme';
 import { useTheme } from '@/context';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -229,8 +229,7 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     sectionTitle: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.caption,
         marginBottom: 8,
         marginLeft: 8,
         letterSpacing: 0.5,
@@ -260,8 +259,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     settingLabel: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 15,
+        ...Typography.body,
     },
     settingRight: {
         flexDirection: 'row',
@@ -269,8 +267,7 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     settingValue: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
+        ...Typography.label,
     },
     logoutButton: {
         flexDirection: 'row',
@@ -285,13 +282,11 @@ const styles = StyleSheet.create({
         borderColor: '#EF4444',
     },
     logoutText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 15,
+        ...Typography.buttonSecondary,
         color: '#EF4444',
     },
     versionText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 12,
+        ...Typography.caption,
         textAlign: 'center',
         marginTop: 32,
     },

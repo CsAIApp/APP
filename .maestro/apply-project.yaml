@@ -1,0 +1,15 @@
+appId: com.projectmatch.app
+---
+- launchApp
+# Navigate from Explore to Project Detail and submit an application
+- assertVisible: "Senin İçin Seçtiklerimiz"
+- tapOn: "Başvur"
+- assertVisible:
+    id: "project-detail-screen"
+- assertVisible: "Teknolojiler"
+- assertVisible: "Açık pozisyonlar"
+- assertVisible: "Mevcut ekip"
+- assertVisible:
+    id: "project-owner-contact-button"
+- tapOn:
+    id: "project-detail-apply-button"

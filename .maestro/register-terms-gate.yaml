@@ -1,0 +1,49 @@
+appId: com.projectmatch.app
+---
+- launchApp
+- assertVisible:
+    id: "register-screen"
+- tapOn:
+    id: "register-name-input"
+- inputText: "Ahmet Yılmaz"
+- tapOn:
+    id: "register-email-input"
+- inputText: "ahmet@itu.edu.tr"
+- tapOn:
+    id: "register-university-input"
+- inputText: "İTÜ – Bilgisayar Müh."
+- tapOn:
+    id: "register-password-input"
+- inputText: "GucluSifre2026"
+- hideKeyboard
+
+# 1. Try submitting email registration WITHOUT accepting terms -> must block & show warning
+- tapOn:
+    id: "register-submit-button"
+- assertVisible: "Devam etmek için koşulları onaylaman gerekiyor"
+
+# 2. Try social login buttons WITHOUT accepting terms -> must remain on register screen
+- tapOn:
+    id: "social-button-github"
+- assertVisible: "Devam etmek için koşulları onaylaman gerekiyor"
+- tapOn:
+    id: "social-button-google"
+- assertVisible: "Devam etmek için koşulları onaylaman gerekiyor"
+
+# 3. Open Kullanım Koşulları & Gizlilik Politikası modal links -> form state preserved
+- tapOn:
+    id: "register-terms-link"
+- assertVisible: "Kullanım Koşulları"
+- tapOn:
+    id: "legal-modal-close"
+- tapOn:
+    id: "register-privacy-link"
+- assertVisible: "Gizlilik Politikası"
+- tapOn:
+    id: "legal-modal-close"
+
+# 4. Check the terms box and complete registration
+- tapOn:
+    id: "register-terms-checkbox"
+- tapOn:
+    id: "register-submit-button"

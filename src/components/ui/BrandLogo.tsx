@@ -18,11 +18,11 @@ interface BrandLogoProps {
 }
 
 const sizeMap = {
-    sm: { logo: 32, fontSize: 11, textSize: 14 },
-    md: { logo: 44, fontSize: 14, textSize: 16 },
-    lg: { logo: 60, fontSize: 19, textSize: 20 },
-    xl: { logo: 80, fontSize: 26, textSize: 24 },
-    xxl: { logo: 120, fontSize: 40, textSize: 28 },
+    sm: { logo: 32 },
+    md: { logo: 44 },
+    lg: { logo: 60 },
+    xl: { logo: 80 },
+    xxl: { logo: 120 },
 };
 
 export function BrandLogo({ size = 'md', showText = true, style }: BrandLogoProps) {

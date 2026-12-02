@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { Tokens } from '@/theme';
+import { Tokens, Typography } from '@/theme';
 
 interface MatchChartProps {
     percentage: number; // 0 to 100
@@ -81,15 +81,11 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     percentageText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 16,
-        fontWeight: '800',
+        ...Typography.bodyStrong,
         color: Tokens.text.primary,
-        lineHeight: 18,
     },
     matchText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 8,
+        ...Typography.caption,
         color: Tokens.text.muted,
         textTransform: 'uppercase',
         letterSpacing: 0.5,

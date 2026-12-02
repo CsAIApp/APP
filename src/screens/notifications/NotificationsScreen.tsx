@@ -169,7 +169,7 @@ export function NotificationsScreen({
                 activeOpacity={0.7}
             >
                 <GlassCard
-                    style={[styles.notificationCard, !item.isRead && styles.unreadCard]}
+                    style={[styles.notificationCard, !item.isRead ? styles.unreadCard : undefined]}
                     padding="md"
                 >
                     <View style={styles.notificationContent}>

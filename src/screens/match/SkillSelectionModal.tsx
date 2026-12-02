@@ -143,18 +143,18 @@ const styles = StyleSheet.create({
     modalContainer: { borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%' },
     handle: { width: 40, height: 4, backgroundColor: 'rgba(148,163,184,0.3)', borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
     header: { paddingHorizontal: 24, marginBottom: 16 },
-    title: { ...Typography.h2, marginBottom: 4 },
+    title: { ...Typography.title, marginBottom: 4 },
     subtitle: { ...Typography.body, marginBottom: 8 },
-    counter: { fontFamily: 'Syne-Bold', fontSize: 16 },
+    counter: { ...Typography.bodyStrong },
     searchContainer: { paddingHorizontal: 24, marginBottom: 16, position: 'relative' },
     searchIcon: { position: 'absolute', left: 40, top: 14, zIndex: 1 },
-    searchInput: { height: 48, borderWidth: 1, borderRadius: 12, paddingLeft: 44, paddingRight: 16, fontFamily: 'DMSans-Medium', fontSize: 15 },
+    searchInput: { height: 48, borderWidth: 1, borderRadius: 12, paddingLeft: 44, paddingRight: 16, ...Typography.body },
     skillsScroll: { paddingHorizontal: 24, paddingBottom: 100 },
     skillsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     skillPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, borderWidth: 1 },
     skillPillActive: { borderWidth: 2 },
-    skillText: { fontFamily: 'DMSans-Medium', fontSize: 14 },
+    skillText: { ...Typography.chip },
     footer: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 24, borderTopWidth: 1, paddingBottom: 40 },
     saveBtn: { height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-    saveBtnText: { fontFamily: 'Syne-Bold', fontSize: 15, letterSpacing: 1 }
+    saveBtnText: { ...Typography.buttonPrimary, letterSpacing: 1 }
 });

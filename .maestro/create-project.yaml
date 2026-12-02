@@ -1,0 +1,8 @@
+appId: com.projectmatch.app
+---
+- launchApp
+# Open 3-Step Project Creation Wizard from Bottom Tab Bar (+) button
+- tapOn: "Yeni proje oluştur"
+- assertVisible: "Temel Bilgiler"
+- inputText: "Kampüs Mikro Proje Ağı"
+- hideKeyboard

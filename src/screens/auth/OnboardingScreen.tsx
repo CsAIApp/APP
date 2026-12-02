@@ -155,24 +155,18 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     titleText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 32,
-        lineHeight: 40,
+        ...Typography.headline,
         textAlign: 'center',
     },
     highlightText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 32,
-        lineHeight: 40,
+        ...Typography.headline,
         color: '#F97316',
         textAlign: 'center',
     },
     subtitleText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 15,
+        ...Typography.body,
         textAlign: 'center',
         paddingHorizontal: 40,
-        lineHeight: 22,
         marginBottom: 32,
     },
     buttonWrapper: {
@@ -191,10 +185,8 @@ const styles = StyleSheet.create({
         borderRadius: 16,
     },
     buttonText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 17,
+        ...Typography.bodyStrong,
         color: '#FFFFFF',
-        letterSpacing: 0.5,
     },
     sponsorsBand: {
         flexDirection: 'row',
@@ -204,8 +196,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
     },
     sponsorText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 13,
+        ...Typography.caption,
         letterSpacing: 2,
         opacity: 0.6,
     },
@@ -221,8 +212,7 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     featuresTitle: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 18,
+        ...Typography.title,
     },
     dotsContainer: {
         flexDirection: 'row',
@@ -253,14 +243,11 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     cardTitle: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 16,
+        ...Typography.bodyStrong,
         marginBottom: 8,
     },
     cardDesc: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
-        lineHeight: 20,
+        ...Typography.label,
     },
     bottomCta: {
         flexDirection: 'row',
@@ -276,14 +263,12 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     ctaTitle: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 12,
+        ...Typography.caption,
         letterSpacing: 0.5,
         marginBottom: 4,
     },
     ctaDesc: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 13,
+        ...Typography.caption,
     },
     ctaButton: {
         backgroundColor: '#C27339', // Slightly muted orange/brown matching user image
@@ -292,8 +277,7 @@ const styles = StyleSheet.create({
         borderRadius: 12,
     },
     ctaButtonText: {
-        fontFamily: 'DMSans-Medium',
+        ...Typography.label,
         color: '#FFFFFF',
-        fontSize: 14,
     }
 });

@@ -24,8 +24,8 @@ interface TabConfig {
 }
 
 const tabs: TabConfig[] = [
-    { name: 'home', label: 'Ana Sayfa', icon: 'home-outline', iconActive: 'home' },
-    { name: 'explore', label: 'Keşfet', icon: 'compass-outline', iconActive: 'compass' },
+    { name: 'home', label: 'Pano', icon: 'grid-outline', iconActive: 'grid' },
+    { name: 'explore', label: 'Keşfet', icon: 'grid-outline', iconActive: 'grid' },
     { name: 'notifications', label: 'Bildirimler', icon: 'notifications-outline', iconActive: 'notifications' },
     { name: 'profile', label: 'Profil', icon: 'person-outline', iconActive: 'person' },
 ];
@@ -119,7 +119,7 @@ export function FloatingActionButton({ onPress, icon = 'add' }: FABProps) {
             style={[styles.fab, { bottom: ComponentSize.tabBarHeight + insets.bottom + Spacing.base }]}
             activeOpacity={0.9}
         >
-            <Ionicons name={icon} size={28} color={Colors.text.inverse} />
+            <Ionicons name={icon} size={28} color="#FFFFFF" />
         </TouchableOpacity>
     );
 }
@@ -173,9 +173,8 @@ const styles = StyleSheet.create({
         borderColor: Colors.background.primary,
     },
     badgeText: {
-        fontSize: 10,
-        fontWeight: '700',
-        color: Colors.text.inverse,
+        ...Typography.caption,
+        color: '#FFFFFF',
     },
     activeIndicator: {
         position: 'absolute',

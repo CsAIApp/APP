@@ -8,11 +8,12 @@
  */
 
 import React, { useState } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, CommonActions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Alert } from 'react-native';
-import { NewProjectModal } from '@/components';
+import { AppBackground, NewProjectModal } from '@/components';
+import { DesignTokens } from '@/theme';
 
 import { CustomTabBar } from './CustomTabBar';
 
@@ -74,35 +75,63 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 function AuthNavigator() {
     return (
         <AuthStack.Navigator
-            initialRouteName="Splash"
+            initialRouteName="Welcome"
             screenOptions={{
                 headerShown: false,
                 animation: 'slide_from_right',
+                contentStyle: { backgroundColor: DesignTokens.bg.base },
             }}
         >
-            <AuthStack.Screen name="Splash" component={SplashWrapper} options={{ animation: 'fade' }} />
             <AuthStack.Screen name="Welcome" component={WelcomeWrapper} />
             <AuthStack.Screen name="Onboarding" component={OnboardingWrapper} />
             <AuthStack.Screen name="LoginOptions" component={LoginOptionsWrapper} />
             <AuthStack.Screen name="Login" component={LoginWrapper} />
             <AuthStack.Screen name="Register" component={RegisterWrapper} />
+            <AuthStack.Screen name="Splash" component={SplashWrapper} options={{ animation: 'none' }} />
         </AuthStack.Navigator>
+    );
+}
+
+const NavDarkTheme = {
+    ...DarkTheme,
+    colors: {
+        ...DarkTheme.colors,
+        primary: DesignTokens.brand.orange,
+        background: DesignTokens.bg.base,
+        card: DesignTokens.bg.base,
+        text: DesignTokens.text.primary,
+        border: DesignTokens.border.subtle,
+    },
+};
+
+function resetToRootRoute(navigation: any, routeName: keyof RootStackParamList) {
+    const rootNav = navigation.getParent() ?? navigation;
+    rootNav.dispatch(
+        CommonActions.reset({
+            index: 0,
+            routes: [{ name: routeName }],
+        })
     );
 }
 
 // Main Tab Navigator
 function MainTabNavigator() {
     return (
-        <Tab.Navigator
-            tabBar={(props) => <CustomTabBar {...props} />}
-            screenOptions={{ headerShown: false }}
-            initialRouteName="Explore" // Ekran 2 Keşfet olacak
-        >
-            <Tab.Screen name="Explore" component={ExploreWrapper} options={{ tabBarLabel: 'Keşfet' }} />
-            <Tab.Screen name="Teams" component={MatchWrapper} options={{ tabBarLabel: 'Ekiplerim' }} />
-            <Tab.Screen name="Messages" component={MessagesWrapper} options={{ tabBarLabel: 'Mesajlar' }} />
-            <Tab.Screen name="Profile" component={ProfileWrapper} options={{ tabBarLabel: 'Profil' }} />
-        </Tab.Navigator>
+        <AppBackground intensity="list">
+            <Tab.Navigator
+                tabBar={(props) => <CustomTabBar {...props} />}
+                screenOptions={{
+                    headerShown: false,
+                    sceneStyle: { backgroundColor: 'transparent' },
+                }}
+                initialRouteName="Explore"
+            >
+                <Tab.Screen name="Explore" component={ExploreWrapper} options={{ tabBarLabel: 'Keşfet' }} />
+                <Tab.Screen name="Teams" component={MatchWrapper} options={{ tabBarLabel: 'Ekiplerim' }} />
+                <Tab.Screen name="Messages" component={MessagesWrapper} options={{ tabBarLabel: 'Mesajlar' }} />
+                <Tab.Screen name="Profile" component={ProfileWrapper} options={{ tabBarLabel: 'Profil' }} />
+            </Tab.Navigator>
+        </AppBackground>
     );
 }
 
@@ -138,7 +167,7 @@ function LoginWrapper({ navigation }: any) {
     return (
         <LoginScreen
             onBack={() => navigation.goBack()}
-            onLogin={() => navigation.replace('Main')}
+            onLogin={() => resetToRootRoute(navigation, 'Main')}
             onForgotPassword={() => console.log('Forgot')}
             onRegister={() => navigation.navigate('Register')}
             onGoogle={() => console.log('Google')}
@@ -153,7 +182,7 @@ function RegisterWrapper({ navigation }: any) {
     return (
         <RegisterScreen
             onBack={() => navigation.goBack()}
-            onRegister={() => navigation.replace('Main')}
+            onRegister={() => resetToRootRoute(navigation, 'Main')}
             onLogin={() => navigation.navigate('Login')}
             onTerms={() => console.log('Terms')}
             onPrivacy={() => console.log('Privacy')}
@@ -171,9 +200,7 @@ function ExploreWrapper({ navigation }: any) {
     return (
         <ExploreScreen
             navigation={navigation}
-            onProjectPress={(project: any) => navigation.navigate('ProjectDetail', { projectId: project.id })}
-            onFilterPress={() => Alert.alert('Filtreler', 'Kategori, teknoloji ve süre filtrelerini seçin')}
-            onSearchSubmit={(query: string) => Alert.alert('Arama', `"${query}" için ${Math.floor(Math.random() * 20) + 5} sonuç bulundu`)}
+            onSearchSubmit={(query: string) => Alert.alert('Arama', `"${query}" için sonuçlar filtrelendi`)}
         />
     );
 }
@@ -228,17 +255,19 @@ function MessagesWrapper({ navigation }: any) {
 function ChatWrapper({ route, navigation }: any) {
     const { userName, userAvatar, isOnline, conversationId } = route?.params || {};
     return (
-        <ChatScreen
-            conversationId={conversationId}
-            userName={userName}
-            userAvatar={userAvatar}
-            isOnline={isOnline}
-            onBack={() => navigation.goBack()}
-            onSendMessage={(msg) => Alert.alert('Gönderildi', `Mesaj: ${msg}`)}
-            onAttachment={() => Alert.alert('Dosya Seç', 'Galeri veya dosya seçin')}
-            onCall={() => Alert.alert('Arama', `${userName} aranıyor...`)}
-            onVideoCall={() => Alert.alert('Görüntülü', `${userName} görüntülü aranıyor...`)}
-        />
+        <AppBackground intensity="list">
+            <ChatScreen
+                conversationId={conversationId}
+                userName={userName}
+                userAvatar={userAvatar}
+                isOnline={isOnline}
+                onBack={() => navigation.goBack()}
+                onSendMessage={(msg) => Alert.alert('Gönderildi', `Mesaj: ${msg}`)}
+                onAttachment={() => Alert.alert('Dosya Seç', 'Galeri veya dosya seçin')}
+                onCall={() => Alert.alert('Arama', `${userName} aranıyor...`)}
+                onVideoCall={() => Alert.alert('Görüntülü', `${userName} görüntülü aranıyor...`)}
+            />
+        </AppBackground>
     );
 }
 
@@ -246,7 +275,7 @@ function SettingsWrapper({ navigation }: any) {
     return (
         <SettingsScreen
             onBack={() => navigation.goBack()}
-            onLogout={() => navigation.replace('Auth')}
+            onLogout={() => resetToRootRoute(navigation, 'Auth')}
             onChangeEmail={() => console.log('E-posta Değiştir')}
             onChangePassword={() => console.log('Şifre Değiştir')}
             onLanguage={() => console.log('Dil Seçimi')}
@@ -261,7 +290,7 @@ function ProjectDetailWrapper({ route, navigation }: any) {
         <ProjectDetailScreen
             projectId={projectId}
             onBack={() => navigation.goBack()}
-            onApply={() => Alert.alert('Başvuru Gönderildi! 🎉')}
+            onApply={() => Alert.alert('Başvuru Gönderildi')}
             onContact={() => navigation.navigate('Chat', { conversationId: 'new', userName: 'Proje Sahibi', isOnline: true })}
             onShare={() => Alert.alert('Paylaş', 'Proje linki kopyalandı!')}
         />
@@ -286,21 +315,30 @@ function EmptyStateWrapper({ route, navigation }: any) {
 
 // Root Navigator
 export function AppNavigator() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAuthenticated] = useState(false);
 
     return (
-        <NavigationContainer>
+        <NavigationContainer theme={NavDarkTheme}>
             <RootStack.Navigator
                 screenOptions={{
                     headerShown: false,
-                    animation: 'fade_from_bottom',
+                    animation: 'slide_from_right',
                     gestureEnabled: true,
+                    contentStyle: { backgroundColor: DesignTokens.bg.base },
                 }}
             >
                 {!isAuthenticated ? (
-                    <RootStack.Screen name="Auth" component={AuthNavigator} />
+                    <RootStack.Screen
+                        name="Auth"
+                        component={AuthNavigator}
+                        options={{ animation: 'fade' }}
+                    />
                 ) : null}
-                <RootStack.Screen name="Main" component={MainTabNavigator} />
+                <RootStack.Screen
+                    name="Main"
+                    component={MainTabNavigator}
+                    options={{ animation: 'fade', gestureEnabled: false }}
+                />
                 <RootStack.Screen name="Notifications" component={NotificationsWrapper} />
                 <RootStack.Screen name="Chat" component={ChatWrapper} />
                 <RootStack.Screen name="Settings" component={SettingsWrapper} />

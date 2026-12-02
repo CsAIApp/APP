@@ -10,12 +10,13 @@ import { SpotlightModal } from './SpotlightModal';
 interface ApplicationModalProps {
     visible: boolean;
     onClose: () => void;
+    onSuccess?: () => void;
     projectTitle: string;
     roles: string[];
     externalLink?: string;
 }
 
-export function ApplicationModal({ visible, onClose, projectTitle, roles, externalLink }: ApplicationModalProps) {
+export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, roles, externalLink }: ApplicationModalProps) {
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     
@@ -43,29 +44,18 @@ export function ApplicationModal({ visible, onClose, projectTitle, roles, extern
             return;
         }
         
-        setShowSuccess(true);
-        setTimeout(() => {
-            onClose();
-        }, 2500); // Kapanması için kutlamayı 2.5 sn göster
+        onClose();
+        if (onSuccess) {
+            setTimeout(() => {
+                onSuccess();
+            }, 300);
+        }
     };
-
-    if (showSuccess) {
-        return (
-            <SpotlightModal 
-                visible={showSuccess}
-                type="success"
-                onClose={() => {
-                    setShowSuccess(false);
-                    onClose();
-                }}
-            />
-        );
-    }
 
     return (
         <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
             <View style={styles.modalOverlay}>
-                <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]} />
                 <TouchableOpacity style={StyleSheet.absoluteFill} onPress={onClose} activeOpacity={1} />
                 
                 <View style={[styles.modalContainer, { backgroundColor: themeColors.background.primary }]}>
@@ -183,7 +173,7 @@ const styles = StyleSheet.create({
     progressContainer: { marginTop: 16 },
     progressTrack: { height: 6, backgroundColor: 'rgba(148,163,184,0.2)', borderRadius: 3, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 3 },
-    progressText: { fontSize: 12, fontFamily: 'DMSans-Medium', marginTop: 8, textAlign: 'right' },
+    progressText: { ...Typography.caption, marginTop: 8, textAlign: 'right' },
     content: { paddingHorizontal: 24 },
     sectionTitle: { ...Typography.caption, marginBottom: 12, marginTop: 16 },
     rolesContainer: { gap: 12 },
@@ -195,15 +185,15 @@ const styles = StyleSheet.create({
     roleText: { ...Typography.body },
     roleTextActive: { fontWeight: '600' },
     noteInputContainer: { borderWidth: 1, borderRadius: 16, padding: 16, height: 120 },
-    noteInput: { flex: 1, fontFamily: 'DMSans-Regular', fontSize: 14 },
+    noteInput: { flex: 1, ...Typography.label },
     externalContainer: { paddingHorizontal: 24, paddingVertical: 40, alignItems: 'center' },
-    externalTitle: { fontFamily: 'Syne-Bold', fontSize: 24, marginBottom: 12, textAlign: 'center' },
-    externalDesc: { fontFamily: 'DMSans-Regular', fontSize: 15, textAlign: 'center', lineHeight: 24 },
+    externalTitle: { ...Typography.title, marginBottom: 12, textAlign: 'center' },
+    externalDesc: { ...Typography.body, textAlign: 'center' },
     footer: { padding: 24, paddingBottom: 40, borderTopWidth: 1 },
     submitButton: { height: 56, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-    submitButtonText: { fontFamily: 'Syne-Bold', fontSize: 15, color: '#FFFFFF', letterSpacing: 1 },
+    submitButtonText: { ...Typography.buttonPrimary, color: '#FFFFFF', letterSpacing: 1 },
     successCard: { padding: 40, borderRadius: 24, alignItems: 'center', minWidth: 300 },
     successIconWrapper: { marginBottom: 24, backgroundColor: 'rgba(34,197,94,0.1)', padding: 16, borderRadius: 40 },
-    successTitle: { fontFamily: 'Syne-Bold', fontSize: 32, marginBottom: 8 },
-    successMessage: { fontFamily: 'DMSans-Medium', fontSize: 16, textAlign: 'center' }
+    successTitle: { ...Typography.headline, marginBottom: 8 },
+    successMessage: { ...Typography.body, textAlign: 'center' }
 });

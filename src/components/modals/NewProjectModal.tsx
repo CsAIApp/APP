@@ -134,7 +134,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
         setExternalLink('');
         onClose();
 
-        Alert.alert('Başarılı! 🎉', 'Projeniz oluşturuldu');
+        Alert.alert('Başarılı', 'Projeniz oluşturuldu');
     };
 
     return (
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.base,
         color: Colors.text.primary,
-        fontSize: 16,
+        ...Typography.body,
     },
     textArea: {
         height: 120,

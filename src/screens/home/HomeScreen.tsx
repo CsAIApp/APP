@@ -69,7 +69,7 @@ const mockProjects: Project[] = [
         id: '3',
         title: 'White Hat Hackers Club',
         description: 'Join our CTF team! We are preparing for the national cybersecurity competition. Knowledge of web security is a plus.',
-        category: 'siber',
+        category: 'diger',
         technologies: ['Python', 'Linux', 'Web Security'],
         owner: { name: 'Elif Y.', role: 'Yazılım Müh. 4. Sınıf' },
         postedAt: '3 gün önce',
@@ -152,7 +152,7 @@ export function HomeScreen({
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
                                 >
-                                    <Text style={[styles.categoryTextActive, { color: themeColors.text.inverse }]}>{t(category.labelKey)}</Text>
+                                    <Text style={[styles.categoryTextActive, { color: '#FFFFFF' }]}>{t(category.labelKey)}</Text>
                                 </LinearGradient>
                             ) : (
                                 <View style={[styles.categoryPillInactive, { backgroundColor: themeColors.glass.background }]}>
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
         borderRadius: 4,
         backgroundColor: Colors.powerOrange,
         borderWidth: 1.5,
-        borderColor: Colors.powerNavy,
+        borderColor: Colors.background.primary,
     },
     categoriesContainer: {
         paddingHorizontal: Spacing.base,

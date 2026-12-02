@@ -2,29 +2,12 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { getColors } from '@/theme';
+import { getColors, Typography } from '@/theme';
 import { useTheme, useGlobalState } from '@/context';
 import { Header, UserAvatar, GlassButton } from '@/components';
 import { Applicant } from '@/context/GlobalStateContext';
 
-// Mock veriler (Eğer projede applicant yoksa bunları göster)
-const MOCK_APPLICANTS: Applicant[] = [
-    {
-        id: 'a1', userId: 'u99', userName: 'Mehmet Yılmaz', userEmail: 'mehmet@example.com',
-        answers: { 'Rol': 'Frontend Dev', 'Not': 'React Native konusunda 2 yıl tecrübem var.' },
-        status: 'pending', appliedAt: Date.now() - 86400000
-    },
-    {
-        id: 'a2', userId: 'u98', userName: 'Ayşe Demir', userEmail: 'ayse@example.com',
-        answers: { 'Rol': 'UI Designer', 'Not': 'Portfolyomu inceleyebilirsiniz.' },
-        status: 'pending', appliedAt: Date.now() - 172800000
-    },
-    {
-        id: 'a3', userId: 'u97', userName: 'Can Korkmaz', userEmail: 'can@example.com',
-        answers: { 'Rol': 'Backend Dev', 'Not': 'Node.js uzmanıyım.' },
-        status: 'pending', appliedAt: Date.now() - 300000000
-    }
-];
+// Mocks removed as per user request to show real or empty data
 
 export function ApplicantListScreen({ route, navigation }: any) {
     const { projectId } = route.params;
@@ -35,8 +18,7 @@ export function ApplicantListScreen({ route, navigation }: any) {
 
     const project = state.projects.find(p => p.id === projectId);
     
-    // Projenin applicants'ı yoksa mock data kullan (Demo amaçlı)
-    const [applicants, setApplicants] = useState<Applicant[]>(project?.applicants?.length ? project.applicants : MOCK_APPLICANTS);
+    const [applicants, setApplicants] = useState<Applicant[]>(project?.applicants || []);
     
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -85,13 +67,36 @@ export function ApplicantListScreen({ route, navigation }: any) {
         );
     };
 
+    const handleAcceptSelected = () => {
+        if (selectedIds.size === 0) {
+            Alert.alert('Hata', 'Lütfen en az bir başvuru seçin.');
+            return;
+        }
+        
+        const updated = applicants.map(a => 
+            selectedIds.has(a.id) ? { ...a, status: 'accepted' as const } : a
+        );
+        setApplicants(updated);
+        Alert.alert('Başarılı', 'Seçilen adaylar projeye kabul edildi!');
+        setSelectedIds(new Set());
+        
+        if (project) {
+            setState({
+                projects: state.projects.map(p => p.id === project.id ? { ...p, applicants: updated } : p)
+            });
+        }
+    };
+
     const exportToExcel = () => {
         Alert.alert('Excel Export', 'Başvuranlar listesi Excel (.xlsx) formatında dışa aktarıldı (Demo).');
     };
 
     const startChat = (applicant: Applicant) => {
+        if (applicant.status !== 'accepted') {
+            Alert.alert('Erişim Engellendi', 'Sadece projeye kabul edilen kişilerle konuşabilirsiniz.');
+            return;
+        }
         Alert.alert('Mesaj Başlat', `${applicant.userName} ile mesajlaşma başlatılıyor...`);
-        // Normalde MessagesScreen'e veya ChatScreen'e yönlendirilir
     };
 
     const renderItem = ({ item }: { item: Applicant }) => {
@@ -126,12 +131,12 @@ export function ApplicantListScreen({ route, navigation }: any) {
                         </View>
                         {isRejected && (
                             <View style={[styles.statusBadge, { backgroundColor: 'rgba(239,68,68,0.1)' }]}>
-                                <Text style={{ color: '#EF4444', fontSize: 10, fontWeight: 'bold' }}>REDDEDİLDİ</Text>
+                                <Text style={[styles.statusBadgeText, { color: '#EF4444' }]}>REDDEDİLDİ</Text>
                             </View>
                         )}
                     </View>
 
-                    {Object.entries(item.answers).map(([key, value]) => (
+                    {Object.entries(item.answers || {}).map(([key, value]) => (
                         <View key={key} style={styles.answerBox}>
                             <Text style={[styles.answerLabel, { color: themeColors.text.muted }]}>{key}:</Text>
                             <Text style={[styles.answerValue, { color: themeColors.text.secondary }]}>{value}</Text>
@@ -139,13 +144,19 @@ export function ApplicantListScreen({ route, navigation }: any) {
                     ))}
 
                     <View style={styles.actionsRow}>
-                        <TouchableOpacity 
-                            style={[styles.actionBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#F1F5F9' }]}
-                            onPress={() => startChat(item)}
-                        >
-                            <Ionicons name="chatbubble-outline" size={16} color={themeColors.text.primary} />
-                            <Text style={[styles.actionText, { color: themeColors.text.primary }]}>Mesaj Yaz</Text>
-                        </TouchableOpacity>
+                        {item.status === 'accepted' ? (
+                            <TouchableOpacity 
+                                style={[styles.actionBtn, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#F1F5F9' }]}
+                                onPress={() => startChat(item)}
+                            >
+                                <Ionicons name="chatbubble-outline" size={16} color={themeColors.text.primary} />
+                                <Text style={[styles.actionText, { color: themeColors.text.primary }]}>Mesaj Yaz</Text>
+                            </TouchableOpacity>
+                        ) : item.status === 'rejected' ? (
+                            <Text style={[styles.statusNoteText, { color: '#EF4444' }]}>Bu aday reddedildi.</Text>
+                        ) : (
+                            <Text style={[styles.statusNoteText, { color: themeColors.text.muted }]}>Aday henüz kabul edilmedi.</Text>
+                        )}
                     </View>
                 </View>
             </TouchableOpacity>
@@ -159,13 +170,13 @@ export function ApplicantListScreen({ route, navigation }: any) {
             </View>
 
             <View style={[styles.toolbar, { borderBottomColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
-                <TouchableOpacity style={styles.toolBtn} onPress={exportToExcel}>
-                    <Ionicons name="download-outline" size={20} color="#10B981" />
-                    <Text style={[styles.toolBtnText, { color: '#10B981' }]}>Excel'e Çek</Text>
+                <TouchableOpacity style={styles.toolBtn} onPress={handleAcceptSelected}>
+                    <Ionicons name="checkmark-circle-outline" size={20} color="#22C55E" />
+                    <Text style={[styles.toolBtnText, { color: '#22C55E' }]}>Kabul Et</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.toolBtn} onPress={handleRejectSelected}>
                     <Ionicons name="close-circle-outline" size={20} color="#EF4444" />
-                    <Text style={[styles.toolBtnText, { color: '#EF4444' }]}>Otomatik Red Maili At</Text>
+                    <Text style={[styles.toolBtnText, { color: '#EF4444' }]}>Red Maili At</Text>
                 </TouchableOpacity>
             </View>
 
@@ -176,7 +187,9 @@ export function ApplicantListScreen({ route, navigation }: any) {
                 contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 40 }]}
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={
-                    <Text style={{ textAlign: 'center', color: themeColors.text.muted, marginTop: 40 }}>Henüz başvuru bulunmuyor.</Text>
+                    <Text style={{ textAlign: 'center', color: themeColors.text.muted, marginTop: 40, fontFamily: 'DMSans-Medium' }}>
+                        Bu projede henüz başvuru yok.
+                    </Text>
                 }
             />
         </View>
@@ -204,8 +217,7 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     toolBtnText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.caption,
     },
     listContent: {
         padding: 16,
@@ -251,18 +263,24 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     name: {
-        fontFamily: 'DMSans-Bold',
-        fontSize: 16,
+        ...Typography.bodyStrong,
         marginBottom: 2,
     },
     email: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 12,
+        ...Typography.caption,
     },
     statusBadge: {
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 4,
+    },
+    statusBadgeText: {
+        ...Typography.caption,
+        fontWeight: '700',
+    },
+    statusNoteText: {
+        ...Typography.caption,
+        marginTop: 4,
     },
     answerBox: {
         backgroundColor: 'rgba(0,0,0,0.02)',
@@ -271,13 +289,11 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     answerLabel: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 11,
+        ...Typography.caption,
         marginBottom: 2,
     },
     answerValue: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 13,
+        ...Typography.caption,
     },
     actionsRow: {
         flexDirection: 'row',
@@ -292,7 +308,6 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     actionText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.caption,
     }
 });

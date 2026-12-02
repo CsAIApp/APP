@@ -22,7 +22,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const translateY = useRef(new Animated.Value(-20)).current;
     const opacity = useRef(new Animated.Value(0)).current;
-    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const timeoutRef = useRef<any>(null);
 
     const showToast = (msg: string, toastType: ToastType = 'success') => {
         setMessage(msg);

@@ -14,16 +14,22 @@ interface ThemeContextType {
     setDarkMode: (value: boolean) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const DEFAULT_THEME_CONTEXT: ThemeContextType = {
+    isDarkMode: true,
+    toggleTheme: () => {},
+    setDarkMode: () => {},
+};
 
-const THEME_STORAGE_KEY = 'tl_theme';
+const ThemeContext = createContext<ThemeContextType>(DEFAULT_THEME_CONTEXT);
+
+const THEME_STORAGE_KEY = 'tl_theme_v2';
 
 interface ThemeProviderProps {
     children: ReactNode;
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-    const [isDarkMode, setIsDarkMode] = useState(false); // Default: Light mode
+    const [isDarkMode, setIsDarkMode] = useState(true); // Dark-mode first
 
     // Load saved theme preference
     useEffect(() => {

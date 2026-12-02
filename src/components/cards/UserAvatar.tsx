@@ -8,7 +8,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, ComponentSize, BorderRadius } from '@/theme';
+import { Colors, ComponentSize, BorderRadius, Typography } from '@/theme';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 type OnlineStatus = 'online' | 'away' | 'busy' | 'offline';
@@ -44,7 +44,6 @@ export function UserAvatar({
 
     const avatarSize = sizes[size];
     const statusSize = Math.max(avatarSize * 0.25, 10);
-    const fontSize = avatarSize * 0.4;
 
     // İsimden baş harfleri al
     const getInitials = (fullName: string) => {
@@ -106,7 +105,7 @@ export function UserAvatar({
                             width: statusSize,
                             height: statusSize,
                             borderRadius: statusSize / 2,
-                            backgroundColor: Colors.status[status],
+                            backgroundColor: status === 'online' ? Colors.semantic.success : status === 'away' ? Colors.semantic.warning : status === 'busy' ? Colors.semantic.error : Colors.text.muted,
                             borderWidth: statusSize * 0.15,
                         },
                     ]}
@@ -173,7 +172,7 @@ export function AvatarGroup({ users, max = 4, size = 'sm' }: AvatarGroupProps) {
                         },
                     ]}
                 >
-                    <Text style={[styles.remainingText, { fontSize: avatarSize * 0.35 }]}>
+                    <Text style={styles.remainingText}>
                         +{remaining}
                     </Text>
                 </View>
@@ -216,9 +215,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     badgeText: {
-        fontSize: 8,
-        fontWeight: '800',
-        color: Colors.text.inverse,
+        ...Typography.caption,
+        color: '#FFFFFF',
         textTransform: 'uppercase',
     },
     // Group styles
@@ -239,7 +237,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     remainingText: {
+        ...Typography.caption,
         color: Colors.text.secondary,
-        fontWeight: '600',
     },
 });

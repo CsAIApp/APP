@@ -1,153 +1,391 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import React, { useState, useRef } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
-import { Input, Header } from '@/components';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme } from '@/context';
-import { getColors } from '@/theme';
+import { FontAwesome5 } from '@expo/vector-icons';
+import { DesignTokens } from '../../theme/colors';
+import { Spacing, Radius, Sizing } from '../../theme/spacing';
+import {
+  Typography,
+  MAX_FONT_SIZE_MULTIPLIER,
+  MAX_HEADING_FONT_SIZE_MULTIPLIER,
+} from '../../theme/typography';
+import {
+  AppBackground,
+  ScreenHeader,
+  TextField,
+  Button,
+  Divider,
+} from '../../components';
+import { validateEmail, validatePassword } from '../../utils/validation';
 
-export function LoginScreen({ onBack, onLogin, onRegister, onGoogle, onLinkedIn, onApple, onGitHub }: any) {
-    const insets = useSafeAreaInsets();
-    const { isDarkMode } = useTheme();
-    const themeColors = getColors(isDarkMode);
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(false);
+export function LoginScreen({
+  onBack,
+  onLogin,
+  onRegister,
+  onGoogle,
+  onLinkedIn,
+  onApple,
+  onGitHub,
+}: any) {
+  const insets = useSafeAreaInsets();
+  const passwordRef = useRef<TextInput>(null);
 
-    // Dynamic colors based on theme
-    const bg = isDarkMode ? '#02050C' : '#FFFFFF';
-    const textPrimary = isDarkMode ? '#F1F5F9' : '#0F172A';
-    const textMuted = isDarkMode ? 'rgba(241,245,249,0.50)' : '#64748B';
-    const inputBg = isDarkMode ? 'rgba(255,255,255,0.04)' : '#F8FAFC';
-    const inputBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : '#E2E8F0';
-    const dividerBg = isDarkMode ? 'rgba(255,255,255,0.08)' : '#E2E8F0';
-    const dividerTextColor = isDarkMode ? 'rgba(241,245,249,0.30)' : '#94A3B8';
-    const socialBg = isDarkMode ? 'rgba(255,255,255,0.04)' : '#F8FAFC';
-    const socialBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : '#E2E8F0';
-    const socialIcon = isDarkMode ? '#F1F5F9' : '#334155';
-    const adminColor = isDarkMode ? 'rgba(255,255,255,0.4)' : '#94A3B8';
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
-    const handleLogin = async () => {
-        if (!email || !password) return;
-        setLoading(true);
-        setTimeout(() => {
-            onLogin(email, password);
-        }, 1500);
-    };
+  const handleLogin = () => {
+    if (loading) return;
+    const emailRes = validateEmail(email);
+    const passRes = validatePassword(password);
 
-    return (
-        <View style={[styles.container, { backgroundColor: bg }]}>
-            <Header showBack onBack={onBack} transparent />
-            
-            <View style={{ flex: 1 }}>
-                <ScrollView 
-                    contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 48 }]} 
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                >
-                    <View style={styles.header}>
-                        <Text style={[styles.title, { color: textPrimary }]}>Tekrar{'\n'}Hoş Geldin</Text>
-                        <Text style={[styles.subtitle, { color: textMuted }]}>Projelerinin ve ekibinin kalbine kaldığın yerden dön.</Text>
-                    </View>
+    setErrors({
+      email: emailRes.error,
+      password: passRes.error,
+    });
 
-                    <View style={styles.formContainer}>
-                        <Input
-                            label="E-POSTA"
-                            type="email"
-                            placeholder="ornek@mail.com"
-                            value={email}
-                            onChangeText={setEmail}
-                        />
-                        <Input
-                            label="ŞİFRE"
-                            type="password"
-                            placeholder="••••••••"
-                            value={password}
-                            onChangeText={setPassword}
-                        />
-                        
-                        <View style={{ height: 16 }} />
+    if (!emailRes.valid || !passRes.valid) {
+      return;
+    }
 
-                        <TouchableOpacity 
-                            activeOpacity={0.97} 
-                            onPress={handleLogin} 
-                            disabled={!email || !password || loading}
-                            style={[styles.primaryBtnContainer, (!email || !password) && { opacity: 0.5 }]}
-                        >
-                            <LinearGradient
-                                colors={['#F97316', '#EA580C']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 1 }}
-                                style={styles.primaryGradient}
-                            >
-                                {loading ? (
-                                    <ActivityIndicator color="#fff" />
-                                ) : (
-                                    <Text style={styles.primaryText}>E-POSTA İLE GİRİŞ YAP</Text>
-                                )}
-                            </LinearGradient>
-                        </TouchableOpacity>
+    onLogin?.(emailRes.sanitizedValue, password);
+  };
 
-                        <View style={styles.divider}>
-                            <View style={[styles.dividerLine, { backgroundColor: dividerBg }]} />
-                            <Text style={[styles.dividerText, { color: dividerTextColor }]}>VEYA ŞUNLARLA DEVAM ET</Text>
-                            <View style={[styles.dividerLine, { backgroundColor: dividerBg }]} />
-                        </View>
+  return (
+    <AppBackground intensity="auth">
+      <View style={styles.screen} testID="login-screen">
+        <ScreenHeader
+          testID="login-header"
+          title="Giriş yap"
+          onBackPress={onBack}
+        />
 
-                        <View style={styles.socialRow}>
-                            <TouchableOpacity style={[styles.socialBtn, { backgroundColor: socialBg, borderColor: socialBorder }]} activeOpacity={0.8} onPress={onGitHub}>
-                                <FontAwesome5 name="github" size={24} color={socialIcon} />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={[styles.socialBtn, { backgroundColor: socialBg, borderColor: socialBorder }]} activeOpacity={0.8} onPress={onGoogle}>
-                                <FontAwesome5 name="google" size={22} color={socialIcon} />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={[styles.socialBtn, { backgroundColor: socialBg, borderColor: socialBorder }]} activeOpacity={0.8} onPress={onLinkedIn}>
-                                <FontAwesome5 name="linkedin" size={24} color={socialIcon} />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={[styles.socialBtn, { backgroundColor: socialBg, borderColor: socialBorder }]} activeOpacity={0.8} onPress={onApple}>
-                                <FontAwesome5 name="apple" size={26} color={socialIcon} />
-                            </TouchableOpacity>
-                        </View>
-
-                        <View style={styles.registerContainer}>
-                            <Text style={[styles.registerText, { color: textMuted }]}>Henüz hesabın yok mu? </Text>
-                            <TouchableOpacity onPress={onRegister}>
-                                <Text style={styles.registerLink}>Kayıt Ol</Text>
-                            </TouchableOpacity>
-                        </View>
-                        <TouchableOpacity style={styles.adminLoginContainer} onPress={() => {
-                            setEmail('admin@teamlink.com');
-                            setPassword('admin123');
-                        }}>
-                            <Text style={[styles.adminLoginText, { color: adminColor }]}>Sistem Yöneticisi Girişi</Text>
-                        </TouchableOpacity>
-                    </View>
-                </ScrollView>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom, Spacing.xl) + Spacing.xxl },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.introSection}>
+              <Text
+                maxFontSizeMultiplier={MAX_HEADING_FONT_SIZE_MULTIPLIER}
+                style={styles.title}
+              >
+                Tekrar hoş geldin
+              </Text>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                style={styles.subtitle}
+              >
+                Projelerinin ve ekibinin kalbine kaldığın yerden dön.
+              </Text>
             </View>
-        </View>
-    );
+
+            <View style={styles.formContainer}>
+              <TextField
+                testID="login-email-input"
+                label="E-posta"
+                placeholder="ornek@mail.com"
+                leftIconName="mail-outline"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="next"
+                value={email}
+                onChangeText={(val) => {
+                  setEmail(val);
+                  if (errors.email) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      email: validateEmail(val).error,
+                    }));
+                  }
+                }}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                error={errors.email}
+              />
+
+              <TextField
+                ref={passwordRef}
+                testID="login-password-input"
+                label="Şifre"
+                placeholder="Şifrenizi girin"
+                leftIconName="lock-closed-outline"
+                isPassword
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="password"
+                textContentType="password"
+                returnKeyType="done"
+                value={password}
+                onChangeText={(val) => {
+                  setPassword(val);
+                  if (errors.password) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      password: validatePassword(val).error,
+                    }));
+                  }
+                }}
+                onSubmitEditing={handleLogin}
+                error={errors.password}
+              />
+
+              <Button
+                testID="login-submit-button"
+                title="E-posta ile giriş yap"
+                variant="primary"
+                loading={loading}
+                onPress={handleLogin}
+                style={styles.submitBtn}
+              />
+
+              <Divider label="veya şunlarla devam et" />
+
+              <View style={styles.socialGrid}>
+                <Pressable
+                  testID="login-social-github"
+                  onPress={onGitHub}
+                  accessibilityRole="button"
+                  accessibilityLabel="GitHub ile giriş yap"
+                  style={({ pressed }) => [
+                    styles.socialBtn,
+                    pressed && styles.socialBtnPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="github"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialLabel}
+                  >
+                    GitHub
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="login-social-google"
+                  onPress={onGoogle}
+                  accessibilityRole="button"
+                  accessibilityLabel="Google ile giriş yap"
+                  style={({ pressed }) => [
+                    styles.socialBtn,
+                    pressed && styles.socialBtnPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="google"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialLabel}
+                  >
+                    Google
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="login-social-linkedin"
+                  onPress={onLinkedIn}
+                  accessibilityRole="button"
+                  accessibilityLabel="LinkedIn ile giriş yap"
+                  style={({ pressed }) => [
+                    styles.socialBtn,
+                    pressed && styles.socialBtnPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="linkedin"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialLabel}
+                  >
+                    LinkedIn
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="login-social-apple"
+                  onPress={onApple}
+                  accessibilityRole="button"
+                  accessibilityLabel="Apple ile giriş yap"
+                  style={({ pressed }) => [
+                    styles.socialBtn,
+                    pressed && styles.socialBtnPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="apple"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialLabel}
+                  >
+                    Apple
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.registerRow}>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.registerPrompt}
+                >
+                  Henüz hesabın yok mu?
+                </Text>
+                <Pressable
+                  onPress={onRegister}
+                  accessibilityRole="button"
+                  accessibilityLabel="Kayıt ol"
+                  style={styles.registerLinkTouch}
+                >
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.registerLink}
+                  >
+                    Kayıt ol
+                  </Text>
+                </Pressable>
+              </View>
+
+              <Pressable
+                style={styles.adminLoginContainer}
+                accessibilityRole="button"
+                accessibilityLabel="Sistem yöneticisi girişi"
+                onPress={() => {
+                  setEmail('admin@teamlink.com');
+                  setPassword('admin123');
+                  setErrors({});
+                }}
+              >
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.adminLoginText}
+                >
+                  Sistem yöneticisi girişi
+                </Text>
+              </Pressable>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
+    </AppBackground>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1 },
-    scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 16 },
-    header: { marginBottom: 32 },
-    title: { fontFamily: 'Syne-Bold', fontSize: 32, letterSpacing: -0.5, marginBottom: 8 },
-    subtitle: { fontFamily: 'DMSans-Regular', fontSize: 16, lineHeight: 24 },
-    formContainer: { flex: 1 },
-    primaryBtnContainer: { height: 54, borderRadius: 20, overflow: 'hidden', borderWidth: 0.5, borderColor: 'rgba(249,115,22,0.4)' },
-    primaryGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    primaryText: { fontFamily: 'Syne-Bold', fontSize: 15, letterSpacing: 0.5, color: '#FFFFFF' },
-    divider: { flexDirection: 'row', alignItems: 'center', marginVertical: 32 },
-    dividerLine: { flex: 1, height: 1 },
-    dividerText: { fontFamily: 'DMSans-Medium', fontSize: 10, paddingHorizontal: 16, letterSpacing: 1 },
-    socialRow: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
-    socialBtn: { width: 72, height: 60, borderRadius: 16, borderWidth: 0.5, alignItems: 'center', justifyContent: 'center' },
-    registerContainer: { flexDirection: 'row', justifyContent: 'center', marginTop: 48, marginBottom: 8 },
-    registerText: { fontFamily: 'DMSans-Regular', fontSize: 14 },
-    registerLink: { fontFamily: 'DMSans-Medium', fontSize: 14, color: '#F97316', textDecorationLine: 'underline' },
-    adminLoginContainer: { padding: 12, alignItems: 'center', marginTop: 8 },
-    adminLoginText: { fontFamily: 'DMSans-Medium', fontSize: 12 }
+  screen: {
+    flex: 1,
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: Spacing.screenPadding,
+    paddingTop: Spacing.lg,
+  },
+  introSection: {
+    marginBottom: Spacing.sectionGap,
+  },
+  title: {
+    ...Typography.headline,
+    color: DesignTokens.text.primary,
+    marginBottom: Spacing.sm,
+  },
+  subtitle: {
+    ...Typography.body,
+    color: DesignTokens.text.secondary,
+  },
+  formContainer: {
+    gap: Spacing.lg,
+  },
+  submitBtn: {
+    marginTop: Spacing.sm,
+  },
+  socialGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+  },
+  socialBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minHeight: Sizing.buttonSecondary,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: DesignTokens.border.strong,
+    backgroundColor: DesignTokens.bg.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+  },
+  socialBtnPressed: {
+    backgroundColor: DesignTokens.bg.elevated,
+  },
+  socialLabel: {
+    ...Typography.buttonSecondary,
+    color: DesignTokens.text.primary,
+  },
+  registerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: Spacing.xxl,
+    gap: Spacing.xs,
+  },
+  registerPrompt: {
+    ...Typography.body,
+    color: DesignTokens.text.secondary,
+  },
+  registerLinkTouch: {
+    minHeight: Sizing.minTouchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.xs,
+  },
+  registerLink: {
+    ...Typography.bodyStrong,
+    color: DesignTokens.brand.orange,
+  },
+  adminLoginContainer: {
+    minHeight: Sizing.minTouchTarget,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  adminLoginText: {
+    ...Typography.caption,
+    color: DesignTokens.text.tertiary,
+  },
 });
+
+export default LoginScreen;

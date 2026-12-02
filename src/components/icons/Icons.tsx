@@ -14,8 +14,10 @@ export type IconProps = {
 
 export const TabCompassIcon = ({ color = '#F1F5F966', size = 20, strokeWidth = 1.5 }: IconProps) => (
     <Svg width={size} height={size} viewBox="0 0 20 20" fill="none">
-        <Circle cx="10" cy="10" r="7" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M10 6v2M10 12v2M6 10h2M12 10h2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        <Rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        <Rect x="11" y="2.5" width="6.5" height="4.5" rx="1.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        <Rect x="11" y="9" width="6.5" height="8.5" rx="1.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        <Rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
 );
 

@@ -1,115 +1,183 @@
 /**
- * TeamLink - Theme Color System
- * Includes Cinematic Dark & Bright Light modes
+ * TeamLink - Centralized Design Tokens & Theme Color System
+ * Single source of truth for colors, surfaces, semantic tokens, and WCAG AA contrast pairs.
  */
 
+export const DesignTokens = {
+    bg: {
+        base: '#0A0E17',
+        surface: '#1E293B',
+        elevated: '#263449',
+        header: '#0D1320',
+        scrim: 'rgba(10, 14, 23, 0.76)',
+        overlay: 'rgba(10, 14, 23, 0.76)',
+    },
+    brand: {
+        navy: '#010028',
+        navyPalette: '#010038',
+        indigo: '#2D3A80',
+        indigoPalette: '#293A80',
+        blue: '#5F7FC5',
+        bluePalette: '#537EC5',
+        blueMuted: 'rgba(95, 127, 197, 0.14)',
+        orange: '#E59A40',
+        orangePressed: '#CE842C',
+        orangeDeep: '#C67A22',
+        orangeSubtle: 'rgba(229, 154, 64, 0.14)',
+        orangeMuted: 'rgba(229, 154, 64, 0.14)',
+    },
+    logo: {
+        containerBg: '#F7F9FC',
+        containerBorder: '#E3E8F0',
+        lineGray: '#C5CEDB',
+        navy: '#1B3F73',
+        blue: '#2A6296',
+        orange: '#E87A35',
+        yellow: '#E0B43C',
+    },
+    banner: {
+        blue: '#3A70BE',
+        orange: '#E88A35',
+        red: '#D63E32',
+    },
+    text: {
+        primary: '#E8ECF4',   // 16.1:1 on bg.base (#0A0E17), 11.7:1 on bg.surface (#1E293B)
+        secondary: '#B0BDD0', // 9.8:1 on bg.base (#0A0E17), 7.1:1 on bg.surface (#1E293B)
+        tertiary: '#8A99B2',  // 6.3:1 on bg.base (#0A0E17), 4.6:1 on bg.surface (#1E293B)
+        muted: '#8A99B2',     // Alias for tertiary (WCAG AA >= 4.5:1 on both surfaces)
+        subtle: '#B0BDD0',
+        onAccent: '#0A0E17',  // 8.6:1 on brand.orange (#E59A40)
+    },
+    border: {
+        subtle: '#233044',
+        strong: '#475874',
+        focus: '#5F7FC5',
+        card: '#263449',
+        orangeActive: 'rgba(229, 154, 64, 0.40)',
+    },
+    semantic: {
+        success: '#22C55E',
+        warning: '#E59A40',
+        danger: '#EF4444',
+        error: '#EF4444',
+        info: '#5F7FC5',
+    },
+    status: {
+        successBg: 'rgba(34, 197, 94, 0.12)',
+        warningBg: 'rgba(229, 154, 64, 0.14)',
+        dangerBg: 'rgba(239, 68, 68, 0.12)',
+        infoBg: 'rgba(95, 127, 197, 0.14)',
+    },
+} as const;
+
 export const Palette = {
-    // Shared fixed colors
-    orange: '#F97316',
-    orangeDark: '#EA580C',
-    yellow: '#EAB308',
-    red: '#EF4444',
-    green: '#22C55E',
-    // Legacy colors for backwards compatibility
-    canvas: '#02050C',
-    surface: 'rgba(255, 255, 255, 0.04)',
-    overlay: 'rgba(0,0,0,0.5)',
-    textWhite: '#FFFFFF',
-    textBody: '#F1F5F9',
-    textBodyMuted: 'rgba(241, 245, 249, 0.50)',
+    orange: DesignTokens.brand.orange,
+    orangeDark: DesignTokens.brand.orangePressed,
+    yellow: DesignTokens.logo.yellow,
+    red: DesignTokens.semantic.danger,
+    green: DesignTokens.semantic.success,
+    canvas: DesignTokens.bg.base,
+    surface: DesignTokens.bg.surface,
+    overlay: DesignTokens.bg.scrim,
+    textWhite: DesignTokens.text.primary,
+    textBody: DesignTokens.text.secondary,
+    textBodyMuted: DesignTokens.text.tertiary,
 } as const;
 
 export const Gradients = {
-    primary: [Palette.orange, Palette.orangeDark] as const,
-    accent: [Palette.yellow, Palette.orange] as const,
-    accentReverse: [Palette.orange, Palette.yellow] as const,
+    primary: [DesignTokens.brand.orange, DesignTokens.brand.orange] as const,
+    accent: [DesignTokens.brand.orange, DesignTokens.brand.orange] as const,
+    accentReverse: [DesignTokens.brand.orangePressed, DesignTokens.brand.orangePressed] as const,
 } as const;
 
-// Base shared semantic and category colors
 const Shared = {
-    powerOrange: Palette.orange,
-    powerGold: Palette.yellow,
-    powerCyan: '#06B6D4',
-    powerBlue: '#3B82F6',
-    error: Palette.red,
-    semantic: {
-        success: '#10B981',
-        error: '#EF4444',
-        info: '#3B82F6',
-        warning: '#F59E0B',
-    },
+    bg: DesignTokens.bg,
+    brand: DesignTokens.brand,
+    logo: DesignTokens.logo,
+    banner: DesignTokens.banner,
+    border: DesignTokens.border,
+    status: DesignTokens.status,
+    powerOrange: DesignTokens.brand.orange,
+    powerGold: DesignTokens.logo.yellow,
+    powerCyan: DesignTokens.logo.blue,
+    powerBlue: DesignTokens.brand.blue,
+    error: DesignTokens.semantic.danger,
+    success: DesignTokens.semantic.success,
+    warning: DesignTokens.semantic.warning,
+    danger: DesignTokens.semantic.danger,
+    semantic: DesignTokens.semantic,
     categories: {
-        yazilim: '#3B82F6',
-        tasarim: '#EC4899',
-        pazarlama: '#F59E0B',
-        mobil: '#10B981',
-        ai: '#8B5CF6',
-        web: '#06B6D4',
-        veri: '#6366F1',
-        diger: '#64748B',
-    }
+        yazilim: DesignTokens.brand.blue,
+        tasarim: DesignTokens.brand.indigo,
+        pazarlama: DesignTokens.brand.orange,
+        mobil: DesignTokens.semantic.success,
+        ai: DesignTokens.brand.blue,
+        web: DesignTokens.logo.blue,
+        veri: DesignTokens.brand.indigo,
+        diger: DesignTokens.text.tertiary,
+    },
 };
 
 export const DarkColors = {
     ...Shared,
-    powerDark: '#02050C',
+    powerDark: DesignTokens.bg.base,
     background: {
-        primary: '#02050C',
-        secondary: '#0F172A', // Koyu Lacivert (Secondary)
+        primary: DesignTokens.bg.base,
+        secondary: DesignTokens.bg.surface,
     },
-    surface: '#0F172A', // Koyu Lacivert (Secondary)
+    surface: DesignTokens.bg.surface,
     text: {
-        primary: '#FFFFFF',
-        secondary: '#F1F5F9',
-        tertiary: 'rgba(241, 245, 249, 0.50)',
-        muted: 'rgba(241, 245, 249, 0.30)',
+        primary: DesignTokens.text.primary,
+        secondary: DesignTokens.text.secondary,
+        tertiary: DesignTokens.text.tertiary,
+        muted: DesignTokens.text.tertiary,
+        onAccent: DesignTokens.text.onAccent,
     },
     interactive: {
-        hover: 'rgba(255,255,255,0.1)',
-        active: 'rgba(255,255,255,0.05)',
+        hover: DesignTokens.brand.orangeSubtle,
+        active: 'rgba(229, 154, 64, 0.22)',
     },
     glass: {
-        background: 'rgba(15, 23, 42, 0.60)',
-        backgroundHover: 'rgba(15, 23, 42, 0.80)',
-        backgroundActive: 'rgba(249, 115, 22, 0.15)',
-        border: 'rgba(249, 115, 22, 0.12)',
-        borderLight: 'rgba(255, 255, 255, 0.08)',
-        text: '#FFFFFF',
-        textMuted: '#86736A',
+        background: DesignTokens.bg.surface,
+        backgroundHover: DesignTokens.bg.elevated,
+        backgroundActive: DesignTokens.brand.orangeSubtle,
+        border: DesignTokens.border.subtle,
+        borderLight: DesignTokens.border.subtle,
+        text: DesignTokens.text.primary,
+        textMuted: DesignTokens.text.tertiary,
     },
 };
 
 export const LightColors = {
     ...Shared,
-    powerDark: '#F8FAFC', // Used for fallback backgrounds
+    powerDark: '#F7F9FC',
     background: {
-        primary: '#F8FAFC',
-        secondary: '#FFFFFF',
+        primary: '#F7F9FC',
+        secondary: '#E8ECF4',
     },
-    surface: '#FFFFFF',
+    surface: '#E8ECF4',
     text: {
-        primary: '#004577', // Koyu Lacivert
-        secondary: '#006699', // Mavi
-        tertiary: '#6C3301', // Koyu Kahve
-        muted: '#86736A',
+        primary: DesignTokens.brand.navy,
+        secondary: DesignTokens.logo.navy,
+        tertiary: '#475874',
+        muted: '#475874',
+        onAccent: DesignTokens.bg.base,
     },
     interactive: {
-        hover: 'rgba(0,69,119,0.05)',
-        active: 'rgba(0,69,119,0.1)',
+        hover: 'rgba(27, 63, 115, 0.06)',
+        active: DesignTokens.brand.orangeSubtle,
     },
     glass: {
-        background: 'rgba(255, 255, 255, 0.95)',
-        backgroundHover: '#FFFFFF',
-        backgroundActive: 'rgba(108, 51, 1, 0.08)',
-        border: 'rgba(0, 102, 153, 0.15)',
-        borderLight: 'rgba(0, 69, 119, 0.1)',
-        text: '#004577',
-        textMuted: '#6C3301',
+        background: '#E8ECF4',
+        backgroundHover: '#DCE3EE',
+        backgroundActive: DesignTokens.brand.orangeSubtle,
+        border: '#CBD5E1',
+        borderLight: '#CBD5E1',
+        text: DesignTokens.brand.navy,
+        textMuted: '#475874',
     },
 };
 
-// Return colors based on theme
-export const getColors = (isDarkMode: boolean) => isDarkMode ? DarkColors : LightColors;
+export const getColors = (isDarkMode: boolean) => (isDarkMode ? DarkColors : LightColors);
 
-// Default export mapping to Dark for legacy imports without getColors
 export const Colors = DarkColors;

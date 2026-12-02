@@ -1,112 +1,137 @@
 /**
- * ProjectMatch - Premium Spacing & Layout System
- * 
- * Tutarlı aralıklar ve boyutlar için merkezi sistem.
- * 4px base unit ile ölçeklendirilmiş değerler.
- * UPDATED: More defined borders, paddings, and shadows
+ * TeamLink - 4pt Spacing, Corner Radius, Sizing & Calm Elevation System
+ * Strictly 4pt-based spacing scale: 4, 8, 12, 16, 20, 24, 32, 48.
  */
 
-// Base spacing unit: 4px
-const BASE = 4;
-
-// Spacing scale (margin, padding için)
 export const Spacing = {
     none: 0,
-    xs: BASE,          // 4
-    sm: BASE * 2,      // 8
-    md: BASE * 3,      // 12
-    base: BASE * 4,    // 16
-    lg: BASE * 5,      // 20
-    xl: BASE * 6,      // 24
-    '2xl': BASE * 8,   // 32
-    '3xl': BASE * 10,  // 40
-    '4xl': BASE * 12,  // 48
-    '5xl': BASE * 16,  // 64
-    '6xl': BASE * 20,  // 80
-    '7xl': BASE * 24,  // 96
+    xs: 4,
+    sm: 8,
+    md: 12,
+    base: 16,
+    lg: 16,
+    xl: 20,
+    xxl: 24,
+    xxxl: 32,
+    xxxxl: 48,
+    '2xl': 32,
+    '3xl': 48,
+    '4xl': 48,
+    '5xl': 48,
+    '6xl': 48,
+    '7xl': 48,
+    // Semantic layout spacing tokens (all strictly on the 4pt scale)
+    screenPadding: 20,
+    cardPadding: 16,
+    sectionGap: 32,
 } as const;
 
-// Border radius (MORE ROUNDED)
+export const Radius = {
+    chip: 8,
+    card: 12,
+    panel: 16,
+    full: 9999,
+    // Semantic aliases
+    sm: 8,
+    md: 12,
+    lg: 16,
+} as const;
+
 export const BorderRadius = {
     none: 0,
-    sm: 6,
-    base: 10,
-    md: 14,
-    lg: 18,
-    xl: 24,
-    '2xl': 32,
-    '3xl': 40,
-    full: 9999,
+    sm: Radius.chip,     // 8 (etiket/chip)
+    base: Radius.chip,   // 8
+    md: Radius.card,     // 12 (kart/input/buton)
+    lg: Radius.card,     // 12
+    xl: Radius.panel,    // 16 (büyük kart/panel)
+    '2xl': Radius.panel, // 16
+    '3xl': Radius.panel, // 16
+    full: Radius.full,   // 9999 (avatar, pill)
 } as const;
 
-// Border width (MORE VISIBLE)
 export const BorderWidth = {
     none: 0,
     thin: 1,
-    base: 1.5,
-    medium: 2,
-    thick: 3,
-    heavy: 4,
+    base: 1,
+    medium: 1.5,
+    thick: 2,
+    heavy: 2,
 } as const;
 
-// Component specific sizing (BIGGER & BOLDER)
-export const ComponentSize = {
-    // Button heights - Larger
-    buttonSmall: 42,
-    buttonMedium: 54,
-    buttonLarge: 64,
-    buttonXLarge: 76,
-
-    // Input heights
-    inputSmall: 46,
-    inputMedium: 54,
-    inputLarge: 64,
-
-    // Avatar sizes
-    avatarXs: 28,
-    avatarSm: 36,
-    avatarMd: 48,
+export const Sizing = {
+    minTouchTarget: 48,
+    buttonPrimary: 54,
+    buttonSecondary: 48,
+    inputHeight: 54,
+    checkboxBox: 24,
+    checkboxTouch: 48,
+    chipHeight: 44,
+    filterChipHeight: 44,
+    avatarSm: 32,
+    avatarMd: 40,
     avatarLg: 56,
-    avatarXl: 72,
+    iconSm: 16,
+    iconMd: 20,
+    iconLg: 24,
+    headerHeight: 56,
+} as const;
+
+export const ComponentSize = {
+    // Button heights (52-56 primary, 44-48 secondary)
+    buttonSmall: 48,
+    buttonMedium: 48,
+    buttonLarge: 54,
+    buttonXLarge: 54,
+
+    // Input heights (52-56)
+    inputSmall: 48,
+    inputMedium: 54,
+    inputLarge: 54,
+
+    // Avatar sizes (32, 40, 56)
+    avatarXs: 32,
+    avatarSm: 32,
+    avatarMd: 40,
+    avatarLg: 56,
+    avatarXl: 56,
     avatar2xl: 96,
-    avatar3xl: 140,
+    avatar3xl: 120,
 
     // Icon sizes
-    iconXs: 18,
-    iconSm: 22,
-    iconMd: 26,
+    iconXs: 16,
+    iconSm: 20,
+    iconMd: 24,
     iconLg: 32,
     iconXl: 40,
     icon2xl: 48,
 
-    // Tab bar
-    tabBarHeight: 88,
-    tabBarIconSize: 26,
-
-    // Header
-    headerHeight: 64,
-    headerLargeHeight: 120,
+    // Navigation & Layout
+    tabBarHeight: 72,
+    tabBarIconSize: 22,
+    headerHeight: 56,
+    headerLargeHeight: 96,
 
     // Cards
-    cardMinHeight: 140,
-    projectCardHeight: 200,
-    cardPadding: 20,
+    cardMinHeight: 120,
+    projectCardHeight: 192,
+    cardPadding: 16,
 
-    // Bottom sheet handle
-    sheetHandle: 5,
-    sheetHandleWidth: 48,
+    // Sheet
+    sheetHandle: 4,
+    sheetHandleWidth: 40,
 } as const;
 
-// Screen padding (MORE SPACIOUS)
 export const ScreenPadding = {
-    horizontal: Spacing.lg,          // 20
-    horizontalLarge: Spacing['2xl'], // 32
-    vertical: Spacing.lg,            // 20
-    top: Spacing['3xl'],             // 40
-    bottom: Spacing['4xl'],          // 48 (tab bar clearance)
+    horizontal: Spacing.screenPadding, // 20
+    horizontalLarge: Spacing.xxl,      // 24
+    vertical: Spacing.base,            // 16
+    sectionGap: Spacing.sectionGap,    // 32
+    cardInner: Spacing.cardPadding,    // 16
+    top: Spacing.xxl,                  // 24
+    bottom: Spacing.xxxxl,             // 48
 } as const;
 
-// Shadow presets (MORE DRAMATIC)
+// Calm, minimal elevation presets (no neon glows)
 export const Shadows = {
     none: {
         shadowColor: 'transparent',
@@ -116,92 +141,91 @@ export const Shadows = {
         elevation: 0,
     },
     sm: {
-        shadowColor: '#000',
+        shadowColor: '#0A0E17',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.14,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    md: {
+        shadowColor: '#0A0E17',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
+        shadowOpacity: 0.18,
         shadowRadius: 8,
         elevation: 3,
     },
-    md: {
-        shadowColor: '#000',
+    lg: {
+        shadowColor: '#0A0E17',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.22,
+        shadowRadius: 12,
+        elevation: 4,
+    },
+    xl: {
+        shadowColor: '#0A0E17',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.25,
         shadowRadius: 16,
         elevation: 6,
     },
-    lg: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.3,
-        shadowRadius: 24,
-        elevation: 10,
-    },
-    xl: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 20 },
-        shadowOpacity: 0.35,
-        shadowRadius: 40,
-        elevation: 16,
-    },
     button: {
-        shadowColor: '#FF7A00',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.5,
-        shadowRadius: 30,
-        elevation: 18,
+        shadowColor: 'transparent',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
     },
     buttonHover: {
-        shadowColor: '#FF7A00',
-        shadowOffset: { width: 0, height: 16 },
-        shadowOpacity: 0.6,
-        shadowRadius: 40,
-        elevation: 22,
+        shadowColor: 'transparent',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
     },
     glass: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.35,
-        shadowRadius: 40,
-        elevation: 12,
-    },
-    glow: {
-        shadowColor: '#FF7A00',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.4,
-        shadowRadius: 20,
-        elevation: 10,
-    },
-    glowBlue: {
-        shadowColor: '#0080CC',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.4,
-        shadowRadius: 20,
-        elevation: 10,
-    },
-    card: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-        elevation: 8,
-    },
-    cardHover: {
-        shadowColor: '#FF7A00',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.3,
-        shadowRadius: 30,
-        elevation: 12,
-    },
-    inner: {
-        shadowColor: '#000',
+        shadowColor: '#0A0E17',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
-        shadowRadius: 4,
-        elevation: 1,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    glow: {
+        shadowColor: 'transparent',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
+    },
+    glowBlue: {
+        shadowColor: 'transparent',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
+    },
+    card: {
+        shadowColor: '#0A0E17',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.16,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    cardHover: {
+        shadowColor: '#0A0E17',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+        elevation: 3,
+    },
+    inner: {
+        shadowColor: 'transparent',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
     },
 } as const;
 
-// Z-index layers
 export const ZIndex = {
     base: 0,
     dropdown: 10,
@@ -212,13 +236,12 @@ export const ZIndex = {
     toast: 60,
 } as const;
 
-// Animation durations (for hover/active)
 export const AnimationDuration = {
     instant: 50,
     fast: 150,
     normal: 250,
     slow: 350,
-    slower: 500,
+    slower: 450,
 } as const;
 
 export type SpacingKey = keyof typeof Spacing;

@@ -101,12 +101,12 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
                 </Text>
             </View>
 
-            {item.isUnread && <View style={styles.unreadDotGlow} />}
+            {item.isUnread && <View style={styles.unreadDot} />}
         </TouchableOpacity>
     );
 
     return (
-        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
+        <View style={[styles.container, { backgroundColor: 'transparent' }]}>
             {renderHeader()}
             
             {renderProjectRooms()}
@@ -238,16 +238,11 @@ const styles = StyleSheet.create({
     chatMessageUnread: {
         fontWeight: '600',
     },
-    unreadDotGlow: {
+    unreadDot: {
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: '#F97316',
-        shadowColor: '#F97316',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.8,
-        shadowRadius: 8,
-        elevation: 4,
+        backgroundColor: '#E59A40',
         marginLeft: 12,
     }
 });

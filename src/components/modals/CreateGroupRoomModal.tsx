@@ -136,15 +136,15 @@ const styles = StyleSheet.create({
     subtitle: { ...Typography.body, color: '#F97316' },
     content: { paddingHorizontal: 24 },
     sectionTitle: { ...Typography.caption, marginBottom: 12 },
-    input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, height: 48, fontFamily: 'DMSans-Medium', fontSize: 15 },
+    input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, height: 48, ...Typography.body },
     usersList: { gap: 12 },
     userCard: { flexDirection: 'row', alignItems: 'center', padding: 16, borderWidth: 1, borderRadius: 16 },
     userCardActive: { backgroundColor: 'rgba(34,197,94,0.08)', borderColor: 'rgba(34,197,94,0.4)' },
     checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: '#94A3B8', alignItems: 'center', justifyContent: 'center' },
     checkboxActive: { backgroundColor: '#22C55E', borderColor: '#22C55E' },
-    userName: { fontFamily: 'DMSans-Medium', fontSize: 15 },
-    userRole: { fontFamily: 'DMSans-Regular', fontSize: 13, marginTop: 2 },
+    userName: { ...Typography.body },
+    userRole: { ...Typography.caption, marginTop: 2 },
     footer: { padding: 24, paddingBottom: 40, borderTopWidth: 1 },
     createButton: { height: 56, borderRadius: 16, backgroundColor: '#22C55E', alignItems: 'center', justifyContent: 'center' },
-    createButtonText: { fontFamily: 'Syne-Bold', fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }
+    createButtonText: { ...Typography.buttonPrimary, color: '#FFFFFF', letterSpacing: 1 }
 });

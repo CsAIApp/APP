@@ -1,85 +1,78 @@
-import React, { useEffect } from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { GlassCard } from './GlassCard';
-import { Palette } from '../../theme';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { DesignTokens } from '../../theme/colors';
+import { Spacing, Radius } from '../../theme/spacing';
 
-export const SkeletonCard = () => {
-    return (
-        <GlassCard style={styles.container}>
-            <View style={styles.header}>
-                <View style={styles.avatar} />
-                <View style={styles.nameLine} />
-            </View>
-            <View style={styles.titleLine} />
-            <View style={styles.bodyLine} />
-            <View style={[styles.bodyLine, { width: '80%' }]} />
-            <View style={styles.tagsContainer}>
-                <View style={styles.tag} />
-                <View style={[styles.tag, { width: 80 }]} />
-            </View>
-
-            {/* Shimmer Effect (Static) */}
-            <View style={[StyleSheet.absoluteFill, { zIndex: 10 }]} pointerEvents="none">
-                <LinearGradient 
-                    colors={['transparent', 'rgba(255,255,255,0.08)', 'transparent']}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                    style={StyleSheet.absoluteFill}
-                />
-            </View>
-        </GlassCard>
-    );
+/**
+ * Static SkeletonCard (No shimmer, no pulse, no gradient).
+ * Used only if network/data is delayed.
+ */
+export const SkeletonCard: React.FC<{ testID?: string }> = ({ testID }) => {
+  return (
+    <View testID={testID || 'skeleton-card'} style={styles.container}>
+      <View style={styles.badgeRow}>
+        <View style={styles.badgeBlock} />
+        <View style={styles.typeBlock} />
+      </View>
+      <View style={styles.titleLine} />
+      <View style={styles.tagsRow}>
+        <View style={styles.tagBlock} />
+        <View style={styles.tagBlock} />
+        <View style={styles.tagBlockShort} />
+      </View>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        marginBottom: 16,
-        padding: 16,
-        height: 200,
-        overflow: 'hidden',
-    },
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 16,
-    },
-    avatar: {
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        backgroundColor: Palette.surface,
-    },
-    nameLine: {
-        width: 120,
-        height: 12,
-        borderRadius: 4,
-        backgroundColor: Palette.surface,
-        marginLeft: 12,
-    },
-    titleLine: {
-        width: '60%',
-        height: 24,
-        borderRadius: 6,
-        backgroundColor: Palette.surface,
-        marginBottom: 12,
-    },
-    bodyLine: {
-        width: '100%',
-        height: 12,
-        borderRadius: 4,
-        backgroundColor: Palette.surface,
-        marginBottom: 8,
-    },
-    tagsContainer: {
-        flexDirection: 'row',
-        marginTop: 16,
-        gap: 8,
-    },
-    tag: {
-        width: 100,
-        height: 28,
-        borderRadius: 14,
-        backgroundColor: Palette.surface,
-    }
+  container: {
+    backgroundColor: DesignTokens.bg.surface,
+    borderWidth: 1,
+    borderColor: DesignTokens.border.subtle,
+    borderRadius: Radius.card,
+    padding: Spacing.cardPadding,
+    marginBottom: Spacing.md,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.md,
+  },
+  badgeBlock: {
+    width: 72,
+    height: 24,
+    borderRadius: Radius.chip,
+    backgroundColor: DesignTokens.bg.elevated,
+  },
+  typeBlock: {
+    width: 96,
+    height: 24,
+    borderRadius: Radius.chip,
+    backgroundColor: DesignTokens.bg.elevated,
+  },
+  titleLine: {
+    width: '75%',
+    height: 24,
+    borderRadius: Radius.chip,
+    backgroundColor: DesignTokens.bg.elevated,
+    marginBottom: Spacing.lg,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  tagBlock: {
+    width: 76,
+    height: 32,
+    borderRadius: Radius.chip,
+    backgroundColor: DesignTokens.bg.elevated,
+  },
+  tagBlockShort: {
+    width: 48,
+    height: 32,
+    borderRadius: Radius.chip,
+    backgroundColor: DesignTokens.bg.elevated,
+  },
 });
+
+export default SkeletonCard;

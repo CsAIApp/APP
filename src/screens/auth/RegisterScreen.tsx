@@ -1,279 +1,673 @@
-import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import React, { useState, useRef } from 'react';
 import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  AccessibilityInfo,
 } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
-import { Header, Input } from '@/components';
-import { GlassButton } from '@/components/ui/GlassButton';
-import { useTheme } from '@/context';
-import { getColors } from '@/theme';
+import { FontAwesome5 } from '@expo/vector-icons';
+import { DesignTokens } from '../../theme/colors';
+import { Spacing, Radius, Sizing } from '../../theme/spacing';
+import {
+  Typography,
+  MAX_FONT_SIZE_MULTIPLIER,
+  MAX_HEADING_FONT_SIZE_MULTIPLIER,
+} from '../../theme/typography';
+import {
+  AppBackground,
+  ScreenHeader,
+  TextField,
+  Checkbox,
+  Button,
+  Divider,
+  LegalModal,
+  LegalDocType,
+} from '../../components';
+import {
+  validateFullName,
+  validateEmail,
+  validateUniversityDepartment,
+  validatePassword,
+  validateTermsAccepted,
+} from '../../utils/validation';
 
-interface RegisterScreenProps {
-    onBack: () => void;
-    onRegister: (data: { name: string; email: string; password: string; university: string }) => void;
-    onLogin: () => void;
-    onTerms: () => void;
-    onPrivacy: () => void;
+export type SocialProvider = 'github' | 'google' | 'linkedin' | 'apple';
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+  university: string;
+  acceptedTerms: boolean;
+  termsAcceptedAt: string;
+  termsVersion: string;
 }
 
+export interface RegisterScreenProps {
+  onBack?: () => void;
+  onRegister: (data: RegisterPayload) => void | Promise<void>;
+  onLogin?: () => void;
+  onTerms?: () => void;
+  onPrivacy?: () => void;
+  onGitHub?: (meta: { acceptedTerms: true; termsAcceptedAt: string; termsVersion: string }) => void;
+  onGoogle?: (meta: { acceptedTerms: true; termsAcceptedAt: string; termsVersion: string }) => void;
+  onLinkedIn?: (meta: { acceptedTerms: true; termsAcceptedAt: string; termsVersion: string }) => void;
+  onApple?: (meta: { acceptedTerms: true; termsAcceptedAt: string; termsVersion: string }) => void;
+  onSocialRegister?: (
+    provider: SocialProvider,
+    meta: { acceptedTerms: true; termsAcceptedAt: string; termsVersion: string }
+  ) => void;
+}
+
+const TERMS_VERSION = '2026.1';
+
 export function RegisterScreen({
-    onBack,
-    onRegister,
-    onLogin,
-    onTerms,
-    onPrivacy,
+  onBack,
+  onRegister,
+  onLogin,
+  onTerms,
+  onPrivacy,
+  onGitHub,
+  onGoogle,
+  onLinkedIn,
+  onApple,
+  onSocialRegister,
 }: RegisterScreenProps) {
-    const insets = useSafeAreaInsets();
-    const { t } = useTranslation();
-    const { isDarkMode } = useTheme();
-    const themeColors = getColors(isDarkMode);
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [university, setUniversity] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
 
-    // Dynamic colors based on theme
-    const bg = isDarkMode ? '#02050C' : '#FFFFFF';
-    const textPrimary = isDarkMode ? '#F1F5F9' : '#0F172A';
-    const textMuted = isDarkMode ? 'rgba(241,245,249,0.50)' : '#64748B';
-    const dividerBg = isDarkMode ? 'rgba(255,255,255,0.08)' : '#E2E8F0';
-    const dividerTextColor = isDarkMode ? 'rgba(241,245,249,0.30)' : '#94A3B8';
-    const socialBg = isDarkMode ? 'rgba(255,255,255,0.04)' : '#F8FAFC';
-    const socialBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : '#E2E8F0';
-    const socialIcon = isDarkMode ? '#F1F5F9' : '#334155';
-    const checkboxBg = isDarkMode ? 'rgba(255,255,255,0.06)' : '#F8FAFC';
-    const checkboxBorder = isDarkMode ? 'rgba(255,255,255,0.15)' : '#CBD5E1';
+  const nameRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
+  const universityRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
 
-    const isFormValid = name && email && password && university && acceptedTerms;
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [university, setUniversity] = useState('');
+  const [password, setPassword] = useState('');
 
-    const handleRegister = async () => {
-        if (!isFormValid) return;
-        setIsLoading(true);
-        try {
-            await onRegister({ name, email, password, university });
-        } finally {
-            setIsLoading(false);
-        }
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsAcceptedAt, setTermsAcceptedAt] = useState<string | null>(null);
+
+  const [touched, setTouched] = useState<{
+    name?: boolean;
+    email?: boolean;
+    university?: boolean;
+    password?: boolean;
+  }>({});
+
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    university?: string;
+    password?: string;
+    terms?: string;
+  }>({});
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
+
+  const handleToggleTerms = (nextChecked: boolean) => {
+    setAcceptedTerms(nextChecked);
+    if (nextChecked) {
+      setTermsAcceptedAt(new Date().toISOString());
+      setErrors((prev) => ({ ...prev, terms: undefined }));
+    } else {
+      setTermsAcceptedAt(null);
+    }
+  };
+
+  const announceError = (message: string) => {
+    try {
+      AccessibilityInfo.announceForAccessibility?.(message);
+    } catch {
+      // No-op in environments without native accessibility bridge
+    }
+  };
+
+  const triggerTermsGateWarning = () => {
+    const res = validateTermsAccepted(false);
+    const warningMsg = res.error || 'Devam etmek için koşulları onaylaman gerekiyor';
+    setErrors((prev) => ({ ...prev, terms: warningMsg }));
+    announceError(warningMsg);
+    scrollRef.current?.scrollToEnd?.({ animated: true });
+  };
+
+  const handleFieldBlur = (field: 'name' | 'email' | 'university' | 'password') => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    if (field === 'name') {
+      const r = validateFullName(name);
+      setErrors((prev) => ({ ...prev, name: r.error }));
+    } else if (field === 'email') {
+      const r = validateEmail(email);
+      setErrors((prev) => ({ ...prev, email: r.error }));
+    } else if (field === 'university') {
+      const r = validateUniversityDepartment(university);
+      setErrors((prev) => ({ ...prev, university: r.error }));
+    } else if (field === 'password') {
+      const r = validatePassword(password);
+      setErrors((prev) => ({ ...prev, password: r.error }));
+    }
+  };
+
+  const handleRegister = async () => {
+    if (isLoading) return;
+
+    const nameRes = validateFullName(name);
+    const emailRes = validateEmail(email);
+    const uniRes = validateUniversityDepartment(university);
+    const passRes = validatePassword(password);
+    const termsRes = validateTermsAccepted(acceptedTerms);
+
+    setTouched({
+      name: true,
+      email: true,
+      university: true,
+      password: true,
+    });
+
+    setErrors({
+      name: nameRes.error,
+      email: emailRes.error,
+      university: uniRes.error,
+      password: passRes.error,
+      terms: termsRes.error,
+    });
+
+    if (!nameRes.valid) {
+      nameRef.current?.focus();
+      announceError(nameRes.error!);
+      return;
+    }
+    if (!emailRes.valid) {
+      emailRef.current?.focus();
+      announceError(emailRes.error!);
+      return;
+    }
+    if (!uniRes.valid) {
+      universityRef.current?.focus();
+      announceError(uniRes.error!);
+      return;
+    }
+    if (!passRes.valid) {
+      passwordRef.current?.focus();
+      announceError(passRes.error!);
+      return;
+    }
+    if (!termsRes.valid) {
+      triggerTermsGateWarning();
+      return;
+    }
+
+    const acceptedTimestamp = termsAcceptedAt || new Date().toISOString();
+    setIsLoading(true);
+    try {
+      await onRegister({
+        name: nameRes.sanitizedValue,
+        email: emailRes.sanitizedValue,
+        password,
+        university: uniRes.sanitizedValue,
+        acceptedTerms: true,
+        termsAcceptedAt: acceptedTimestamp,
+        termsVersion: TERMS_VERSION,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSocialPress = (provider: SocialProvider) => {
+    if (isLoading) return;
+    if (!acceptedTerms) {
+      triggerTermsGateWarning();
+      return;
+    }
+
+    const meta = {
+      acceptedTerms: true as const,
+      termsAcceptedAt: termsAcceptedAt || new Date().toISOString(),
+      termsVersion: TERMS_VERSION,
     };
 
-    return (
-        <View style={[styles.container, { backgroundColor: bg }]}>
-            <Header
-                title="Aramıza Katıl!"
-                showBack
-                onBack={onBack}
-                transparent
-            />
+    onSocialRegister?.(provider, meta);
+    if (provider === 'github') onGitHub?.(meta);
+    if (provider === 'google') onGoogle?.(meta);
+    if (provider === 'linkedin') onLinkedIn?.(meta);
+    if (provider === 'apple') onApple?.(meta);
+  };
 
-            <View style={styles.keyboardView}>
-                <ScrollView
-                    contentContainerStyle={[
-                        styles.scrollContent,
-                        { paddingBottom: insets.bottom + 48 },
-                    ]}
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    {/* Welcome Text */}
-                    <View style={styles.welcomeSection}>
-                        <Text style={[styles.title, { color: textPrimary }]}>Birlikte İnşa Edelim</Text>
-                        <Text style={[styles.subtitle, { color: textMuted }]}>
-                            Öğrenci veya profesyonel, ihtiyacın olan vizyona sahip insanları burada bulacaksın.
-                        </Text>
-                    </View>
+  return (
+    <AppBackground intensity="auth">
+      <View style={styles.screen} testID="register-screen">
+        <ScreenHeader
+          testID="register-header"
+          title="Aramıza katıl"
+          onBackPress={onBack}
+        />
 
-                    {/* Form */}
-                    <View style={styles.form}>
-                        <Input
-                            label="AD SOYAD"
-                            placeholder="Örn. Ahmet Yılmaz"
-                            leftIcon="person-outline"
-                            autoCapitalize="words"
-                            value={name}
-                            onChangeText={setName}
-                        />
-
-                        <Input
-                            label="E-POSTA"
-                            placeholder="ornek@mail.com"
-                            leftIcon="mail-outline"
-                            keyboardType="email-address"
-                            autoCapitalize="none"
-                            value={email}
-                            onChangeText={setEmail}
-                            hint="Herhangi bir e-posta adresinizi kullanabilirsiniz."
-                        />
-
-                        <Input
-                            label="ÜNİVERSİTE / BÖLÜM"
-                            placeholder="Örn. Dokuz Eylül Üniversitesi / Bilgisayar Müh."
-                            leftIcon="school-outline"
-                            value={university}
-                            onChangeText={setUniversity}
-                        />
-
-                        <Input
-                            label="ŞİFRE"
-                            placeholder="••••••••"
-                            leftIcon="lock-closed-outline"
-                            secureTextEntry
-                            value={password}
-                            onChangeText={setPassword}
-                            hint="En az 8 karakter."
-                        />
-
-                        {/* Terms Checkbox */}
-                        <TouchableOpacity
-                            style={styles.termsRow}
-                            onPress={() => setAcceptedTerms(!acceptedTerms)}
-                            activeOpacity={0.7}
-                        >
-                            <View style={[
-                                styles.checkbox, 
-                                { backgroundColor: checkboxBg, borderColor: checkboxBorder },
-                                acceptedTerms && styles.checkboxChecked
-                            ]}>
-                                {acceptedTerms && (
-                                    <Ionicons name="checkmark" size={14} color="#FFF" />
-                                )}
-                            </View>
-                            <Text style={[styles.termsText, { color: textMuted }]}>
-                                <Text style={styles.termsLink} onPress={onTerms}>Kullanım Koşulları</Text>
-                                {' '}ve{' '}
-                                <Text style={styles.termsLink} onPress={onPrivacy}>Gizlilik Politikasını</Text>
-                                {' '}okudum, onaylıyorum.
-                            </Text>
-                        </TouchableOpacity>
-
-                        <GlassButton
-                            title="E-POSTA İLE KAYIT OL"
-                            onPress={handleRegister}
-                            icon="mail-outline"
-                            variant="primary"
-                            style={styles.registerButton}
-                        />
-
-                        <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 24 }}>
-                            <View style={{ flex: 1, height: 1, backgroundColor: dividerBg }} />
-                            <Text style={{ fontFamily: 'DMSans-Medium', fontSize: 10, color: dividerTextColor, paddingHorizontal: 16, letterSpacing: 1 }}>VEYA ŞUNLARLA DEVAM ET</Text>
-                            <View style={{ flex: 1, height: 1, backgroundColor: dividerBg }} />
-                        </View>
-
-                        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
-                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
-                                <FontAwesome5 name="github" size={24} color={socialIcon} />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
-                                <FontAwesome5 name="google" size={22} color={socialIcon} />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
-                                <FontAwesome5 name="linkedin" size={24} color={socialIcon} />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={{ width: 72, height: 60, borderRadius: 16, backgroundColor: socialBg, borderWidth: 0.5, borderColor: socialBorder, alignItems: 'center', justifyContent: 'center' }} activeOpacity={0.8} onPress={() => {}}>
-                                <FontAwesome5 name="apple" size={26} color={socialIcon} />
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-
-                    {/* Login Link */}
-                    <View style={styles.loginContainer}>
-                        <Text style={[styles.loginText, { color: textMuted }]}>Zaten bir hesabın var mı?</Text>
-                        <TouchableOpacity onPress={onLogin}>
-                            <Text style={styles.loginLink}>Giriş Yap</Text>
-                        </TouchableOpacity>
-                    </View>
-                </ScrollView>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView
+            ref={scrollRef}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom, Spacing.xl) + Spacing.xxl },
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {/* Intro Section (cleanly below ScreenHeader, never clipped) */}
+            <View style={styles.introSection}>
+              <Text
+                testID="register-headline"
+                maxFontSizeMultiplier={MAX_HEADING_FONT_SIZE_MULTIPLIER}
+                style={styles.headline}
+              >
+                Birlikte inşa edelim
+              </Text>
+              <Text
+                testID="register-subtitle"
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                style={styles.subtitle}
+              >
+                Öğrenci veya profesyonel, aynı vizyona sahip insanları burada bulacaksın.
+              </Text>
             </View>
-        </View>
-    );
+
+            {/* Form Fields */}
+            <View style={styles.formSection}>
+              <TextField
+                ref={nameRef}
+                testID="register-name-input"
+                label="Ad soyad"
+                placeholder="Örn. Ahmet Yılmaz"
+                leftIconName="person-outline"
+                autoCapitalize="words"
+                autoComplete="name"
+                textContentType="name"
+                returnKeyType="next"
+                value={name}
+                onChangeText={(val) => {
+                  setName(val);
+                  if (touched.name) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      name: validateFullName(val).error,
+                    }));
+                  }
+                }}
+                onBlur={() => handleFieldBlur('name')}
+                onSubmitEditing={() => emailRef.current?.focus()}
+                error={errors.name}
+              />
+
+              <TextField
+                ref={emailRef}
+                testID="register-email-input"
+                label="E-posta"
+                placeholder="ornek@mail.com"
+                helperText="Herhangi bir e-posta adresi kullanabilirsiniz."
+                leftIconName="mail-outline"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="next"
+                value={email}
+                onChangeText={(val) => {
+                  setEmail(val);
+                  if (touched.email) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      email: validateEmail(val).error,
+                    }));
+                  }
+                }}
+                onBlur={() => handleFieldBlur('email')}
+                onSubmitEditing={() => universityRef.current?.focus()}
+                error={errors.email}
+              />
+
+              <TextField
+                ref={universityRef}
+                testID="register-university-input"
+                label="Üniversite / bölüm"
+                placeholder="Örn. İTÜ – Bilgisayar Müh."
+                leftIconName="school-outline"
+                autoCapitalize="words"
+                returnKeyType="next"
+                value={university}
+                onChangeText={(val) => {
+                  setUniversity(val);
+                  if (touched.university) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      university: validateUniversityDepartment(val).error,
+                    }));
+                  }
+                }}
+                onBlur={() => handleFieldBlur('university')}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                error={errors.university}
+              />
+
+              <TextField
+                ref={passwordRef}
+                testID="register-password-input"
+                label="Şifre"
+                placeholder="En az 8 karakter"
+                helperText="En az 8 karakter."
+                leftIconName="lock-closed-outline"
+                isPassword
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="new-password"
+                textContentType="newPassword"
+                returnKeyType="done"
+                value={password}
+                onChangeText={(val) => {
+                  setPassword(val);
+                  if (touched.password) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      password: validatePassword(val).error,
+                    }));
+                  }
+                }}
+                onBlur={() => handleFieldBlur('password')}
+                onSubmitEditing={handleRegister}
+                error={errors.password}
+              />
+
+              {/* Terms & Privacy Checkbox Gate */}
+              <View style={styles.termsBlock}>
+                <Checkbox
+                  testID="register-terms-checkbox"
+                  checked={acceptedTerms}
+                  onChange={handleToggleTerms}
+                  accessibilityLabel="Kullanım Koşulları ve Gizlilik Politikasını okudum, onaylıyorum"
+                  error={errors.terms}
+                  label={
+                    <View style={styles.termsTextWrap}>
+                      <Text
+                        maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                        style={styles.termsBodyText}
+                      >
+                        <Text
+                          testID="register-terms-link"
+                          accessibilityRole="link"
+                          onPress={() => {
+                            setLegalDoc('terms');
+                            onTerms?.();
+                          }}
+                          style={styles.termsLinkText}
+                        >
+                          Kullanım Koşulları
+                        </Text>
+                        {' ve '}
+                        <Text
+                          testID="register-privacy-link"
+                          accessibilityRole="link"
+                          onPress={() => {
+                            setLegalDoc('privacy');
+                            onPrivacy?.();
+                          }}
+                          style={styles.termsLinkText}
+                        >
+                          Gizlilik Politikası
+                        </Text>
+                        {"'nı okudum, onaylıyorum."}
+                      </Text>
+                    </View>
+                  }
+                />
+              </View>
+
+              {/* Primary CTA */}
+              <Button
+                testID="register-submit-button"
+                title="E-posta ile kayıt ol"
+                variant="primary"
+                loading={isLoading}
+                onPress={handleRegister}
+              />
+
+              <Divider label="veya şunlarla devam et" />
+
+              {/* Social Buttons (2x2 Grid, Also Gated by Terms) */}
+              <View style={styles.socialGrid} testID="register-social-grid">
+                <Pressable
+                  testID="social-button-github"
+                  onPress={() => handleSocialPress('github')}
+                  accessibilityRole="button"
+                  accessibilityLabel="GitHub ile devam et"
+                  style={({ pressed }) => [
+                    styles.socialButton,
+                    pressed && styles.socialButtonPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="github"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialButtonLabel}
+                  >
+                    GitHub
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="social-button-google"
+                  onPress={() => handleSocialPress('google')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Google ile devam et"
+                  style={({ pressed }) => [
+                    styles.socialButton,
+                    pressed && styles.socialButtonPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="google"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialButtonLabel}
+                  >
+                    Google
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="social-button-linkedin"
+                  onPress={() => handleSocialPress('linkedin')}
+                  accessibilityRole="button"
+                  accessibilityLabel="LinkedIn ile devam et"
+                  style={({ pressed }) => [
+                    styles.socialButton,
+                    pressed && styles.socialButtonPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="linkedin"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialButtonLabel}
+                  >
+                    LinkedIn
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="social-button-apple"
+                  onPress={() => handleSocialPress('apple')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Apple ile devam et"
+                  style={({ pressed }) => [
+                    styles.socialButton,
+                    pressed && styles.socialButtonPressed,
+                  ]}
+                >
+                  <FontAwesome5
+                    name="apple"
+                    size={Sizing.iconMd}
+                    color={DesignTokens.text.primary}
+                  />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                    style={styles.socialButtonLabel}
+                  >
+                    Apple
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Footer Login Link */}
+            <View style={styles.footerRow}>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                style={styles.footerPrompt}
+              >
+                Zaten bir hesabın var mı?
+              </Text>
+              <Pressable
+                testID="register-login-link"
+                onPress={onLogin}
+                accessibilityRole="button"
+                accessibilityLabel="Giriş yap"
+                style={styles.footerLinkTouch}
+              >
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.footerLinkText}
+                >
+                  Giriş yap
+                </Text>
+              </Pressable>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+
+        <LegalModal
+          visible={legalDoc !== null}
+          docType={legalDoc}
+          onClose={() => setLegalDoc(null)}
+          onAcceptBoth={() => handleToggleTerms(true)}
+        />
+      </View>
+    </AppBackground>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    keyboardView: {
-        flex: 1,
-    },
-    scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: 24,
-    },
-    welcomeSection: {
-        marginBottom: 32,
-        marginTop: 16,
-    },
-    title: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 32,
-        fontWeight: '800',
-        marginBottom: 8,
-    },
-    subtitle: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 16,
-        lineHeight: 24,
-    },
-    form: {
-        gap: 16,
-    },
-    termsRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 12,
-        paddingVertical: 8,
-        marginTop: 8,
-    },
-    checkbox: {
-        width: 22,
-        height: 22,
-        borderRadius: 6,
-        borderWidth: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 2,
-    },
-    checkboxChecked: {
-        backgroundColor: '#F97316',
-        borderColor: '#F97316',
-    },
-    termsText: {
-        flex: 1,
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
-        lineHeight: 22,
-    },
-    termsLink: {
-        color: '#F97316',
-        fontWeight: '600',
-    },
-    loginContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 48,
-        gap: 8,
-    },
-    loginText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
-    },
-    loginLink: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 14,
-        color: '#F97316',
-        fontWeight: '700',
-        textDecorationLine: 'underline',
-    },
-    registerButton: {
-        marginTop: 16,
-    }
+  screen: {
+    flex: 1,
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: Spacing.screenPadding,
+    paddingTop: Spacing.lg,
+  },
+  introSection: {
+    marginBottom: Spacing.xxl,
+  },
+  headline: {
+    ...Typography.headline,
+    color: DesignTokens.text.primary,
+    marginBottom: Spacing.sm,
+  },
+  subtitle: {
+    ...Typography.body,
+    color: DesignTokens.text.secondary,
+  },
+  formSection: {
+    gap: Spacing.lg,
+  },
+  termsBlock: {
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.xs,
+  },
+  termsTextWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  termsBodyText: {
+    ...Typography.body,
+    color: DesignTokens.text.secondary,
+  },
+  termsLinkText: {
+    ...Typography.body,
+    fontWeight: '500',
+    color: DesignTokens.brand.orange,
+    textDecorationLine: 'underline',
+  },
+  socialGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+  },
+  socialButton: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minHeight: Sizing.buttonSecondary,
+    backgroundColor: DesignTokens.bg.surface,
+    borderWidth: 1,
+    borderColor: DesignTokens.border.strong,
+    borderRadius: Radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+  },
+  socialButtonPressed: {
+    backgroundColor: DesignTokens.bg.elevated,
+  },
+  socialButtonLabel: {
+    ...Typography.buttonSecondary,
+    color: DesignTokens.text.primary,
+  },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: Spacing.xxxl,
+    gap: Spacing.xs,
+  },
+  footerPrompt: {
+    ...Typography.body,
+    color: DesignTokens.text.secondary,
+  },
+  footerLinkTouch: {
+    minHeight: Sizing.minTouchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.xs,
+  },
+  footerLinkText: {
+    ...Typography.bodyStrong,
+    color: DesignTokens.brand.orange,
+  },
 });
+
+export default RegisterScreen;

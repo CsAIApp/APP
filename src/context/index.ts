@@ -4,5 +4,6 @@
  */
 
 export { ThemeProvider, useTheme, ThemeContext } from './ThemeContext';
-export { GlobalStateProvider, useGlobalState, GlobalStateContext } from './GlobalStateContext';
+export { GlobalStateProvider, useGlobalState } from './GlobalStateContext';
 export { ToastProvider, useToast } from './ToastContext';
+export { DrawerProvider, useDrawer } from './DrawerContext';

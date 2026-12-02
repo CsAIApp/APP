@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { GlassCard } from '../ui/GlassCard';
-import { Tokens } from '@/theme';
+import { Tokens, Typography } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { 
     ProjectSoftwareIcon, 
@@ -122,8 +122,7 @@ const styles = StyleSheet.create({
         marginRight: 8,
     },
     categoryText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 12,
+        ...Typography.caption,
         color: Tokens.text.muted,
         letterSpacing: 0.5,
     },
@@ -136,22 +135,17 @@ const styles = StyleSheet.create({
         borderColor: Tokens.border.white,
     },
     badgeText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 10,
+        ...Typography.caption,
         color: Tokens.text.muted,
     },
     title: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 18,
-        fontWeight: '600',
+        ...Typography.cardTitle,
         color: Tokens.text.primary,
         marginBottom: 8,
     },
     description: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
+        ...Typography.label,
         color: Tokens.text.muted,
-        lineHeight: 22,
         marginBottom: 16,
     },
     footer: {
@@ -173,21 +167,19 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     tagOrange: {
-        backgroundColor: Tokens.accent.orangeDim,
-        borderColor: Tokens.accent.orangeGlow,
+        backgroundColor: 'rgba(249, 115, 22, 0.15)',
+        borderColor: 'rgba(249, 115, 22, 0.3)',
     },
     tagOrangeText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 10,
+        ...Typography.caption,
         color: Tokens.accent.orange,
     },
     tagRed: {
-        backgroundColor: Tokens.accent.redDim,
-        borderColor: Tokens.accent.redGlow,
+        backgroundColor: 'rgba(239, 68, 68, 0.15)',
+        borderColor: 'rgba(239, 68, 68, 0.3)',
     },
     tagRedText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 10,
+        ...Typography.caption,
         color: Tokens.accent.red,
     },
     ownerInfo: {
@@ -207,8 +199,7 @@ const styles = StyleSheet.create({
         borderColor: Tokens.border.white,
     },
     ownerText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 12,
+        ...Typography.caption,
         color: Tokens.text.muted,
     },
     actionButton: {

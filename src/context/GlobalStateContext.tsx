@@ -39,9 +39,15 @@ export interface Project {
     duration?: string;
     teamCapacity?: number;
     isPrivate?: boolean;
+    requireNda?: boolean;
     projectType?: 'company' | 'individual';
+    companyName?: string;
+    evaluationType?: string;
     externalLink?: string;
     githubRepo?: string;
+    customQuestions?: { id: number; text: string; isRequired: boolean }[];
+    hideProjectFromApplicant?: boolean;
+    hideProfileFromCreator?: boolean;
     admins?: string[];
     applicants?: Applicant[];
     createdAt: number;

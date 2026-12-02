@@ -2,11 +2,18 @@ import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, Animated, Modal, TouchableWithoutFeedback } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { getColors } from '@/theme';
-import { useTheme } from '@/context';
-import { UserAvatar } from '@/components';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import {
+    withTiming,
+    Easing,
+    runOnJS,
+    useReducedMotion,
+} from 'react-native-reanimated';
+import { getColors, Typography } from '@/theme';
+import { useTheme, useDrawer } from '@/context';
+import { UserAvatar, TeamLinkLogo, CustomDrawer } from '@/components';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const tabs = ['Hakkında', 'Oluşturulan', 'Katılım Sağlananlar'];
 
@@ -44,6 +51,8 @@ const mockProjects = [
 export function ProfileScreen({ navigation }: any) {
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
+    const { isOpen, progress, toggleDrawer, closeDrawer, syncOpenState } = useDrawer();
+    const reducedMotion = useReducedMotion();
     const themeColors = getColors(isDarkMode);
     const [activeTab, setActiveTab] = useState('Hakkında');
     const [isPhotoModalVisible, setPhotoModalVisible] = useState(false);
@@ -57,30 +66,72 @@ export function ProfileScreen({ navigation }: any) {
         extrapolate: 'clamp',
     });
 
+    const headerPanDownGesture = Gesture.Pan()
+        .activeOffsetY([8, 999])
+        .failOffsetX([-25, 25])
+        .onUpdate((e) => {
+            'worklet';
+            if (e.translationY <= 0 && !isOpen) return;
+            const nextVal = Math.max(0, Math.min(1, e.translationY / (height * 0.45)));
+            progress.value = nextVal;
+        })
+        .onEnd((e) => {
+            'worklet';
+            const shouldOpen = e.velocityY > 320 || progress.value > 0.32;
+            const target: 0 | 1 = shouldOpen ? 1 : 0;
+            if (reducedMotion) {
+                progress.value = target;
+            } else {
+                progress.value = withTiming(target, {
+                    duration: 380,
+                    easing: Easing.out(Easing.cubic),
+                });
+            }
+            runOnJS(syncOpenState)(shouldOpen);
+        });
+
+    const handleDrawerItemSelect = (title: string) => {
+        if (title === 'Ayarlar' || title === 'Gizlilik') {
+            navigation.navigate('Settings');
+        } else if (title === 'Bildirim Tercihleri') {
+            navigation.navigate('Notifications');
+        } else {
+            navigation.navigate('EmptyState', {
+                title,
+                message: `${title} bölümü yakında güncellenecektir.`,
+                icon: 'information-circle-outline',
+            });
+        }
+    };
+
     const renderHeader = () => (
-        <View style={[styles.headerContainer, { height: insets.top + 60, paddingTop: insets.top }]}>
-            {/* Animated solid background */}
-            <Animated.View 
-                style={[
-                    StyleSheet.absoluteFill, 
-                    { backgroundColor: isDarkMode ? themeColors.background.secondary : '#004577', opacity: headerOpacity }
-                ]} 
-            />
-            <View style={styles.headerBtns}>
-                <TouchableOpacity onPress={() => navigation.push('Settings')} style={styles.iconBtn}>
-                    <Ionicons name="menu" size={26} color="#FFFFFF" />
-                </TouchableOpacity>
-                <Text style={styles.headerLogoText}>TEAMLINK</Text>
-                <View style={{ flexDirection: 'row', gap: 16 }}>
-                    <TouchableOpacity style={styles.iconBtn}>
-                        <Ionicons name="search" size={24} color="#FFFFFF" />
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
-                        <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
-                    </TouchableOpacity>
+        <GestureDetector gesture={headerPanDownGesture}>
+            <View style={[styles.headerContainer, { height: insets.top + 60, paddingTop: insets.top }]}>
+                {/* Animated solid background */}
+                <Animated.View 
+                    style={[
+                        StyleSheet.absoluteFill, 
+                        { backgroundColor: isDarkMode ? themeColors.background.secondary : '#004577', opacity: headerOpacity }
+                    ]} 
+                />
+                <View style={styles.headerBtns}>
+                    <TeamLinkLogo
+                        progress={progress}
+                        onPress={toggleDrawer}
+                        expanded={isOpen}
+                        variant="header"
+                    />
+                    <View style={{ flexDirection: 'row', gap: 16 }}>
+                        <TouchableOpacity style={styles.iconBtn}>
+                            <Ionicons name="search" size={24} color="#FFFFFF" />
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
+                            <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
+                        </TouchableOpacity>
+                    </View>
                 </View>
             </View>
-        </View>
+        </GestureDetector>
     );
 
     const renderProfileInfo = () => (
@@ -195,31 +246,6 @@ export function ProfileScreen({ navigation }: any) {
                             
                             <Text style={[styles.projectTitle, { color: themeColors.text.primary }]}>{project.title}</Text>
                             <Text style={[styles.projectDesc, { color: themeColors.text.primary }]}>{project.description}</Text>
-                            
-                            <View style={styles.projectFooter}>
-                                <View style={styles.avatarGroup}>
-                                    {project.avatars.map((uri, idx) => (
-                                        <Image key={idx} source={{ uri }} style={[styles.miniAvatar, { borderColor: themeColors.background.primary, zIndex: 10 - idx }]} />
-                                    ))}
-                                    {project.extraAvatars > 0 && (
-                                        <View style={[styles.extraAvatar, { backgroundColor: isDarkMode ? themeColors.background.primary : '#E2E8F0', borderColor: themeColors.background.primary }]}>
-                                            <Text style={[styles.extraAvatarText, { color: themeColors.text.primary }]}>+{project.extraAvatars}</Text>
-                                        </View>
-                                    )}
-                                </View>
-                                <View style={styles.statsGroup}>
-                                    <View style={styles.statItem}>
-                                        <Ionicons name="heart-outline" size={16} color={themeColors.text.muted} />
-                                        <Text style={[styles.statText, { color: themeColors.text.muted }]}>{project.likes}</Text>
-                                    </View>
-                                    {project.comments > 0 && (
-                                        <View style={styles.statItem}>
-                                            <Ionicons name="chatbubble-outline" size={16} color={themeColors.text.muted} />
-                                            <Text style={[styles.statText, { color: themeColors.text.muted }]}>{project.comments}</Text>
-                                        </View>
-                                    )}
-                                </View>
-                            </View>
                         </View>
                     ))}
                 </View>
@@ -265,22 +291,34 @@ export function ProfileScreen({ navigation }: any) {
     );
 
     return (
-        <View style={[styles.container, { backgroundColor: themeColors.background.primary }]}>
-            {renderHeader()}
-            
-            <Animated.ScrollView 
-                showsVerticalScrollIndicator={false} 
-                contentContainerStyle={{ paddingBottom: 100 }}
-                onScroll={Animated.event(
-                    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-                    { useNativeDriver: true }
-                )}
-                scrollEventThrottle={16}
+        <View style={[styles.container, { backgroundColor: 'transparent' }]}>
+            <View
+                style={styles.container}
+                importantForAccessibility={isOpen ? 'no-hide-descendants' : 'auto'}
+                accessibilityElementsHidden={isOpen}
             >
-                {renderProfileInfo()}
-                {renderTabs()}
-                {renderContent()}
-            </Animated.ScrollView>
+                {renderHeader()}
+                
+                <Animated.ScrollView 
+                    showsVerticalScrollIndicator={false} 
+                    contentContainerStyle={{ paddingBottom: 100 }}
+                    onScroll={Animated.event(
+                        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+                        { useNativeDriver: true }
+                    )}
+                    scrollEventThrottle={16}
+                >
+                    {renderProfileInfo()}
+                    {renderTabs()}
+                    {renderContent()}
+                </Animated.ScrollView>
+            </View>
+
+            <CustomDrawer
+                isOpen={isOpen}
+                onClose={closeDrawer}
+                onSelectItem={handleDrawerItemSelect}
+            />
 
             {renderPhotoModal()}
         </View>
@@ -303,10 +341,8 @@ const styles = StyleSheet.create({
     },
     iconBtn: { padding: 4 },
     headerLogoText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 20,
+        ...Typography.cardTitle,
         color: '#FFFFFF',
-        letterSpacing: 0.5,
     },
     coverPhoto: {
         width: '100%',
@@ -339,13 +375,11 @@ const styles = StyleSheet.create({
         borderColor: '#FFFFFF',
     },
     nameText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 22,
+        ...Typography.title,
         marginBottom: 4,
     },
     titleText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
+        ...Typography.label,
         marginBottom: 12,
     },
     socialLinks: {
@@ -359,14 +393,11 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     socialLinkText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.label,
     },
     bioText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
+        ...Typography.body,
         textAlign: 'center',
-        lineHeight: 22,
         marginBottom: 24,
     },
     tabsContainer: {
@@ -381,15 +412,13 @@ const styles = StyleSheet.create({
         borderBottomColor: 'transparent',
     },
     tabText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
+        ...Typography.label,
     },
     contentPadding: {
         padding: 24,
     },
     sectionTitle: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 16,
+        ...Typography.cardTitle,
         marginBottom: 12,
     },
     skillsContainer: {
@@ -404,8 +433,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     skillText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.label,
     },
     projectsHeader: {
         flexDirection: 'row',
@@ -414,19 +442,13 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     seeAllText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 13,
+        ...Typography.label,
     },
     projectCard: {
         borderRadius: 16,
         borderWidth: 1,
         padding: 20,
         marginBottom: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.03,
-        shadowRadius: 8,
-        elevation: 2,
     },
     projectCardHeader: {
         flexDirection: 'row',
@@ -440,60 +462,16 @@ const styles = StyleSheet.create({
         borderRadius: 12,
     },
     projectCatText: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 10,
+        ...Typography.caption,
         letterSpacing: 0.5,
     },
     projectTitle: {
-        fontFamily: 'Syne-Bold',
-        fontSize: 18,
+        ...Typography.cardTitle,
         marginBottom: 8,
     },
     projectDesc: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 14,
-        lineHeight: 20,
-        marginBottom: 16,
-    },
-    projectFooter: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    avatarGroup: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    miniAvatar: {
-        width: 28, height: 28,
-        borderRadius: 14,
-        borderWidth: 2,
-        marginLeft: -8,
-    },
-    extraAvatar: {
-        width: 28, height: 28,
-        borderRadius: 14,
-        borderWidth: 2,
-        marginLeft: -8,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    extraAvatarText: {
-        fontSize: 10,
-        fontWeight: 'bold',
-    },
-    statsGroup: {
-        flexDirection: 'row',
-        gap: 16,
-    },
-    statItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    statText: {
-        fontFamily: 'DMSans-Regular',
-        fontSize: 13,
+        ...Typography.label,
+        marginBottom: 4,
     },
     fab: {
         position: 'absolute',
@@ -542,8 +520,7 @@ const styles = StyleSheet.create({
         paddingVertical: 16,
     },
     modalOptionText: {
-        fontFamily: 'DMSans-Medium',
-        fontSize: 16,
+        ...Typography.body,
         marginLeft: 16,
     },
     modalDivider: {
