@@ -1,4 +1,4 @@
-appId: com.projectmatch.app
+appId: com.teamlink.app
 ---
 - launchApp
 - assertVisible:
