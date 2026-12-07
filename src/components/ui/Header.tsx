@@ -8,10 +8,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
 import { UserAvatar } from '../cards/UserAvatar';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface HeaderRightAction {
   icon: keyof typeof Ionicons.glyphMap | string;
@@ -65,6 +66,8 @@ export const Header: React.FC<HeaderProps> = ({
   centerTitle = false,
   testID,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
   const handleBack = onBackPress || onBack;
 
@@ -91,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Ionicons
                 name="chevron-back"
                 size={Sizing.iconLg}
-                color={DesignTokens.text.primary}
+                color={tokens.text.primary}
               />
             </Pressable>
           )}
@@ -107,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Ionicons
                 name="menu"
                 size={Sizing.iconLg}
-                color={DesignTokens.text.primary}
+                color={tokens.text.primary}
               />
             </Pressable>
           )}
@@ -164,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Ionicons
                   name={act.icon as keyof typeof Ionicons.glyphMap}
                   size={Sizing.iconMd}
-                  color={DesignTokens.text.primary}
+                  color={tokens.text.primary}
                 />
               </Pressable>
             ))}
@@ -180,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Ionicons
                 name="notifications-outline"
                 size={Sizing.iconMd}
-                color={DesignTokens.text.primary}
+                color={tokens.text.primary}
               />
               {notificationCount > 0 && <View style={styles.notificationDot} />}
             </Pressable>
@@ -203,15 +206,15 @@ export const Header: React.FC<HeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   outer: {
     width: '100%',
     backgroundColor: 'transparent',
   },
   solidBg: {
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.border.subtle,
+    borderBottomColor: tokens.border.subtle,
   },
   bar: {
     minHeight: Sizing.headerHeight,
@@ -231,11 +234,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.title,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   subtitle: {
     ...Typography.caption,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
     marginTop: Spacing.xs,
   },
   centerSection: {
@@ -246,7 +249,7 @@ const styles = StyleSheet.create({
   },
   centerTitleText: {
     ...Typography.bodyStrong,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     textAlign: 'center',
   },
   spacer: {
@@ -277,9 +280,9 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: DesignTokens.brand.orange,
+    backgroundColor: tokens.brand.orange,
     borderWidth: 1.5,
-    borderColor: DesignTokens.bg.base,
+    borderColor: tokens.bg.base,
   },
   profileButton: {
     minWidth: Sizing.minTouchTarget,
@@ -287,6 +290,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-});
+}));
 
 export default Header;

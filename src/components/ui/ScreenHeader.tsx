@@ -9,12 +9,13 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Sizing } from '../../theme/spacing';
 import {
   Typography,
   MAX_HEADING_FONT_SIZE_MULTIPLIER,
 } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export interface ScreenHeaderProps {
   title?: string;
@@ -35,6 +36,8 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   style,
   testID,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
@@ -63,7 +66,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               <Ionicons
                 name="chevron-back"
                 size={Sizing.iconLg}
-                color={DesignTokens.text.primary}
+                color={tokens.text.primary}
               />
             </Pressable>
           ) : (
@@ -93,14 +96,14 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   outer: {
     width: '100%',
     backgroundColor: 'transparent',
   },
   withBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.border.subtle,
+    borderBottomColor: tokens.border.subtle,
   },
   bar: {
     minHeight: Sizing.headerHeight,
@@ -129,7 +132,7 @@ const styles = StyleSheet.create({
     borderRadius: Sizing.minTouchTarget / 2,
   },
   iconButtonPressed: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
   },
   titleContainer: {
     flex: 1,
@@ -139,9 +142,9 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.bodyStrong,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     textAlign: 'center',
   },
-});
+}));
 
 export default ScreenHeader;

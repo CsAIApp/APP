@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '@/theme';
 import { useTheme } from '@/context';
 import { getColors } from '@/theme/colors';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 // Örnek kişiler (Sadece mesajlaşabildiği kişiler/aktif bağlantılar)
 const MOCK_CONTACTS = [
@@ -22,6 +24,8 @@ interface CreateGroupRoomModalProps {
 }
 
 export function CreateGroupRoomModal({ visible, onClose, onCreateRoom }: CreateGroupRoomModalProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     
@@ -71,8 +75,8 @@ export function CreateGroupRoomModal({ visible, onClose, onCreateRoom }: CreateG
                                 styles.input, 
                                 { 
                                     color: themeColors.text.primary, 
-                                    backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                                    borderColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0'
+                                    backgroundColor: tokens.bg.elevated,
+                                    borderColor: tokens.border.subtle
                                 }
                             ]}
                             placeholder="Örn: Proje Geliştirme Odası"
@@ -90,13 +94,13 @@ export function CreateGroupRoomModal({ visible, onClose, onCreateRoom }: CreateG
                                         key={user.id} 
                                         style={[
                                             styles.userCard, 
-                                            { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0' },
+                                            { backgroundColor: tokens.bg.elevated, borderColor: tokens.border.subtle },
                                             isSelected && styles.userCardActive
                                         ]}
                                         onPress={() => toggleUser(user.id)}
                                     >
                                         <View style={[styles.checkbox, isSelected && styles.checkboxActive]}>
-                                            {isSelected && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                                            {isSelected && <Ionicons name="checkmark" size={14} color={tokens.text.onAccent} />}
                                         </View>
                                         <View style={{ flex: 1, marginLeft: 12 }}>
                                             <Text style={[styles.userName, { color: themeColors.text.primary }]}>{user.name}</Text>
@@ -109,7 +113,7 @@ export function CreateGroupRoomModal({ visible, onClose, onCreateRoom }: CreateG
                         <View style={{ height: 40 }} />
                     </ScrollView>
 
-                    <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderColor: isDarkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0' }]}>
+                    <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderColor: tokens.border.subtle }]}>
                         <TouchableOpacity 
                             style={[
                                 styles.createButton, 
@@ -127,24 +131,24 @@ export function CreateGroupRoomModal({ visible, onClose, onCreateRoom }: CreateG
     );
 }
 
-const styles = StyleSheet.create({
-    modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(2,5,12,0.4)' },
+const useStyles = makeStyles((tokens) => ({
+    modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: tokens.bg.scrim },
     modalContainer: { borderTopLeftRadius: 24, borderTopRightRadius: 24, minHeight: '70%', maxHeight: '90%' },
-    handle: { width: 40, height: 4, backgroundColor: 'rgba(148,163,184,0.3)', borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
+    handle: { width: 40, height: 4, backgroundColor: tokens.border.strong, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
     header: { paddingHorizontal: 24, marginBottom: 16 },
     title: { ...Typography.h2, marginBottom: 4 },
-    subtitle: { ...Typography.body, color: '#F97316' },
+    subtitle: { ...Typography.body, color: tokens.brand.orange },
     content: { paddingHorizontal: 24 },
     sectionTitle: { ...Typography.caption, marginBottom: 12 },
     input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, height: 48, ...Typography.body },
     usersList: { gap: 12 },
     userCard: { flexDirection: 'row', alignItems: 'center', padding: 16, borderWidth: 1, borderRadius: 16 },
     userCardActive: { backgroundColor: 'rgba(34,197,94,0.08)', borderColor: 'rgba(34,197,94,0.4)' },
-    checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: '#94A3B8', alignItems: 'center', justifyContent: 'center' },
-    checkboxActive: { backgroundColor: '#22C55E', borderColor: '#22C55E' },
+    checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: tokens.border.strong, alignItems: 'center', justifyContent: 'center' },
+    checkboxActive: { backgroundColor: tokens.semantic.success, borderColor: tokens.semantic.success },
     userName: { ...Typography.body },
     userRole: { ...Typography.caption, marginTop: 2 },
     footer: { padding: 24, paddingBottom: 40, borderTopWidth: 1 },
-    createButton: { height: 56, borderRadius: 16, backgroundColor: '#22C55E', alignItems: 'center', justifyContent: 'center' },
-    createButtonText: { ...Typography.buttonPrimary, color: '#FFFFFF', letterSpacing: 1 }
-});
+    createButton: { height: 56, borderRadius: 16, backgroundColor: tokens.semantic.success, alignItems: 'center', justifyContent: 'center' },
+    createButtonText: { ...Typography.buttonPrimary, color: tokens.text.onAccent, letterSpacing: 1 }
+}));

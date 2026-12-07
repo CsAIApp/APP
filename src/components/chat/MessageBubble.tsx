@@ -10,6 +10,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, getColors } from '@/theme';
 import { useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
 
 export interface Message {
     id: string;
@@ -36,6 +37,7 @@ export function MessageBubble({
     showTimestamp = true,
     onAttachmentPress,
 }: MessageBubbleProps) {
+    const styles = useStyles();
     const { text, timestamp, isOwn, isRead, attachment } = message;
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
@@ -58,7 +60,7 @@ export function MessageBubble({
                     <Ionicons
                         name={icons[attachment.type]}
                         size={24}
-                        color={Colors.powerOrange}
+                        color={themeColors.powerOrange}
                     />
                 </View>
                 <View style={styles.attachmentInfo}>
@@ -94,7 +96,7 @@ export function MessageBubble({
                             <Ionicons
                                 name={isRead ? 'checkmark-done' : 'checkmark'}
                                 size={16}
-                                color={isRead ? Colors.powerGold : themeColors.text.muted}
+                                color={isRead ? themeColors.powerGold : themeColors.text.muted}
                                 style={styles.readIcon}
                             />
                         )}
@@ -107,6 +109,7 @@ export function MessageBubble({
 
 // Tarih ayırıcı
 export function DateSeparator({ date }: { date: string }) {
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
     return (
@@ -120,6 +123,7 @@ export function DateSeparator({ date }: { date: string }) {
 
 // Sistem mesajı (örn: "Ahmet gruba katıldı")
 export function SystemMessage({ text }: { text: string }) {
+    const styles = useStyles();
     return (
         <View style={styles.systemMessage}>
             <Text style={styles.systemText}>{text}</Text>
@@ -127,7 +131,7 @@ export function SystemMessage({ text }: { text: string }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flexDirection: 'row',
         marginBottom: Spacing.sm,
@@ -153,7 +157,7 @@ const styles = StyleSheet.create({
         ...Typography.body,
     },
     textOwn: {
-        color: '#FFFFFF',
+        color: tokens.text.onAccent,
     },
     footer: {
         flexDirection: 'row',
@@ -237,4 +241,4 @@ const styles = StyleSheet.create({
         color: Colors.text.muted,
         fontStyle: 'italic',
     },
-});
+}));

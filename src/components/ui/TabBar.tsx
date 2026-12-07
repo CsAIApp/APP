@@ -12,6 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { Colors, Typography, ComponentSize, Spacing, BorderRadius } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useColors, useTokens } from '@/context/ThemeContext';
 
 type TabName = 'home' | 'explore' | 'notifications' | 'profile';
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -43,6 +45,8 @@ export function TabBar({
     notificationCount = 0,
     showLabels = true,
 }: TabBarProps) {
+    const themeColors = useColors();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
 
     const handlePress = async (tab: TabName) => {
@@ -70,7 +74,7 @@ export function TabBar({
                                 <Ionicons
                                     name={isActive ? tab.iconActive : tab.icon}
                                     size={ComponentSize.tabBarIconSize}
-                                    color={isActive ? Colors.powerOrange : Colors.text.secondary}
+                                    color={isActive ? themeColors.powerOrange : themeColors.text.secondary}
                                 />
                                 {showBadge && (
                                     <View style={styles.badge}>
@@ -106,6 +110,8 @@ interface FABProps {
 }
 
 export function FloatingActionButton({ onPress, icon = 'add' }: FABProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
 
     const handlePress = async () => {
@@ -119,12 +125,12 @@ export function FloatingActionButton({ onPress, icon = 'add' }: FABProps) {
             style={[styles.fab, { bottom: ComponentSize.tabBarHeight + insets.bottom + Spacing.base }]}
             activeOpacity={0.9}
         >
-            <Ionicons name={icon} size={28} color="#FFFFFF" />
+            <Ionicons name={icon} size={28} color={tokens.text.onAccent} />
         </TouchableOpacity>
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         position: 'absolute',
         bottom: 0,
@@ -174,7 +180,7 @@ const styles = StyleSheet.create({
     },
     badgeText: {
         ...Typography.caption,
-        color: '#FFFFFF',
+        color: tokens.text.onAccent,
     },
     activeIndicator: {
         position: 'absolute',
@@ -199,4 +205,4 @@ const styles = StyleSheet.create({
         shadowRadius: 16,
         elevation: 10,
     },
-});
+}));

@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome5 } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import {
   Typography,
@@ -26,6 +25,8 @@ import {
   Divider,
 } from '../../components';
 import { validateEmail, validatePassword } from '../../utils/validation';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export function LoginScreen({
   onBack,
@@ -36,6 +37,8 @@ export function LoginScreen({
   onApple,
   onGitHub,
 }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<TextInput>(null);
 
@@ -174,7 +177,7 @@ export function LoginScreen({
                   <FontAwesome5
                     name="github"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -197,7 +200,7 @@ export function LoginScreen({
                   <FontAwesome5
                     name="google"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -220,7 +223,7 @@ export function LoginScreen({
                   <FontAwesome5
                     name="linkedin"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -243,7 +246,7 @@ export function LoginScreen({
                   <FontAwesome5
                     name="apple"
                     size={Sizing.iconMd}
-                    color={DesignTokens.text.primary}
+                    color={tokens.text.primary}
                   />
                   <Text
                     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -301,7 +304,7 @@ export function LoginScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   screen: {
     flex: 1,
   },
@@ -318,12 +321,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.headline,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
     marginBottom: Spacing.sm,
   },
   subtitle: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   formContainer: {
     gap: Spacing.lg,
@@ -342,8 +345,8 @@ const styles = StyleSheet.create({
     minHeight: Sizing.buttonSecondary,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: DesignTokens.border.strong,
-    backgroundColor: DesignTokens.bg.surface,
+    borderColor: tokens.border.strong,
+    backgroundColor: tokens.bg.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -351,11 +354,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   socialBtnPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
+    backgroundColor: tokens.bg.elevated,
   },
   socialLabel: {
     ...Typography.buttonSecondary,
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   registerRow: {
     flexDirection: 'row',
@@ -366,7 +369,7 @@ const styles = StyleSheet.create({
   },
   registerPrompt: {
     ...Typography.body,
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   registerLinkTouch: {
     minHeight: Sizing.minTouchTarget,
@@ -375,7 +378,7 @@ const styles = StyleSheet.create({
   },
   registerLink: {
     ...Typography.bodyStrong,
-    color: DesignTokens.brand.orange,
+    color: tokens.brand.orange,
   },
   adminLoginContainer: {
     minHeight: Sizing.minTouchTarget,
@@ -384,8 +387,8 @@ const styles = StyleSheet.create({
   },
   adminLoginText: {
     ...Typography.caption,
-    color: DesignTokens.text.tertiary,
+    color: tokens.text.tertiary,
   },
-});
+}));
 
 export default LoginScreen;

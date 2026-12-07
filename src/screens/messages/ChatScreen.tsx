@@ -29,6 +29,8 @@ import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
 
 import { getColors } from '@/theme';
 import { useGlobalState, useTheme } from '@/context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface ChatScreenProps {
     conversationId: string;
@@ -53,6 +55,8 @@ export function ChatScreen({
     onCall,
     onVideoCall,
 }: ChatScreenProps) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     const { isDarkMode } = useTheme();
@@ -181,13 +185,13 @@ export function ChatScreen({
 
                     <TouchableOpacity
                         onPress={handleSend}
-                        style={[styles.sendButton, message.trim() && { backgroundColor: Colors.powerOrange }]}
+                        style={[styles.sendButton, message.trim() && { backgroundColor: themeColors.powerOrange }]}
                         disabled={!message.trim()}
                     >
                         <Ionicons
                             name="send"
                             size={20}
-                            color={message.trim() ? '#FFFFFF' : themeColors.text.muted}
+                            color={message.trim() ? tokens.text.onAccent : themeColors.text.muted}
                         />
                     </TouchableOpacity>
                 </View>
@@ -196,7 +200,7 @@ export function ChatScreen({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
     },
@@ -258,4 +262,4 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginLeft: Spacing.xs,
     },
-});
+}));

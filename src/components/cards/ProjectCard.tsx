@@ -8,13 +8,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import {
   Typography,
   MAX_FONT_SIZE_MULTIPLIER,
   MAX_HEADING_FONT_SIZE_MULTIPLIER,
 } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export interface Project {
   id: string;
@@ -62,6 +63,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   style,
   testID,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const displayTitle = (project.name || project.title || '').trim();
   const displayCategory = (project.category || '').trim();
 
@@ -137,14 +140,14 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               <Ionicons
                 name="lock-closed-outline"
                 size={Sizing.iconSm}
-                color={DesignTokens.text.secondary}
+                color={tokens.text.secondary}
               />
               <Text
                 allowFontScaling
                 maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                 style={[
                   styles.typeText,
-                  { color: DesignTokens.text.secondary },
+                  { color: tokens.text.secondary },
                   fontFamilyOverride && { fontFamily: fontFamilyOverride.medium },
                 ]}
               >
@@ -167,8 +170,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                   styles.typeText,
                   {
                     color: isCompany
-                      ? DesignTokens.brand.orange
-                      : DesignTokens.text.secondary,
+                      ? tokens.brand.orange
+                      : tokens.text.secondary,
                   },
                   fontFamilyOverride && { fontFamily: fontFamilyOverride.medium },
                 ]}
@@ -243,12 +246,12 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   card: {
-    backgroundColor: DesignTokens.bg.surface,
+    backgroundColor: tokens.bg.surface,
     borderRadius: Radius.card,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     padding: Spacing.cardPadding,
     minHeight: Sizing.minTouchTarget,
   },
@@ -256,8 +259,8 @@ const styles = StyleSheet.create({
     width: 280,
   },
   cardPressed: {
-    backgroundColor: DesignTokens.bg.elevated,
-    borderColor: DesignTokens.border.strong,
+    backgroundColor: tokens.bg.elevated,
+    borderColor: tokens.border.strong,
   },
   metaRow: {
     flexDirection: 'row',
@@ -267,16 +270,16 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   categoryBadge: {
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
   },
   categoryText: {
     ...Typography.label, // 14dp (>= 14dp rule for tag/chip)
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   typeBadge: {
     borderRadius: Radius.chip,
@@ -285,21 +288,21 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   typeBadgeCompany: {
-    backgroundColor: DesignTokens.brand.orangeMuted,
-    borderColor: DesignTokens.brand.orange,
+    backgroundColor: tokens.brand.orangeMuted,
+    borderColor: tokens.brand.orange,
   },
   typeBadgeIndividual: {
-    backgroundColor: DesignTokens.bg.elevated,
-    borderColor: DesignTokens.border.subtle,
+    backgroundColor: tokens.bg.elevated,
+    borderColor: tokens.border.subtle,
   },
   privateBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
   },
@@ -308,7 +311,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.cardTitle, // 20dp
-    color: DesignTokens.text.primary,
+    color: tokens.text.primary,
   },
   tagsRow: {
     flexDirection: 'row',
@@ -317,29 +320,29 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
   techTag: {
-    backgroundColor: DesignTokens.bg.base,
+    backgroundColor: tokens.bg.base,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: DesignTokens.border.subtle,
+    borderColor: tokens.border.subtle,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
   },
   techTagText: {
     ...Typography.label, // 14dp
-    color: DesignTokens.text.secondary,
+    color: tokens.text.secondary,
   },
   overflowTag: {
-    backgroundColor: DesignTokens.brand.orangeMuted,
+    backgroundColor: tokens.brand.orangeMuted,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: DesignTokens.brand.orange,
+    borderColor: tokens.brand.orange,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
   },
   overflowTagText: {
     ...Typography.label, // 14dp
-    color: DesignTokens.brand.orange,
+    color: tokens.brand.orange,
   },
-});
+}));
 
 export default ProjectCard;

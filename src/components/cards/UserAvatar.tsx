@@ -9,6 +9,8 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, ComponentSize, BorderRadius, Typography } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useColors } from '@/context/ThemeContext';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 type OnlineStatus = 'online' | 'away' | 'busy' | 'offline';
@@ -32,6 +34,8 @@ export function UserAvatar({
     badge,
     style,
 }: UserAvatarProps) {
+    const themeColors = useColors();
+    const styles = useStyles();
     const sizes: Record<AvatarSize, number> = {
         xs: ComponentSize.avatarXs,
         sm: ComponentSize.avatarSm,
@@ -57,12 +61,12 @@ export function UserAvatar({
     const getBackgroundColor = (initials: string) => {
         // İsimlere göre tutarlı renk
         const colors = [
-            Colors.powerOrange,
-            Colors.powerBlue,
-            Colors.categories.tasarim,
-            Colors.categories.pazarlama,
-            Colors.categories.web,
-            Colors.semantic.info,
+            themeColors.powerOrange,
+            themeColors.powerBlue,
+            themeColors.categories.tasarim,
+            themeColors.categories.pazarlama,
+            themeColors.categories.web,
+            themeColors.semantic.info,
         ];
         const index = initials.charCodeAt(0) % colors.length;
         return colors[index];
@@ -92,7 +96,7 @@ export function UserAvatar({
                         },
                     ]}
                 >
-                    <Ionicons name="person" size={avatarSize * 0.6} color={Colors.text.primary} />
+                    <Ionicons name="person" size={avatarSize * 0.6} color={themeColors.text.primary} />
                 </View>
             )}
 
@@ -105,7 +109,7 @@ export function UserAvatar({
                             width: statusSize,
                             height: statusSize,
                             borderRadius: statusSize / 2,
-                            backgroundColor: status === 'online' ? Colors.semantic.success : status === 'away' ? Colors.semantic.warning : status === 'busy' ? Colors.semantic.error : Colors.text.muted,
+                            backgroundColor: status === 'online' ? themeColors.semantic.success : status === 'away' ? themeColors.semantic.warning : status === 'busy' ? themeColors.semantic.error : themeColors.text.muted,
                             borderWidth: statusSize * 0.15,
                         },
                     ]}
@@ -130,6 +134,7 @@ interface AvatarGroupProps {
 }
 
 export function AvatarGroup({ users, max = 4, size = 'sm' }: AvatarGroupProps) {
+    const styles = useStyles();
     const visibleUsers = users.slice(0, max);
     const remaining = users.length - max;
 
@@ -181,7 +186,7 @@ export function AvatarGroup({ users, max = 4, size = 'sm' }: AvatarGroupProps) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         position: 'relative',
     },
@@ -216,7 +221,7 @@ const styles = StyleSheet.create({
     },
     badgeText: {
         ...Typography.caption,
-        color: '#FFFFFF',
+        color: tokens.text.onMedia,
         textTransform: 'uppercase',
     },
     // Group styles
@@ -240,4 +245,4 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         color: Colors.text.secondary,
     },
-});
+}));

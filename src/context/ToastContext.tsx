@@ -3,6 +3,8 @@ import { Animated, Text, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, BorderRadius } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useColors } from '@/context/ThemeContext';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -15,6 +17,8 @@ const ToastContext = createContext<ToastContextData>({
 });
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const themeColors = useColors();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const [message, setMessage] = useState('');
     const [type, setType] = useState<ToastType>('info');
@@ -74,9 +78,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const getColor = () => {
         switch (type) {
-            case 'success': return Colors.semantic.success;
-            case 'error': return Colors.semantic.error;
-            case 'info': return Colors.powerOrange;
+            case 'success': return themeColors.semantic.success;
+            case 'error': return themeColors.semantic.error;
+            case 'info': return themeColors.powerOrange;
         }
     };
 
@@ -105,7 +109,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 export const useToast = () => useContext(ToastContext);
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     toastContainer: {
         position: 'absolute',
         left: 20,
@@ -127,4 +131,4 @@ const styles = StyleSheet.create({
         color: '#FFF',
         flex: 1,
     }
-});
+}));

@@ -22,6 +22,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { GradientButton } from '../ui/GradientButton';
 import { Badge } from '../ui/Badge';
 import { Colors, Typography, Spacing, BorderRadius } from '@/theme';
+import { makeStyles } from '@/theme/makeStyles';
+import { useColors } from '@/context/ThemeContext';
 
 interface NewProjectModalProps {
     visible: boolean;
@@ -46,6 +48,8 @@ const CATEGORIES = [
 ];
 
 export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalProps) {
+    const themeColors = useColors();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -151,7 +155,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                 {/* Header */}
                 <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
                     <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                        <Ionicons name="close" size={28} color={Colors.text.primary} />
+                        <Ionicons name="close" size={28} color={themeColors.text.primary} />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>Yeni Proje</Text>
                     <View style={{ width: 44 }} />
@@ -169,7 +173,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                         value={title}
                         onChangeText={setTitle}
                         placeholder="Proje adını girin..."
-                        placeholderTextColor={Colors.text.muted}
+                        placeholderTextColor={themeColors.text.muted}
                         maxLength={100}
                     />
 
@@ -180,7 +184,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                         value={description}
                         onChangeText={setDescription}
                         placeholder="Projenizi açıklayın..."
-                        placeholderTextColor={Colors.text.muted}
+                        placeholderTextColor={themeColors.text.muted}
                         multiline
                         numberOfLines={4}
                         maxLength={500}
@@ -216,11 +220,11 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                             value={techInput}
                             onChangeText={setTechInput}
                             placeholder="React, TypeScript..."
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={themeColors.text.muted}
                             onSubmitEditing={handleAddTech}
                         />
                         <TouchableOpacity style={styles.addButton} onPress={handleAddTech}>
-                            <Ionicons name="add" size={24} color={Colors.powerOrange} />
+                            <Ionicons name="add" size={24} color={themeColors.powerOrange} />
                         </TouchableOpacity>
                     </View>
 
@@ -233,7 +237,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                                     onPress={() => handleRemoveTech(tech)}
                                 >
                                     <Text style={styles.techBadgeText}>{tech}</Text>
-                                    <Ionicons name="close" size={14} color={Colors.text.secondary} />
+                                    <Ionicons name="close" size={14} color={themeColors.text.secondary} />
                                 </TouchableOpacity>
                             ))}
                         </View>
@@ -247,11 +251,11 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                             value={positionInput}
                             onChangeText={setPositionInput}
                             placeholder="Örn: Frontend, Backend, UI/UX Designer..."
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={themeColors.text.muted}
                             onSubmitEditing={handleAddPosition}
                         />
                         <TouchableOpacity style={styles.addButton} onPress={handleAddPosition}>
-                            <Ionicons name="add" size={24} color={Colors.powerOrange} />
+                            <Ionicons name="add" size={24} color={themeColors.powerOrange} />
                         </TouchableOpacity>
                     </View>
 
@@ -260,11 +264,11 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                             {openPositions.map((pos, index) => (
                                 <TouchableOpacity
                                     key={`pos-${index}`}
-                                    style={[styles.techBadge, { borderColor: Colors.powerOrange, backgroundColor: `${Colors.powerOrange}10` }]}
+                                    style={[styles.techBadge, { borderColor: themeColors.powerOrange, backgroundColor: `${themeColors.powerOrange}10` }]}
                                     onPress={() => handleRemovePosition(pos)}
                                 >
-                                    <Text style={[styles.techBadgeText, { color: Colors.powerOrange }]}>{pos}</Text>
-                                    <Ionicons name="close" size={14} color={Colors.powerOrange} />
+                                    <Text style={[styles.techBadgeText, { color: themeColors.powerOrange }]}>{pos}</Text>
+                                    <Ionicons name="close" size={14} color={themeColors.powerOrange} />
                                 </TouchableOpacity>
                             ))}
                         </View>
@@ -277,7 +281,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                         value={duration}
                         onChangeText={setDuration}
                         placeholder="Örn: 3 Ay, 6 Ay, Belirsiz..."
-                        placeholderTextColor={Colors.text.muted}
+                        placeholderTextColor={themeColors.text.muted}
                         maxLength={50}
                     />
 
@@ -290,7 +294,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                         onPress={() => setUseExternalLink(!useExternalLink)}
                     >
                         <View style={styles.toggleInfo}>
-                            <Ionicons name="link-outline" size={20} color={Colors.text.secondary} />
+                            <Ionicons name="link-outline" size={20} color={themeColors.text.secondary} />
                             <Text style={styles.toggleLabel}>Harici başvuru linki kullan</Text>
                         </View>
                         <View style={[styles.toggle, useExternalLink && styles.toggleActive]}>
@@ -305,7 +309,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                                 value={externalLink}
                                 onChangeText={setExternalLink}
                                 placeholder="https://forms.google.com/..."
-                                placeholderTextColor={Colors.text.muted}
+                                placeholderTextColor={themeColors.text.muted}
                                 keyboardType="url"
                                 autoCapitalize="none"
                             />
@@ -323,7 +327,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                                     value={questionInput}
                                     onChangeText={setQuestionInput}
                                     placeholder="Neden bu projeye katılmak istiyorsunuz?"
-                                    placeholderTextColor={Colors.text.muted}
+                                    placeholderTextColor={themeColors.text.muted}
                                     onSubmitEditing={handleAddQuestion}
                                 />
                                 <TouchableOpacity
@@ -337,7 +341,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                                     <Ionicons
                                         name="add"
                                         size={24}
-                                        color={candidateQuestions.length >= 3 ? Colors.text.muted : Colors.powerOrange}
+                                        color={candidateQuestions.length >= 3 ? themeColors.text.muted : themeColors.powerOrange}
                                     />
                                 </TouchableOpacity>
                             </View>
@@ -349,7 +353,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
                                             <Text style={styles.questionNumber}>{index + 1}.</Text>
                                             <Text style={styles.questionText} numberOfLines={2}>{question}</Text>
                                             <TouchableOpacity onPress={() => handleRemoveQuestion(question)}>
-                                                <Ionicons name="close-circle" size={20} color={Colors.text.muted} />
+                                                <Ionicons name="close-circle" size={20} color={themeColors.text.muted} />
                                             </TouchableOpacity>
                                         </View>
                                     ))}
@@ -373,7 +377,7 @@ export function NewProjectModal({ visible, onClose, onSubmit }: NewProjectModalP
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         flex: 1,
         backgroundColor: Colors.background.primary,
@@ -562,4 +566,4 @@ const styles = StyleSheet.create({
         color: Colors.text.secondary,
         flex: 1,
     },
-});
+}));

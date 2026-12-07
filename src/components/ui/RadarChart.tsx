@@ -3,6 +3,8 @@ import { View, StyleSheet } from 'react-native';
 import Svg, { Polygon, Line, Circle, Text as SvgText, Defs, RadialGradient as SvgRadialGradient, Stop } from 'react-native-svg';
 import { Palette, getColors } from '../../theme';
 import { useTheme } from '../../context';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 interface Props {
     stats: [number, number, number, number, number]; // 0-100 values
@@ -13,6 +15,8 @@ interface Props {
 const DEFAULT_LABELS = ['Teknik', 'Tasarım', 'Pazarlama', 'İletişim', 'Liderlik'];
 
 export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props) => {
+    const tokens = useTokens();
+    const styles = useStyles();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
 
@@ -72,7 +76,7 @@ export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props
                         key={`grid-${i}`} 
                         points={getGridPoints(scale)} 
                         fill="none" 
-                        stroke="rgba(241,245,249,0.1)" 
+                        stroke={tokens.border.subtle} 
                         strokeWidth="1" 
                     />
                 ))}
@@ -88,7 +92,7 @@ export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props
                             y1={center} 
                             x2={x} 
                             y2={y} 
-                            stroke="rgba(241,245,249,0.1)" 
+                            stroke={tokens.border.subtle} 
                             strokeWidth="1" 
                         />
                     );
@@ -98,7 +102,7 @@ export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props
                 <Polygon 
                     points={getDataPoints()} 
                     fill="url(#polyGrad)"
-                    stroke={Palette.orange}
+                    stroke={tokens.brand.orange}
                     strokeWidth="2"
                     strokeLinejoin="round"
                 />
@@ -114,8 +118,8 @@ export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props
                             cx={x} 
                             cy={y} 
                             r="4" 
-                            fill="#FFFFFF" 
-                            stroke={Palette.orange} 
+                            fill={tokens.bg.surface} 
+                            stroke={tokens.brand.orange} 
                             strokeWidth="2" 
                         />
                     );
@@ -156,9 +160,9 @@ export const RadarChart = ({ stats, size = 280, labels = DEFAULT_LABELS }: Props
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: {
         alignItems: 'center',
         justifyContent: 'center',
     }
-});
+}));

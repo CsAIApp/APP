@@ -7,9 +7,10 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { DesignTokens } from '../../theme/colors';
 import { Spacing, Radius, Sizing } from '../../theme/spacing';
 import { Typography, MAX_FONT_SIZE_MULTIPLIER } from '../../theme/typography';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 export type ChipTone = 'neutral' | 'accent' | 'info' | 'success';
 
@@ -30,39 +31,41 @@ export const Chip: React.FC<ChipProps> = ({
   style,
   testID,
 }) => {
+    const tokens = useTokens();
+    const styles = useStyles();
   const getToneStyle = () => {
     if (selected) {
       return {
-        bg: DesignTokens.brand.orange,
-        border: DesignTokens.brand.orange,
-        text: DesignTokens.text.onAccent,
+        bg: tokens.brand.orange,
+        border: tokens.brand.orange,
+        text: tokens.text.onAccent,
       };
     }
     if (tone === 'accent') {
       return {
-        bg: DesignTokens.brand.orangeMuted,
-        border: DesignTokens.brand.orange,
-        text: DesignTokens.brand.orange,
+        bg: tokens.brand.orangeMuted,
+        border: tokens.brand.orange,
+        text: tokens.brand.orange,
       };
     }
     if (tone === 'info') {
       return {
-        bg: DesignTokens.brand.blueMuted,
-        border: DesignTokens.brand.blue,
-        text: DesignTokens.text.primary,
+        bg: tokens.brand.blueMuted,
+        border: tokens.brand.blue,
+        text: tokens.text.primary,
       };
     }
     if (tone === 'success') {
       return {
-        bg: DesignTokens.status.successBg,
-        border: DesignTokens.semantic.success,
-        text: DesignTokens.semantic.success,
+        bg: tokens.status.successBg,
+        border: tokens.semantic.success,
+        text: tokens.semantic.success,
       };
     }
     return {
-      bg: DesignTokens.bg.surface,
-      border: DesignTokens.border.subtle,
-      text: DesignTokens.text.secondary,
+      bg: tokens.bg.surface,
+      border: tokens.border.subtle,
+      text: tokens.text.secondary,
     };
   };
 
@@ -109,7 +112,7 @@ export const Chip: React.FC<ChipProps> = ({
   return content;
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
   touchTarget: {
     minHeight: Sizing.minTouchTarget,
     justifyContent: 'center',
@@ -127,6 +130,6 @@ const styles = StyleSheet.create({
   text: {
     ...Typography.chip, // 15dp, weight 500
   },
-});
+}));
 
 export default Chip;

@@ -18,6 +18,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { getColors, Typography } from '@/theme';
 import { useTheme } from '@/context';
 import { useGlobalState, Project } from '@/context/GlobalStateContext';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 // Strict Validation Regexes
 const PROJECT_NAME_REGEX = /^[\p{L}\p{N}\s\-_.,!()]+$/u;
@@ -52,6 +54,8 @@ interface CustomQuestion {
 }
 
 export function CreateProjectScreen({ navigation }: any) {
+    const styles = useStyles();
+    const tokens = useTokens();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
     const { state, setState } = useGlobalState();
@@ -628,14 +632,14 @@ export function CreateProjectScreen({ navigation }: any) {
                         ? 'ADIM 2: DETAYLAR VE BAŞVURU'
                         : 'ADIM 3: YAYINLA'}
                 </Text>
-                <Text style={[styles.percentText, { color: '#F97316' }]}>
+                <Text style={[styles.percentText, { color: tokens.brand.orange }]}>
                     %{progressPercent} Tamamlandı
                 </Text>
             </View>
             <View
                 style={[
                     styles.progressBarBg,
-                    { backgroundColor: isDarkMode ? themeColors.background.secondary : '#E2E8F0' },
+                    { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.border.subtle },
                 ]}
             >
                 <View
@@ -643,7 +647,7 @@ export function CreateProjectScreen({ navigation }: any) {
                         styles.progressBarFill,
                         {
                             width: `${progressPercent}%`,
-                            backgroundColor: progressPercent === 100 ? '#22C55E' : '#F97316',
+                            backgroundColor: progressPercent === 100 ? tokens.semantic.success : tokens.brand.orange,
                         },
                     ]}
                 />
@@ -655,19 +659,19 @@ export function CreateProjectScreen({ navigation }: any) {
         <View style={styles.formContainer}>
             {/* Proje Adı */}
             <Text style={[styles.inputLabel, { color: themeColors.text.primary }]}>
-                Proje Adı <Text style={{ color: '#EF4444' }}>*</Text>
+                Proje Adı <Text style={{ color: tokens.semantic.danger }}>*</Text>
             </Text>
             <TextInput
                 style={[
                     styles.inputField,
                     {
-                        backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF',
+                        backgroundColor: tokens.bg.surface,
                         borderColor:
                             projectName.length > 0 && !isProjectNameValid
-                                ? '#EF4444'
+                                ? tokens.semantic.danger
                                 : isDarkMode
                                 ? themeColors.glass.borderLight
-                                : '#E2E8F0',
+                                : tokens.border.subtle,
                         color: themeColors.text.primary,
                     },
                 ]}
@@ -685,20 +689,20 @@ export function CreateProjectScreen({ navigation }: any) {
 
             {/* Kategori (Dropdown + Alfabetik Input) */}
             <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 20 }]}>
-                Kategori <Text style={{ color: '#EF4444' }}>*</Text>
+                Kategori <Text style={{ color: tokens.semantic.danger }}>*</Text>
             </Text>
             <View style={{ position: 'relative' }}>
                 <TextInput
                     style={[
                         styles.inputField,
                         {
-                            backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF',
+                            backgroundColor: tokens.bg.surface,
                             borderColor:
                                 category.length > 0 && !isCategoryValid
-                                    ? '#EF4444'
+                                    ? tokens.semantic.danger
                                     : isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#E2E8F0',
+                                    : tokens.border.subtle,
                             color: themeColors.text.primary,
                             paddingRight: 44,
                         },
@@ -726,8 +730,8 @@ export function CreateProjectScreen({ navigation }: any) {
                     style={[
                         styles.categoryChipsWrapper,
                         {
-                            backgroundColor: isDarkMode ? themeColors.background.secondary : '#F8FAFC',
-                            borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0',
+                            backgroundColor: tokens.bg.surface,
+                            borderColor: tokens.border.subtle,
                         },
                     ]}
                 >
@@ -740,11 +744,11 @@ export function CreateProjectScreen({ navigation }: any) {
                                     styles.categoryChip,
                                     {
                                         backgroundColor: selected
-                                            ? '#F97316'
+                                            ? tokens.brand.orange
                                             : isDarkMode
-                                            ? '#1E293B'
-                                            : '#FFFFFF',
-                                        borderColor: selected ? '#F97316' : '#94A3B8',
+                                            ? tokens.bg.elevated
+                                            : tokens.bg.surface,
+                                        borderColor: selected ? tokens.brand.orange : tokens.border.strong,
                                     },
                                 ]}
                                 onPress={() => {
@@ -755,7 +759,7 @@ export function CreateProjectScreen({ navigation }: any) {
                                 <Text
                                     style={[
                                         styles.categoryChipText,
-                                        { color: selected ? '#FFFFFF' : themeColors.text.primary },
+                                        { color: selected ? tokens.text.onAccent : themeColors.text.primary },
                                     ]}
                                 >
                                     {catItem}
@@ -773,20 +777,20 @@ export function CreateProjectScreen({ navigation }: any) {
 
             {/* Proje Açıklaması */}
             <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 20 }]}>
-                Proje Açıklaması <Text style={{ color: '#EF4444' }}>*</Text>
+                Proje Açıklaması <Text style={{ color: tokens.semantic.danger }}>*</Text>
             </Text>
             <View>
                 <TextInput
                     style={[
                         styles.textArea,
                         {
-                            backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF',
+                            backgroundColor: tokens.bg.surface,
                             borderColor:
                                 description.length > 0 && !isDescriptionValid
-                                    ? '#EF4444'
+                                    ? tokens.semantic.danger
                                     : isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#E2E8F0',
+                                    : tokens.border.subtle,
                             color: themeColors.text.primary,
                         },
                     ]}
@@ -812,84 +816,86 @@ export function CreateProjectScreen({ navigation }: any) {
                 </View>
             </View>
 
-            {/* Proje Süresi & Kadro Kapasitesi */}
-            <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
-                <View style={{ flex: 1 }}>
-                    <View style={styles.durationHeaderRow}>
-                        <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginBottom: 0 }]}>
-                            Proje Süresi <Text style={{ color: '#EF4444' }}>*</Text>
-                        </Text>
-                        <View style={styles.unitPills}>
-                            {(['Gün', 'Hafta', 'Ay'] as DurationUnit[]).map((u) => (
-                                <TouchableOpacity
-                                    key={u}
-                                    onPress={() => handleDurationUnitChange(u)}
+            {/* Proje Süresi: label on its own line, number input + unit selector below */}
+            <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 12 }]}>
+                Proje Süresi <Text style={{ color: tokens.semantic.danger }}>*</Text>
+            </Text>
+            <View style={styles.durationRow}>
+                <TextInput
+                    style={[
+                        styles.inputField,
+                        styles.durationInput,
+                        {
+                            backgroundColor: tokens.bg.surface,
+                            borderColor: tokens.border.subtle,
+                            color: themeColors.text.primary,
+                        },
+                    ]}
+                    value={duration}
+                    onChangeText={handleDurationChange}
+                    placeholder={durationUnit === 'Gün' ? 'Örn: 90' : 'Örn: 3'}
+                    keyboardType="number-pad"
+                    maxLength={3}
+                    placeholderTextColor={themeColors.text.muted}
+                    accessibilityHint={`En fazla ${durationUnit === 'Gün' ? 365 : 60} ${durationUnit.toLocaleLowerCase('tr-TR')}`}
+                />
+                <View
+                    style={[
+                        styles.unitPills,
+                        { backgroundColor: tokens.bg.surface, borderColor: tokens.border.subtle },
+                    ]}
+                    accessibilityRole="radiogroup"
+                >
+                    {(['Gün', 'Hafta', 'Ay'] as DurationUnit[]).map((u) => {
+                        const selected = durationUnit === u;
+                        return (
+                            <TouchableOpacity
+                                key={u}
+                                onPress={() => handleDurationUnitChange(u)}
+                                accessibilityRole="radio"
+                                accessibilityState={{ selected }}
+                                style={[
+                                    styles.unitPill,
+                                    selected && { backgroundColor: tokens.brand.orange },
+                                ]}
+                            >
+                                <Text
                                     style={[
-                                        styles.unitPill,
-                                        durationUnit === u && { backgroundColor: '#F97316' },
+                                        styles.unitPillText,
+                                        { color: selected ? tokens.text.onAccent : themeColors.text.secondary },
                                     ]}
                                 >
-                                    <Text
-                                        style={[
-                                            styles.unitPillText,
-                                            {
-                                                color:
-                                                    durationUnit === u
-                                                        ? '#FFFFFF'
-                                                        : themeColors.text.muted,
-                                            },
-                                        ]}
-                                    >
-                                        {u}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                    </View>
-                    <TextInput
-                        style={[
-                            styles.inputField,
-                            {
-                                backgroundColor: isDarkMode
-                                    ? themeColors.background.secondary
-                                    : '#FFFFFF',
-                                borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0',
-                                color: themeColors.text.primary,
-                            },
-                        ]}
-                        value={duration}
-                        onChangeText={handleDurationChange}
-                        placeholder={durationUnit === 'Gün' ? 'Örn: 90 (Max 365)' : 'Örn: 3 (Max 60)'}
-                        keyboardType="number-pad"
-                        maxLength={3}
-                        placeholderTextColor={themeColors.text.muted}
-                    />
-                </View>
-
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: themeColors.text.primary }]}>
-                        Kadro Kapasitesi <Text style={{ color: '#EF4444' }}>*</Text>
-                    </Text>
-                    <TextInput
-                        style={[
-                            styles.inputField,
-                            {
-                                backgroundColor: isDarkMode
-                                    ? themeColors.background.secondary
-                                    : '#FFFFFF',
-                                borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0',
-                                color: themeColors.text.primary,
-                            },
-                        ]}
-                        value={capacity}
-                        onChangeText={handleCapacityChange}
-                        placeholder="Örn: 5 (1-100)"
-                        keyboardType="number-pad"
-                        maxLength={3}
-                        placeholderTextColor={themeColors.text.muted}
-                    />
+                                    {u}
+                                </Text>
+                            </TouchableOpacity>
+                        );
+                    })}
                 </View>
             </View>
+            <Text style={[styles.fieldHint, { color: themeColors.text.muted }]}>
+                En fazla {durationUnit === 'Gün' ? 365 : 60} {durationUnit.toLocaleLowerCase('tr-TR')}
+            </Text>
+
+            {/* Kadro Kapasitesi */}
+            <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 20 }]}>
+                Kadro Kapasitesi <Text style={{ color: tokens.semantic.danger }}>*</Text>
+            </Text>
+            <TextInput
+                style={[
+                    styles.inputField,
+                    {
+                        backgroundColor: tokens.bg.surface,
+                        borderColor: tokens.border.subtle,
+                        color: themeColors.text.primary,
+                    },
+                ]}
+                value={capacity}
+                onChangeText={handleCapacityChange}
+                placeholder="Örn: 5 (1-100)"
+                keyboardType="number-pad"
+                maxLength={3}
+                placeholderTextColor={themeColors.text.muted}
+            />
 
             {/* 3. Proje Tipi Segmented Control */}
             <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 24 }]}>
@@ -899,7 +905,7 @@ export function CreateProjectScreen({ navigation }: any) {
                 style={[
                     styles.toggleContainer,
                     {
-                        backgroundColor: isDarkMode ? themeColors.background.secondary : '#F1F5F9',
+                        backgroundColor: tokens.bg.surface,
                         marginBottom: 16,
                     },
                 ]}
@@ -912,7 +918,7 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 shadowColor: '#000',
                                 elevation: 2,
                             },
@@ -923,7 +929,7 @@ export function CreateProjectScreen({ navigation }: any) {
                     <Ionicons
                         name="person-outline"
                         size={18}
-                        color={projectType === 'individual' ? '#F97316' : themeColors.text.muted}
+                        color={projectType === 'individual' ? tokens.brand.orange : themeColors.text.muted}
                     />
                     <Text
                         style={[
@@ -931,7 +937,7 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 color:
                                     projectType === 'individual'
-                                        ? '#F97316'
+                                        ? tokens.brand.orange
                                         : themeColors.text.muted,
                             },
                         ]}
@@ -948,7 +954,7 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 shadowColor: '#000',
                                 elevation: 2,
                             },
@@ -959,14 +965,14 @@ export function CreateProjectScreen({ navigation }: any) {
                     <Ionicons
                         name="business-outline"
                         size={18}
-                        color={projectType === 'company' ? '#F97316' : themeColors.text.muted}
+                        color={projectType === 'company' ? tokens.brand.orange : themeColors.text.muted}
                     />
                     <Text
                         style={[
                             styles.toggleBtnText,
                             {
                                 color:
-                                    projectType === 'company' ? '#F97316' : themeColors.text.muted,
+                                    projectType === 'company' ? tokens.brand.orange : themeColors.text.muted,
                             },
                         ]}
                     >
@@ -983,22 +989,22 @@ export function CreateProjectScreen({ navigation }: any) {
                             styles.companyInfoBanner,
                             {
                                 backgroundColor: isDarkMode
-                                    ? 'rgba(249, 115, 22, 0.12)'
-                                    : 'rgba(249, 115, 22, 0.08)',
-                                borderColor: 'rgba(249, 115, 22, 0.35)',
+                                    ? tokens.brand.orangeSubtle
+                                    : tokens.brand.orangeSubtle,
+                                borderColor: tokens.border.orangeActive,
                             },
                         ]}
                     >
                         <Ionicons
                             name="shield-checkmark-outline"
                             size={22}
-                            color="#F97316"
+                            color={tokens.brand.orange}
                             style={{ marginTop: 2 }}
                         />
                         <Text
                             style={[
                                 styles.companyInfoText,
-                                { color: isDarkMode ? '#FDBA74' : '#9A3412' },
+                                { color: themeColors.text.primary },
                             ]}
                         >
                             Şirket projelerinde adaylar staj/iş değerlendirme kriterlerine göre
@@ -1007,7 +1013,7 @@ export function CreateProjectScreen({ navigation }: any) {
                     </View>
 
                     <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 16 }]}>
-                        Şirket / Departman Adı <Text style={{ color: '#EF4444' }}>*</Text>
+                        Şirket / Departman Adı <Text style={{ color: tokens.semantic.danger }}>*</Text>
                     </Text>
                     <TextInput
                         style={[
@@ -1015,13 +1021,13 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.background.secondary
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 borderColor:
                                     companyName.length > 0 && companyName.trim().length < 2
-                                        ? '#EF4444'
+                                        ? tokens.semantic.danger
                                         : isDarkMode
                                         ? themeColors.glass.borderLight
-                                        : '#E2E8F0',
+                                        : tokens.border.subtle,
                                 color: themeColors.text.primary,
                             },
                         ]}
@@ -1033,7 +1039,7 @@ export function CreateProjectScreen({ navigation }: any) {
                     />
 
                     <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 16 }]}>
-                        Çalışma Modeli / Değerlendirme Tipi <Text style={{ color: '#EF4444' }}>*</Text>
+                        Çalışma Modeli / Değerlendirme Tipi <Text style={{ color: tokens.semantic.danger }}>*</Text>
                     </Text>
                     <View style={styles.evalChipsContainer}>
                         {EVALUATION_TYPES.map((evalItem) => {
@@ -1045,15 +1051,15 @@ export function CreateProjectScreen({ navigation }: any) {
                                         styles.evalChip,
                                         {
                                             backgroundColor: active
-                                                ? 'rgba(249, 115, 22, 0.15)'
+                                                ? tokens.brand.orangeSubtle
                                                 : isDarkMode
                                                 ? themeColors.background.secondary
-                                                : '#FFFFFF',
+                                                : tokens.bg.surface,
                                             borderColor: active
-                                                ? '#F97316'
+                                                ? tokens.brand.orange
                                                 : isDarkMode
-                                                ? '#475569'
-                                                : '#CBD5E1',
+                                                ? tokens.border.strong
+                                                : tokens.border.subtle,
                                         },
                                     ]}
                                     onPress={() => setEvaluationType(evalItem)}
@@ -1061,14 +1067,14 @@ export function CreateProjectScreen({ navigation }: any) {
                                     <Ionicons
                                         name={active ? 'radio-button-on' : 'radio-button-off'}
                                         size={18}
-                                        color={active ? '#F97316' : themeColors.text.muted}
+                                        color={active ? tokens.brand.orange : themeColors.text.muted}
                                     />
                                     <Text
                                         style={[
                                             styles.evalChipText,
                                             {
                                                 color: active
-                                                    ? '#F97316'
+                                                    ? tokens.brand.orange
                                                     : themeColors.text.primary,
                                             },
                                         ]}
@@ -1107,10 +1113,10 @@ export function CreateProjectScreen({ navigation }: any) {
                         height: 28,
                         borderRadius: 14,
                         backgroundColor: isPrivate
-                            ? '#22C55E'
+                            ? tokens.semantic.success
                             : isDarkMode
                             ? themeColors.background.secondary
-                            : '#E2E8F0',
+                            : tokens.border.subtle,
                         padding: 2,
                         justifyContent: 'center',
                     }}
@@ -1120,7 +1126,7 @@ export function CreateProjectScreen({ navigation }: any) {
                             width: 24,
                             height: 24,
                             borderRadius: 12,
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: tokens.logo.containerBg,
                             transform: [{ translateX: isPrivate ? 22 : 0 }],
                         }}
                     />
@@ -1133,8 +1139,8 @@ export function CreateProjectScreen({ navigation }: any) {
                     style={[
                         styles.ndaContainer,
                         {
-                            backgroundColor: isDarkMode ? '#1E293B' : '#F8FAFC',
-                            borderColor: requireNda ? '#F97316' : '#94A3B8',
+                            backgroundColor: isDarkMode ? tokens.bg.elevated : tokens.bg.elevated,
+                            borderColor: requireNda ? tokens.brand.orange : tokens.border.strong,
                         },
                     ]}
                     onPress={() => setRequireNda(!requireNda)}
@@ -1144,11 +1150,11 @@ export function CreateProjectScreen({ navigation }: any) {
                         style={[
                             styles.checkbox,
                             requireNda
-                                ? { backgroundColor: '#F97316', borderColor: '#F97316' }
-                                : { backgroundColor: '#1E293B', borderColor: '#94A3B8', borderWidth: 2 },
+                                ? { backgroundColor: tokens.brand.orange, borderColor: tokens.brand.orange }
+                                : { backgroundColor: tokens.bg.elevated, borderColor: tokens.border.strong, borderWidth: 2 },
                         ]}
                     >
-                        {requireNda && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                        {requireNda && <Ionicons name="checkmark" size={14} color={tokens.text.onAccent} />}
                     </View>
                     <View style={{ flex: 1 }}>
                         <Text style={[styles.ndaTitle, { color: themeColors.text.primary }]}>
@@ -1173,13 +1179,13 @@ export function CreateProjectScreen({ navigation }: any) {
                 style={[
                     styles.inputField,
                     {
-                        backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF',
+                        backgroundColor: tokens.bg.surface,
                         borderColor:
                             githubUrl.length > 0 && !isGithubUrlValid
-                                ? '#EF4444'
+                                ? tokens.semantic.danger
                                 : isDarkMode
                                 ? themeColors.glass.borderLight
-                                : '#E2E8F0',
+                                : tokens.border.subtle,
                         color: themeColors.text.primary,
                     },
                 ]}
@@ -1205,7 +1211,7 @@ export function CreateProjectScreen({ navigation }: any) {
             <View
                 style={[
                     styles.toggleContainer,
-                    { backgroundColor: isDarkMode ? themeColors.background.secondary : '#F1F5F9' },
+                    { backgroundColor: tokens.bg.surface },
                 ]}
             >
                 <TouchableOpacity
@@ -1216,7 +1222,7 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 shadowColor: '#000',
                                 elevation: 2,
                             },
@@ -1246,7 +1252,7 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 shadowColor: '#000',
                                 elevation: 2,
                             },
@@ -1273,7 +1279,7 @@ export function CreateProjectScreen({ navigation }: any) {
             {applicationType === 'external' ? (
                 <View style={{ marginTop: 24 }}>
                     <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>
-                        Başvuru Linkini Ekleyin <Text style={{ color: '#EF4444' }}>*</Text>
+                        Başvuru Linkini Ekleyin <Text style={{ color: tokens.semantic.danger }}>*</Text>
                     </Text>
                     <Text style={[styles.sectionDesc, { color: themeColors.text.muted }]}>
                         Adaylar projenizi incelerken "Başvur" butonuna tıkladıklarında doğrudan bu
@@ -1285,13 +1291,13 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.background.secondary
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 borderColor:
                                     externalUrl.length > 0 && !isExternalUrlValid
-                                        ? '#EF4444'
+                                        ? tokens.semantic.danger
                                         : isDarkMode
                                         ? themeColors.glass.borderLight
-                                        : '#E2E8F0',
+                                        : tokens.border.subtle,
                                 color: themeColors.text.primary,
                                 marginTop: 8,
                             },
@@ -1328,10 +1334,10 @@ export function CreateProjectScreen({ navigation }: any) {
                                 {
                                     backgroundColor: isDarkMode
                                         ? themeColors.background.secondary
-                                        : '#FFFFFF',
+                                        : tokens.bg.surface,
                                     borderColor: isDarkMode
                                         ? themeColors.glass.borderLight
-                                        : '#E2E8F0',
+                                        : tokens.border.subtle,
                                 },
                             ]}
                         >
@@ -1352,18 +1358,18 @@ export function CreateProjectScreen({ navigation }: any) {
                                             styles.checkbox,
                                             q.isRequired
                                                 ? {
-                                                      backgroundColor: '#F97316',
-                                                      borderColor: '#F97316',
+                                                      backgroundColor: tokens.brand.orange,
+                                                      borderColor: tokens.brand.orange,
                                                   }
                                                 : {
-                                                      backgroundColor: '#1E293B',
-                                                      borderColor: '#94A3B8',
+                                                      backgroundColor: tokens.bg.elevated,
+                                                      borderColor: tokens.border.strong,
                                                       borderWidth: 2,
                                                   },
                                         ]}
                                     >
                                         {q.isRequired && (
-                                            <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                                            <Ionicons name="checkmark" size={14} color={tokens.text.onAccent} />
                                         )}
                                     </View>
                                     <Text
@@ -1382,7 +1388,7 @@ export function CreateProjectScreen({ navigation }: any) {
                                         )
                                     }
                                 >
-                                    <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                                    <Ionicons name="trash-outline" size={20} color={tokens.semantic.danger} />
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -1394,12 +1400,12 @@ export function CreateProjectScreen({ navigation }: any) {
                             {
                                 backgroundColor: isDarkMode
                                     ? themeColors.background.secondary
-                                    : '#FFFFFF',
+                                    : tokens.bg.surface,
                                 borderColor: questionError
-                                    ? '#EF4444'
+                                    ? tokens.semantic.danger
                                     : isDarkMode
                                     ? themeColors.glass.borderLight
-                                    : '#E2E8F0',
+                                    : tokens.border.subtle,
                             },
                         ]}
                     >
@@ -1428,15 +1434,15 @@ export function CreateProjectScreen({ navigation }: any) {
                                 styles.aiSuggestBtn,
                                 {
                                     backgroundColor: isDarkMode
-                                        ? 'rgba(249, 115, 22, 0.14)'
-                                        : 'rgba(249, 115, 22, 0.1)',
-                                    borderColor: '#F97316',
+                                        ? tokens.brand.orangeSubtle
+                                        : tokens.brand.orangeSubtle,
+                                    borderColor: tokens.brand.orange,
                                 },
                             ]}
                             onPress={handleGenerateAiQuestions}
                             activeOpacity={0.8}
                         >
-                            <Ionicons name="sparkles-outline" size={16} color="#F97316" style={{ marginRight: 6 }} />
+                            <Ionicons name="sparkles-outline" size={16} color={tokens.brand.orange} style={{ marginRight: 6 }} />
                             <Text style={styles.aiSuggestBtnText}>AI ile Soru Öner</Text>
                         </TouchableOpacity>
 
@@ -1476,8 +1482,8 @@ export function CreateProjectScreen({ navigation }: any) {
                                     style={[
                                         styles.aiQuestionChip,
                                         {
-                                            backgroundColor: isDarkMode ? '#1E293B' : '#FFF7ED',
-                                            borderColor: '#F97316',
+                                            backgroundColor: isDarkMode ? tokens.bg.elevated : tokens.brand.orangeSubtle,
+                                            borderColor: tokens.brand.orange,
                                         },
                                     ]}
                                     onPress={() => handleSelectAiQuestion(suggestion)}
@@ -1486,7 +1492,7 @@ export function CreateProjectScreen({ navigation }: any) {
                                     <Ionicons
                                         name="add-circle-outline"
                                         size={18}
-                                        color="#F97316"
+                                        color={tokens.brand.orange}
                                         style={{ marginTop: 2 }}
                                     />
                                     <Text
@@ -1507,23 +1513,21 @@ export function CreateProjectScreen({ navigation }: any) {
                         style={[
                             styles.tipCard,
                             {
-                                backgroundColor: isDarkMode
-                                    ? 'rgba(56, 189, 248, 0.12)'
-                                    : 'rgba(0, 102, 153, 0.08)',
+                                backgroundColor: tokens.status.infoBg,
                             },
                         ]}
                     >
                         <Ionicons
                             name="bulb"
                             size={20}
-                            color={isDarkMode ? '#38BDF8' : '#006699'}
+                            color={tokens.brand.blue}
                             style={{ marginTop: 2 }}
                         />
                         <View style={{ flex: 1, flexShrink: 1, marginLeft: 12 }}>
                             <Text
                                 style={[
                                     styles.tipText,
-                                    { color: isDarkMode ? '#E0F2FE' : '#006699' },
+                                    { color: themeColors.text.primary },
                                 ]}
                             >
                                 <Text style={{ fontFamily: 'Syne-Bold' }}>İpucu: </Text>
@@ -1570,16 +1574,16 @@ export function CreateProjectScreen({ navigation }: any) {
                         style={[
                             styles.checkbox,
                             hideProjectFromApplicant
-                                ? { backgroundColor: '#F97316', borderColor: '#F97316' }
+                                ? { backgroundColor: tokens.brand.orange, borderColor: tokens.brand.orange }
                                 : {
                                       borderWidth: 2,
-                                      borderColor: '#94A3B8',
-                                      backgroundColor: '#1E293B',
+                                      borderColor: tokens.border.strong,
+                                      backgroundColor: tokens.bg.elevated,
                                   },
                         ]}
                     >
                         {hideProjectFromApplicant && (
-                            <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                            <Ionicons name="checkmark" size={14} color={tokens.text.onAccent} />
                         )}
                     </View>
                     <Text
@@ -1603,16 +1607,16 @@ export function CreateProjectScreen({ navigation }: any) {
                         style={[
                             styles.checkbox,
                             hideProfileFromCreator
-                                ? { backgroundColor: '#F97316', borderColor: '#F97316' }
+                                ? { backgroundColor: tokens.brand.orange, borderColor: tokens.brand.orange }
                                 : {
                                       borderWidth: 2,
-                                      borderColor: '#94A3B8',
-                                      backgroundColor: '#1E293B',
+                                      borderColor: tokens.border.strong,
+                                      backgroundColor: tokens.bg.elevated,
                                   },
                         ]}
                     >
                         {hideProfileFromCreator && (
-                            <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                            <Ionicons name="checkmark" size={14} color={tokens.text.onAccent} />
                         )}
                     </View>
                     <Text
@@ -1643,7 +1647,7 @@ export function CreateProjectScreen({ navigation }: any) {
                 <View
                     style={[
                         styles.publishScreen,
-                        { backgroundColor: isDarkMode ? '#0A0E17' : '#0F172A' },
+                        { backgroundColor: isDarkMode ? tokens.bg.base : tokens.bg.base },
                     ]}
                 >
                     <View style={styles.publishCard}>
@@ -1655,7 +1659,7 @@ export function CreateProjectScreen({ navigation }: any) {
                                 ]}
                             >
                                 <LinearGradient
-                                    colors={['#F97316', '#EA580C']}
+                                    colors={[tokens.brand.orange, tokens.brand.orangePressed]}
                                     style={styles.publishIconGradient}
                                 >
                                     <Ionicons
@@ -1665,13 +1669,13 @@ export function CreateProjectScreen({ navigation }: any) {
                                                 : 'people-outline'
                                         }
                                         size={38}
-                                        color="#FFFFFF"
+                                        color={tokens.text.onAccent}
                                     />
                                 </LinearGradient>
                             </Animated.View>
                         ) : (
                             <View style={styles.publishSuccessCircle}>
-                                <Ionicons name="checkmark-circle" size={68} color="#22C55E" />
+                                <Ionicons name="checkmark-circle" size={68} color={tokens.semantic.success} />
                             </View>
                         )}
 
@@ -1738,15 +1742,15 @@ export function CreateProjectScreen({ navigation }: any) {
                     styles.bottomBar,
                     {
                         paddingBottom: insets.bottom || 24,
-                        backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF',
-                        borderTopColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0',
+                        backgroundColor: tokens.bg.surface,
+                        borderTopColor: tokens.border.subtle,
                     },
                 ]}
             >
                 <TouchableOpacity
                     style={[
                         styles.backBtn,
-                        { borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' },
+                        { borderColor: tokens.border.subtle },
                     ]}
                     onPress={() => {
                         if (step > 1) {
@@ -1767,9 +1771,9 @@ export function CreateProjectScreen({ navigation }: any) {
                         {
                             backgroundColor: isNextDisabled
                                 ? isDarkMode
-                                    ? '#334155'
-                                    : '#CBD5E1'
-                                : '#F97316',
+                                    ? tokens.border.subtle
+                                    : tokens.border.subtle
+                                : tokens.brand.orange,
                             opacity: isNextDisabled ? 0.65 : 1,
                         },
                     ]}
@@ -1779,7 +1783,7 @@ export function CreateProjectScreen({ navigation }: any) {
                     <Text
                         style={[
                             styles.nextBtnText,
-                            { color: isNextDisabled ? '#94A3B8' : '#FFFFFF' },
+                            { color: isNextDisabled ? tokens.text.tertiary : tokens.text.onAccent },
                         ]}
                     >
                         {step === totalSteps ? 'Yayınla' : 'Devam Et'}
@@ -1788,7 +1792,7 @@ export function CreateProjectScreen({ navigation }: any) {
                         <Ionicons
                             name="arrow-forward"
                             size={18}
-                            color={isNextDisabled ? '#94A3B8' : '#FFFFFF'}
+                            color={isNextDisabled ? tokens.text.tertiary : tokens.text.onAccent}
                             style={{ marginLeft: 8 }}
                         />
                     )}
@@ -1800,7 +1804,7 @@ export function CreateProjectScreen({ navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: { flex: 1 },
     headerBtns: {
         flexDirection: 'row',
@@ -1898,26 +1902,40 @@ const styles = StyleSheet.create({
     },
     errorText: {
         ...Typography.caption,
-        color: '#EF4444',
+        color: tokens.semantic.danger,
         marginTop: 6,
     },
-    durationHeaderRow: {
+    fieldHint: {
+        ...Typography.caption,
+        marginTop: 6,
+    },
+    durationRow: {
         flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 8,
+        alignItems: 'stretch',
+        gap: 12,
+    },
+    durationInput: {
+        flex: 1,
+        minWidth: 0,
     },
     unitPills: {
         flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 4,
         gap: 4,
     },
     unitPill: {
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 6,
+        minHeight: 44,
+        minWidth: 52,
+        paddingHorizontal: 10,
+        borderRadius: 9,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     unitPillText: {
-        ...Typography.caption,
+        ...Typography.label,
     },
     toggleContainer: {
         flexDirection: 'row',
@@ -2023,8 +2041,8 @@ const styles = StyleSheet.create({
         height: 22,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#94A3B8',
-        backgroundColor: '#1E293B',
+        borderColor: tokens.border.strong,
+        backgroundColor: tokens.bg.elevated,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 8,
@@ -2059,7 +2077,7 @@ const styles = StyleSheet.create({
     },
     aiSuggestBtnText: {
         ...Typography.label,
-        color: '#F97316',
+        color: tokens.brand.orange,
     },
     addQuestionBtn: {
         flex: 1,
@@ -2176,32 +2194,32 @@ const styles = StyleSheet.create({
         width: 96,
         height: 96,
         borderRadius: 48,
-        backgroundColor: 'rgba(34, 197, 94, 0.12)',
+        backgroundColor: tokens.status.successBg,
         alignItems: 'center',
         justifyContent: 'center',
     },
     publishStageTitle: {
         ...Typography.title,
-        color: '#FFFFFF',
+        color: tokens.text.onAccent,
         textAlign: 'center',
         marginBottom: 10,
     },
     publishStageSubtitle: {
         ...Typography.label,
-        color: '#94A3B8',
+        color: tokens.text.tertiary,
         textAlign: 'center',
     },
     publishProgressTrack: {
         width: '85%',
         height: 6,
         borderRadius: 3,
-        backgroundColor: '#1E293B',
+        backgroundColor: tokens.bg.elevated,
         marginTop: 36,
         overflow: 'hidden',
     },
     publishProgressBar: {
         height: '100%',
         borderRadius: 3,
-        backgroundColor: '#F97316',
+        backgroundColor: tokens.brand.orange,
     },
-});
+}));

@@ -1,11 +1,11 @@
 /**
  * TeamLink - Modular Typography Scale (Manrope Single-Family System)
- * Scale (390dp reference, minimum 13dp):
- * - caption: 13
- * - label: 14
- * - filterChip: 15
- * - body: 16 (lineHeight: 24)
- * - bodyStrong: 17
+ * Scale (390dp reference, minimum 14dp):
+ * - caption: 14
+ * - label: 15
+ * - filterChip: 16
+ * - body: 17 (lineHeight: 25)
+ * - bodyStrong: 18
  * - cardTitle: 20
  * - title: 22
  * - headline: 28
@@ -48,11 +48,11 @@ export const ComparisonFontFamilies = {
 } as const;
 
 export const TypeScale = {
-  caption: 13,
-  label: 14,
-  chip: 15,
-  body: 16,
-  bodyStrong: 17,
+  caption: 14,
+  label: 15,
+  chip: 16,
+  body: 17,
+  bodyStrong: 18,
   cardTitle: 20,
   title: 22,
   headline: 28,
@@ -62,40 +62,40 @@ export const Typography: Record<string, TextStyle> = {
   caption: {
     fontFamily: FontFamily.regular,
     fontWeight: '400',
-    fontSize: TypeScale.caption, // 13
-    lineHeight: 19,
+    fontSize: TypeScale.caption, // 14
+    lineHeight: 20,
     color: DesignTokens.text.tertiary,
     letterSpacing: 0,
   },
   label: {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
-    fontSize: TypeScale.label, // 14
-    lineHeight: 20,
+    fontSize: TypeScale.label, // 15
+    lineHeight: 21,
     color: DesignTokens.text.secondary,
     letterSpacing: 0,
   },
   chip: {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
-    fontSize: TypeScale.chip, // 15
-    lineHeight: 21,
+    fontSize: TypeScale.chip, // 16
+    lineHeight: 22,
     color: DesignTokens.text.secondary,
     letterSpacing: 0,
   },
   body: {
     fontFamily: FontFamily.regular,
     fontWeight: '400',
-    fontSize: TypeScale.body, // 16
-    lineHeight: 24,
+    fontSize: TypeScale.body, // 17
+    lineHeight: 25,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
   bodyStrong: {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
-    fontSize: TypeScale.bodyStrong, // 17
-    lineHeight: 25,
+    fontSize: TypeScale.bodyStrong, // 18
+    lineHeight: 26,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -126,16 +126,16 @@ export const Typography: Record<string, TextStyle> = {
   buttonPrimary: {
     fontFamily: FontFamily.bold,
     fontWeight: '700',
-    fontSize: TypeScale.bodyStrong, // 17
-    lineHeight: 24,
+    fontSize: TypeScale.bodyStrong, // 18
+    lineHeight: 26,
     color: DesignTokens.text.onAccent,
     letterSpacing: 0,
   },
   buttonSecondary: {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
-    fontSize: TypeScale.body, // 16
-    lineHeight: 24,
+    fontSize: TypeScale.body, // 17
+    lineHeight: 25,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -177,7 +177,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
     fontSize: TypeScale.bodyStrong,
-    lineHeight: 25,
+    lineHeight: 26,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -185,7 +185,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
     fontSize: TypeScale.body,
-    lineHeight: 24,
+    lineHeight: 25,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -193,7 +193,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.bold,
     fontWeight: '700',
     fontSize: TypeScale.bodyStrong,
-    lineHeight: 25,
+    lineHeight: 26,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -201,7 +201,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
     fontSize: TypeScale.bodyStrong,
-    lineHeight: 25,
+    lineHeight: 26,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -209,7 +209,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
     fontSize: TypeScale.body,
-    lineHeight: 24,
+    lineHeight: 25,
     color: DesignTokens.text.primary,
     letterSpacing: 0,
   },
@@ -217,7 +217,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.regular,
     fontWeight: '400',
     fontSize: TypeScale.label,
-    lineHeight: 20,
+    lineHeight: 21,
     color: DesignTokens.text.secondary,
     letterSpacing: 0,
   },
@@ -225,7 +225,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.bold,
     fontWeight: '700',
     fontSize: TypeScale.bodyStrong,
-    lineHeight: 24,
+    lineHeight: 26,
     color: DesignTokens.text.onAccent,
     letterSpacing: 0,
   },
@@ -233,7 +233,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
     fontSize: TypeScale.caption,
-    lineHeight: 19,
+    lineHeight: 20,
     color: DesignTokens.text.secondary,
     letterSpacing: 0,
   },
@@ -241,7 +241,7 @@ export const Typography: Record<string, TextStyle> = {
     fontFamily: FontFamily.medium,
     fontWeight: '500',
     fontSize: TypeScale.caption,
-    lineHeight: 19,
+    lineHeight: 20,
     color: DesignTokens.brand.orange,
     letterSpacing: 0,
   },

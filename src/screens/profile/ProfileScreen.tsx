@@ -12,6 +12,8 @@ import {
 import { getColors, Typography } from '@/theme';
 import { useTheme, useDrawer } from '@/context';
 import { UserAvatar, TeamLinkLogo, CustomDrawer } from '@/components';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -49,6 +51,8 @@ const mockProjects = [
 ];
 
 export function ProfileScreen({ navigation }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
     const { isOpen, progress, toggleDrawer, closeDrawer, syncOpenState } = useDrawer();
@@ -111,7 +115,7 @@ export function ProfileScreen({ navigation }: any) {
                 <Animated.View 
                     style={[
                         StyleSheet.absoluteFill, 
-                        { backgroundColor: isDarkMode ? themeColors.background.secondary : '#004577', opacity: headerOpacity }
+                        { backgroundColor: isDarkMode ? tokens.bg.header : tokens.logo.navy, opacity: headerOpacity }
                     ]} 
                 />
                 <View style={styles.headerBtns}>
@@ -120,13 +124,14 @@ export function ProfileScreen({ navigation }: any) {
                         onPress={toggleDrawer}
                         expanded={isOpen}
                         variant="header"
+                        onMedia
                     />
                     <View style={{ flexDirection: 'row', gap: 16 }}>
                         <TouchableOpacity style={styles.iconBtn}>
-                            <Ionicons name="search" size={24} color="#FFFFFF" />
+                            <Ionicons name="search" size={24} color={tokens.text.onMedia} />
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
-                            <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
+                            <Ionicons name="notifications-outline" size={24} color={tokens.text.onMedia} />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -150,7 +155,7 @@ export function ProfileScreen({ navigation }: any) {
                         <UserAvatar source={undefined} name="Öğrenci Adı" size="2xl" style={[styles.avatarImg, { overflow: 'hidden' }]} />
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.editAvatarBtn} onPress={() => setPhotoModalVisible(true)}>
-                        <Ionicons name="pencil" size={16} color="#FFFFFF" />
+                        <Ionicons name="pencil" size={16} color={tokens.text.onAccent} />
                     </TouchableOpacity>
                 </View>
                 
@@ -176,7 +181,7 @@ export function ProfileScreen({ navigation }: any) {
     );
 
     const renderTabs = () => (
-        <View style={[styles.tabsContainer, { borderBottomColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+        <View style={[styles.tabsContainer, { borderBottomColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
             {tabs.map(tab => {
                 const isActive = activeTab === tab;
                 return (
@@ -211,14 +216,14 @@ export function ProfileScreen({ navigation }: any) {
                                     styles.skillPill, 
                                     { 
                                         backgroundColor: skill.type === 'highlight' 
-                                            ? 'rgba(249, 115, 22, 0.1)' 
-                                            : (isDarkMode ? themeColors.background.primary : '#F1F5F9')
+                                            ? tokens.brand.orangeSubtle 
+                                            : (isDarkMode ? themeColors.background.primary : tokens.bg.elevated)
                                     }
                                 ]}
                             >
                                 <Text style={[
                                     styles.skillText, 
-                                    { color: skill.type === 'highlight' ? '#EA580C' : themeColors.text.primary }
+                                    { color: skill.type === 'highlight' ? tokens.brand.orange : themeColors.text.primary }
                                 ]}>
                                     {skill.name}
                                 </Text>
@@ -234,10 +239,10 @@ export function ProfileScreen({ navigation }: any) {
                     </View>
 
                     {mockProjects.map(project => (
-                        <View key={project.id} style={[styles.projectCard, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]}>
+                        <View key={project.id} style={[styles.projectCard, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
                             <View style={styles.projectCardHeader}>
-                                <View style={[styles.projectCatPill, { backgroundColor: project.category === 'TASARIM' ? 'rgba(249, 115, 22, 0.1)' : 'rgba(0, 102, 153, 0.1)' }]}>
-                                    <Text style={[styles.projectCatText, { color: project.category === 'TASARIM' ? '#EA580C' : '#006699' }]}>{project.category}</Text>
+                                <View style={[styles.projectCatPill, { backgroundColor: project.category === 'TASARIM' ? tokens.brand.orangeSubtle : tokens.brand.blueMuted }]}>
+                                    <Text style={[styles.projectCatText, { color: project.category === 'TASARIM' ? tokens.brand.orange : tokens.brand.blue }]}>{project.category}</Text>
                                 </View>
                                 <TouchableOpacity>
                                     <Ionicons name="ellipsis-vertical" size={20} color={themeColors.text.muted} />
@@ -264,7 +269,7 @@ export function ProfileScreen({ navigation }: any) {
             <TouchableWithoutFeedback onPress={() => setPhotoModalVisible(false)}>
                 <View style={styles.modalOverlay}>
                     <TouchableWithoutFeedback>
-                        <View style={[styles.modalContent, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF' }]}>
+                        <View style={[styles.modalContent, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface }]}>
                             <View style={styles.modalHandle} />
                             
                             <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
@@ -277,11 +282,11 @@ export function ProfileScreen({ navigation }: any) {
                                 <Text style={[styles.modalOptionText, { color: themeColors.text.primary }]}>Fotoğraf Çek</Text>
                             </TouchableOpacity>
                             
-                            <View style={[styles.modalDivider, { backgroundColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0' }]} />
+                            <View style={[styles.modalDivider, { backgroundColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]} />
                             
                             <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
-                                <Ionicons name="trash-outline" size={24} color="#EF4444" />
-                                <Text style={[styles.modalOptionText, { color: '#EF4444' }]}>Fotoğrafı Kaldır</Text>
+                                <Ionicons name="trash-outline" size={24} color={tokens.semantic.danger} />
+                                <Text style={[styles.modalOptionText, { color: tokens.semantic.danger }]}>Fotoğrafı Kaldır</Text>
                             </TouchableOpacity>
                         </View>
                     </TouchableWithoutFeedback>
@@ -325,7 +330,7 @@ export function ProfileScreen({ navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: { flex: 1 },
     headerContainer: {
         position: 'absolute',
@@ -342,11 +347,11 @@ const styles = StyleSheet.create({
     iconBtn: { padding: 4 },
     headerLogoText: {
         ...Typography.cardTitle,
-        color: '#FFFFFF',
+        color: tokens.text.onMedia,
     },
     coverPhoto: {
         width: '100%',
-        backgroundColor: '#004577', // fallback
+        backgroundColor: tokens.logo.navy, // fallback
     },
     profileInfoWrapper: {
         alignItems: 'center',
@@ -361,18 +366,18 @@ const styles = StyleSheet.create({
         width: 100, height: 100,
         borderRadius: 50,
         borderWidth: 4,
-        borderColor: '#FFFFFF',
+        borderColor: tokens.border.subtle,
     },
     editAvatarBtn: {
         position: 'absolute',
         bottom: 0, right: -4,
-        backgroundColor: '#F97316',
+        backgroundColor: tokens.brand.orange,
         width: 32, height: 32,
         borderRadius: 16,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 3,
-        borderColor: '#FFFFFF',
+        borderColor: tokens.border.subtle,
     },
     nameText: {
         ...Typography.title,
@@ -490,7 +495,7 @@ const styles = StyleSheet.create({
     },
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        backgroundColor: tokens.bg.scrim,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 24,
@@ -509,7 +514,7 @@ const styles = StyleSheet.create({
     modalHandle: {
         width: 40,
         height: 4,
-        backgroundColor: '#CBD5E1',
+        backgroundColor: tokens.border.subtle,
         borderRadius: 2,
         marginBottom: 24,
     },
@@ -528,4 +533,4 @@ const styles = StyleSheet.create({
         height: 1,
         marginVertical: 8,
     }
-});
+}));

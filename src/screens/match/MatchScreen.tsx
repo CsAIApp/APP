@@ -7,6 +7,8 @@ import { useTheme, useGlobalState } from '@/context';
 import { SkillSelectionModal } from './SkillSelectionModal';
 import { ApplicationModal } from '@/components/modals/ApplicationModal';
 import { Ionicons } from '@expo/vector-icons';
+import { makeStyles } from '@/theme/makeStyles';
+import { useTokens } from '@/context/ThemeContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -31,6 +33,8 @@ const MOCK_CANDIDATES = [
 ];
 
 export function MatchScreen({ navigation }: any) {
+    const tokens = useTokens();
+    const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
     const { state } = useGlobalState();
@@ -110,7 +114,7 @@ export function MatchScreen({ navigation }: any) {
     };
 
     const renderTabs = () => (
-        <View style={[styles.tabContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#F8FAFC' }]}>
+        <View style={[styles.tabContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.elevated }]}>
             <TouchableOpacity 
                 style={[styles.tabBtn, activeTab === 'candidates' && [styles.tabBtnActive, { backgroundColor: themeColors.background.primary, shadowColor: '#000' }]]}
                 onPress={() => { setActiveTab('candidates'); setCurrentIndex(0); }}
@@ -173,7 +177,7 @@ export function MatchScreen({ navigation }: any) {
             return (
                 <>
                     {/* Project Selector Placeholder (Simple Text for now) */}
-                    <TouchableOpacity style={[styles.projectSelector, { backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF' }]}>
+                    <TouchableOpacity style={[styles.projectSelector, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface }]}>
                         <Text style={[styles.selectorText, { color: themeColors.text.primary }]}>
                             {currentProject?.name} için Ekip Arkadaşı Aranıyor
                         </Text>
@@ -184,14 +188,14 @@ export function MatchScreen({ navigation }: any) {
                         <RadarChart stats={candidate.stats} size={width * 0.8} labels={candidate.skills} />
                     </View>
 
-                    <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0', borderWidth: 1 }]}>
+                    <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle, borderWidth: 1 }]}>
                         <TouchableOpacity onPress={() => navigation.navigate('Profile', { userId: candidate.id })}>
                             <Text style={[styles.nameText, { color: themeColors.text.primary }]}>{candidate.name}</Text>
                         </TouchableOpacity>
                         <Text style={[styles.roleText, { color: themeColors.text.muted }]}>{candidate.role}</Text>
 
                         <View style={styles.actionRow}>
-                            <GlassButton title="Pas Geç" onPress={handlePass} variant="secondary" style={styles.passButton} textStyle={{ color: '#EF4444' }} />
+                            <GlassButton title="Pas Geç" onPress={handlePass} variant="secondary" style={styles.passButton} textStyle={{ color: tokens.semantic.danger }} />
                             <View style={{ width: 16 }} />
                             <GlassButton title="Davet Et" onPress={handleAction} variant="primary" style={styles.inviteButton} />
                         </View>
@@ -212,14 +216,14 @@ export function MatchScreen({ navigation }: any) {
                         <RadarChart stats={[80, 70, 90, 60, 50]} size={width * 0.8} labels={mySkills.length === 5 ? mySkills : undefined} />
                     </View>
 
-                    <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : '#FFFFFF', borderColor: isDarkMode ? themeColors.glass.borderLight : '#E2E8F0', borderWidth: 1 }]}>
+                    <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle, borderWidth: 1 }]}>
                         <TouchableOpacity onPress={() => navigation.navigate('ProjectDetail', { projectId: projectToJoin.id })}>
                             <Text style={[styles.nameText, { color: themeColors.text.primary }]}>{projectToJoin.name}</Text>
                         </TouchableOpacity>
                         <Text style={[styles.roleText, { color: themeColors.text.muted }]}>{projectToJoin.category}</Text>
 
                         <View style={styles.actionRow}>
-                            <GlassButton title="Pas Geç" onPress={handlePass} variant="secondary" style={styles.passButton} textStyle={{ color: '#EF4444' }} />
+                            <GlassButton title="Pas Geç" onPress={handlePass} variant="secondary" style={styles.passButton} textStyle={{ color: tokens.semantic.danger }} />
                             <View style={{ width: 16 }} />
                             <GlassButton title="Başvur" onPress={handleAction} variant="primary" style={styles.inviteButton} />
                         </View>
@@ -260,7 +264,7 @@ export function MatchScreen({ navigation }: any) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((tokens) => ({
     container: { flex: 1 },
     header: { paddingHorizontal: 24, paddingBottom: 16 },
     tabContainer: { flexDirection: 'row', padding: 4, borderRadius: 16 },
@@ -280,4 +284,4 @@ const styles = StyleSheet.create({
     actionRow: { flexDirection: 'row', gap: 16 },
     passButton: { flex: 1 },
     inviteButton: { flex: 1 }
-});
+}));
