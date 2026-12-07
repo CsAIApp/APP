@@ -7,13 +7,15 @@
  * - Modal Stack
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { NavigationContainer, DarkTheme, CommonActions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Alert } from 'react-native';
 import { AppBackground, NewProjectModal } from '@/components';
 import { DesignTokens } from '@/theme';
+import { useToast } from '@/context';
+import { authApi, isApiConfigured } from '@/api';
 
 import { CustomTabBar } from './CustomTabBar';
 
@@ -141,7 +143,15 @@ function WelcomeWrapper({ navigation }: any) {
 }
 
 function SplashWrapper({ navigation }: any) {
-    return <SplashScreen onFinish={() => navigation.replace('Onboarding')} />;
+    const handleFinish = async () => {
+        // Kayıtlı oturum varsa doğrudan ana ekrana geç
+        if (await authApi.hasSession()) {
+            resetToRootRoute(navigation, 'Main');
+            return;
+        }
+        navigation.replace('Onboarding');
+    };
+    return <SplashScreen onFinish={handleFinish} />;
 }
 
 function OnboardingWrapper({ navigation }: any) {
@@ -163,11 +173,37 @@ function LoginOptionsWrapper({ navigation }: any) {
     );
 }
 
+/** Hata mesajını kullanıcıya gösterilecek metne çevirir. */
+function errorMessage(error: unknown, fallback: string) {
+    return error instanceof Error && error.message ? error.message : fallback;
+}
+
 function LoginWrapper({ navigation }: any) {
+    const { showToast } = useToast();
+    const busy = useRef(false);
+
+    const handleLogin = async (email: string, password: string) => {
+        // Backend adresi yoksa demo modu: eskisi gibi doğrudan içeri al
+        if (!isApiConfigured) {
+            resetToRootRoute(navigation, 'Main');
+            return;
+        }
+        if (busy.current) return;
+        busy.current = true;
+        try {
+            await authApi.login(email, password);
+            resetToRootRoute(navigation, 'Main');
+        } catch (error) {
+            showToast(errorMessage(error, 'Giriş yapılamadı.'), 'error');
+        } finally {
+            busy.current = false;
+        }
+    };
+
     return (
         <LoginScreen
             onBack={() => navigation.goBack()}
-            onLogin={() => resetToRootRoute(navigation, 'Main')}
+            onLogin={handleLogin}
             onForgotPassword={() => console.log('Forgot')}
             onRegister={() => navigation.navigate('Register')}
             onGoogle={() => console.log('Google')}
@@ -179,10 +215,25 @@ function LoginWrapper({ navigation }: any) {
 }
 
 function RegisterWrapper({ navigation }: any) {
+    const { showToast } = useToast();
+
+    const handleRegister = async (data: { name: string; email: string; password: string }) => {
+        if (!isApiConfigured) {
+            resetToRootRoute(navigation, 'Main');
+            return;
+        }
+        try {
+            await authApi.register(data.name, data.email, data.password);
+            resetToRootRoute(navigation, 'Main');
+        } catch (error) {
+            showToast(errorMessage(error, 'Kayıt tamamlanamadı.'), 'error');
+        }
+    };
+
     return (
         <RegisterScreen
             onBack={() => navigation.goBack()}
-            onRegister={() => resetToRootRoute(navigation, 'Main')}
+            onRegister={handleRegister}
             onLogin={() => navigation.navigate('Login')}
             onTerms={() => console.log('Terms')}
             onPrivacy={() => console.log('Privacy')}
@@ -275,7 +326,10 @@ function SettingsWrapper({ navigation }: any) {
     return (
         <SettingsScreen
             onBack={() => navigation.goBack()}
-            onLogout={() => resetToRootRoute(navigation, 'Auth')}
+            onLogout={async () => {
+                await authApi.logout();
+                resetToRootRoute(navigation, 'Auth');
+            }}
             onChangeEmail={() => console.log('E-posta Değiştir')}
             onChangePassword={() => console.log('Şifre Değiştir')}
             onLanguage={() => console.log('Dil Seçimi')}
