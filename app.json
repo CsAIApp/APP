@@ -4,14 +4,9 @@
     "slug": "teamlink",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/LOGO_EDITTED.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "teamlink",
-    "splash": {
-      "backgroundColor": "#02050C",
-      "resizeMode": "contain",
-      "image": "./assets/splash-blank.png"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -22,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/LOGO_EDITTED.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#02050C"
       },
       "package": "com.teamlink.app",
@@ -33,9 +28,17 @@
       "expo-localization",
       "expo-font",
       "expo-image",
-      "expo-splash-screen",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#02050C",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain"
+        }
+      ]
     ]
   }
 }
