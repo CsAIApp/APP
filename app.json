@@ -39,6 +39,12 @@
           "resizeMode": "contain"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b7fdf1ba-abf3-4c49-8a42-3222c39d893c"
+      }
+    },
+    "owner": "fundas"
   }
 }
