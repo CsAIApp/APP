@@ -7,14 +7,14 @@
  * - Modal Stack
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavigationContainer, DarkTheme, DefaultTheme, CommonActions, useIsFocused } from '@react-navigation/native';
 import type { ThemeTokens } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Alert, Platform, View } from 'react-native';
 import { AppBackground, NewProjectModal } from '@/components';
-import { useToast, useTour } from '@/context';
+import { useGlobalState, useToast, useTour } from '@/context';
 import { TourOverlay } from '@/components/ui/TourOverlay';
 import { authApi, isApiConfigured } from '@/api';
 
@@ -39,6 +39,8 @@ import { SettingsScreen } from '@/screens/settings/SettingsScreen';
 import { ProjectDetailScreen } from '@/screens/project/ProjectDetailScreen';
 import { CreateProjectScreen } from '@/screens/project/CreateProjectScreen';
 import { ApplicantListScreen } from '@/screens/project/ApplicantListScreen';
+import { ProfileSetupScreen } from '@/screens/onboarding/ProfileSetupScreen';
+import { PermissionsScreen } from '@/screens/onboarding/PermissionsScreen';
 import { useTheme, useTokens } from '@/context/ThemeContext';
 
 // Stack & Tab types
@@ -53,6 +55,8 @@ export type RootStackParamList = {
     EmptyState: { title?: string; message?: string; icon?: string };
     CreateProject: undefined;
     ApplicantList: { projectId: string };
+    ProfileSetup: undefined;
+    Permissions: undefined;
 };
 
 export type AuthStackParamList = {
@@ -132,7 +136,21 @@ function TabSceneLayout({ children }: { children: React.ReactNode }) {
 }
 
 // Main Tab Navigator
-function MainTabNavigator() {
+function MainTabNavigator({ navigation }: any) {
+    const { state, refresh } = useGlobalState();
+    const [loaded, setLoaded] = useState(!isApiConfigured);
+
+    // Sunucudan gerçek profil ve projeleri yükle
+    useEffect(() => {
+        refresh().finally(() => setLoaded(true));
+    }, [refresh]);
+
+    // Profili eksik hesap (ör. eski kayıt): önce profil oluşturma
+    useEffect(() => {
+        if (!isApiConfigured || !loaded || !state.user) return;
+        if (!state.user.profileCompleted) navigation.navigate('ProfileSetup');
+    }, [loaded, state.user, navigation]);
+
     return (
         <AppBackground intensity="list">
             <Tab.Navigator
@@ -265,19 +283,19 @@ function LoginWrapper({ navigation }: any) {
 
 function RegisterWrapper({ navigation }: any) {
     const { showToast } = useToast();
-    const tour = useTour();
+    const { setState, refresh } = useGlobalState();
 
     const handleRegister = async (data: { name: string; email: string; password: string }) => {
         if (!isApiConfigured) {
-            tour.requestStart();
-            resetToRootRoute(navigation, 'Main');
+            setState({ user: { id: 'me', name: data.name, email: data.email, bio: '', skills: [], activityScore: 0 } });
+            resetToRootRoute(navigation, 'ProfileSetup');
             return;
         }
         try {
             await authApi.register(data.name, data.email, data.password);
-            // Yeni hesap: rehber turunu göster
-            tour.requestStart();
-            resetToRootRoute(navigation, 'Main');
+            await refresh();
+            // Yeni hesap: önce profil oluşturma, sonra izinler, sonra rehber turu
+            resetToRootRoute(navigation, 'ProfileSetup');
         } catch (error) {
             showToast(errorMessage(error, 'Kayıt tamamlanamadı.'), 'error');
         }
@@ -351,7 +369,7 @@ function MessagesWrapper({ navigation }: any) {
                     isOnline: conv.isOnline,
                 })
             }
-            onNewMessage={() => Alert.alert('Yeni Mesaj', 'Kişi veya grup seçin')}
+            onNewMessage={() => navigation.navigate('Teams')}
         />
     );
 }
@@ -366,21 +384,19 @@ function ChatWrapper({ route, navigation }: any) {
                 userAvatar={userAvatar}
                 isOnline={isOnline}
                 onBack={() => navigation.goBack()}
-                onSendMessage={(msg) => Alert.alert('Gönderildi', `Mesaj: ${msg}`)}
-                onAttachment={() => Alert.alert('Dosya Seç', 'Galeri veya dosya seçin')}
-                onCall={() => Alert.alert('Arama', `${userName} aranıyor...`)}
-                onVideoCall={() => Alert.alert('Görüntülü', `${userName} görüntülü aranıyor...`)}
             />
         </AppBackground>
     );
 }
 
 function SettingsWrapper({ navigation }: any) {
+    const { setState } = useGlobalState();
     return (
         <SettingsScreen
             onBack={() => navigation.goBack()}
             onLogout={async () => {
                 await authApi.logout();
+                if (isApiConfigured) setState({ user: null, projects: [], myProjects: [], messages: [] });
                 resetToRootRoute(navigation, 'Auth');
             }}
             onChangeEmail={() => console.log('E-posta Değiştir')}
@@ -393,12 +409,21 @@ function SettingsWrapper({ navigation }: any) {
 
 function ProjectDetailWrapper({ route, navigation }: any) {
     const { projectId } = route?.params || {};
+    const { showToast } = useToast();
+    const { state } = useGlobalState();
+    const project = state.projects.find((p) => p.id === projectId);
     return (
         <ProjectDetailScreen
             projectId={projectId}
             onBack={() => navigation.goBack()}
-            onApply={() => Alert.alert('Başvuru Gönderildi')}
-            onContact={() => navigation.navigate('Chat', { conversationId: 'new', userName: 'Proje Sahibi', isOnline: true })}
+            onApply={() => showToast('Başvurun gönderildi. Proje sahibi inceleyince haber vereceğiz.', 'success')}
+            onContact={() => {
+                if (!project?.ownerId || project.ownerId === state.user?.id) {
+                    showToast('Bu proje sahibine şu an mesaj gönderilemiyor.', 'info');
+                    return;
+                }
+                navigation.navigate('Chat', { conversationId: project.ownerId, userName: project.ownerName || 'Proje sahibi' });
+            }}
             onShare={() => Alert.alert('Paylaş', 'Proje linki kopyalandı!')}
         />
     );
@@ -410,6 +435,22 @@ function CreateProjectWrapper({ navigation }: any) {
 
 function ApplicantListWrapper({ route, navigation }: any) {
     return <ApplicantListScreen route={route} navigation={navigation} />;
+}
+
+function ProfileSetupWrapper({ navigation }: any) {
+    return <ProfileSetupScreen onDone={() => resetToRootRoute(navigation, 'Permissions')} />;
+}
+
+function PermissionsWrapper({ navigation }: any) {
+    const tour = useTour();
+    return (
+        <PermissionsScreen
+            onDone={() => {
+                tour.requestStart();
+                resetToRootRoute(navigation, 'Main');
+            }}
+        />
+    );
 }
 
 function EditProfileWrapper({ navigation }: any) {
@@ -457,6 +498,8 @@ export function AppNavigator() {
                 <RootStack.Screen name="EditProfile" component={EditProfileWrapper} />
                 <RootStack.Screen name="EmptyState" component={EmptyStateWrapper} />
                 <RootStack.Screen name="ApplicantList" component={ApplicantListWrapper} />
+                <RootStack.Screen name="ProfileSetup" component={ProfileSetupWrapper} options={{ gestureEnabled: false }} />
+                <RootStack.Screen name="Permissions" component={PermissionsWrapper} options={{ gestureEnabled: false }} />
             </RootStack.Navigator>
         </NavigationContainer>
     );

@@ -20,6 +20,8 @@ import { useTheme } from '@/context';
 import { useGlobalState, Project } from '@/context/GlobalStateContext';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
+import { isApiConfigured } from '@/api/client';
+import { createProject } from '@/api/data';
 
 // Strict Validation Regexes
 const PROJECT_NAME_REGEX = /^[\p{L}\p{N}\s\-_.,!()]+$/u;
@@ -58,7 +60,7 @@ export function CreateProjectScreen({ navigation }: any) {
     const tokens = useTokens();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
-    const { state, setState } = useGlobalState();
+    const { state, setState, refresh } = useGlobalState();
     const themeColors = getColors(isDarkMode);
 
     const [step, setStep] = useState(1);
@@ -78,6 +80,11 @@ export function CreateProjectScreen({ navigation }: any) {
     const [isPrivate, setIsPrivate] = useState(false);
     const [requireNda, setRequireNda] = useState(false);
     const [githubUrl, setGithubUrl] = useState('');
+    // Kimi arıyor + aranan roller (Keşfet ve eşleşmede kullanılır)
+    const [seekingType, setSeekingType] = useState<'project' | 'company' | 'hackathon'>('project');
+    const [roles, setRoles] = useState<string[]>([]);
+    const [roleInput, setRoleInput] = useState('');
+    const [publishError, setPublishError] = useState<string | null>(null);
 
     // Step 2 States
     const [applicationType, setApplicationType] = useState<'internal' | 'external'>('internal');
@@ -543,17 +550,17 @@ export function CreateProjectScreen({ navigation }: any) {
                 category: category.trim(),
                 status: 'active',
                 description: description.trim(),
-                ownerId: state.user?.id || 'u1',
+                ownerId: state.user?.id || 'me',
                 ownerName:
                     projectType === 'company' && companyName.trim()
                         ? companyName.trim()
-                        : state.user?.name || 'Ahmet Yılmaz',
+                        : state.user?.name || '',
                 roles: [{ title: 'Takım Üyesi', level: 'Orta', open: true }],
                 stack: [category.trim()],
                 members: [
                     {
-                        id: state.user?.id || 'u1',
-                        name: state.user?.name || 'Ahmet Yılmaz',
+                        id: state.user?.id || 'me',
+                        name: state.user?.name || '',
                         role: 'Proje Sahibi',
                     },
                 ],
@@ -570,17 +577,41 @@ export function CreateProjectScreen({ navigation }: any) {
                 customQuestions: applicationType === 'internal' ? validCustomQuestions : undefined,
                 hideProjectFromApplicant,
                 hideProfileFromCreator,
-                admins: [state.user?.id || 'u1'],
+                admins: [state.user?.id || 'me'],
                 applicants: [],
                 createdAt: Date.now(),
             };
 
-            setState({
-                projects: [newProject, ...state.projects],
-                myProjects: [newProject, ...state.myProjects],
-            });
+            const projectRoles = roles.length ? roles : ['Takım Üyesi'];
+            newProject.roles = projectRoles.map((title) => ({ title, level: '', open: true }));
+            newProject.seekingType = seekingType;
 
-            setIsPublishing(true);
+            if (!isApiConfigured) {
+                setState({
+                    projects: [newProject, ...state.projects],
+                    myProjects: [newProject, ...state.myProjects],
+                });
+                setIsPublishing(true);
+                return;
+            }
+
+            // Gerçek sunucu: projeyi kaydet, sonra listeyi tazele
+            setPublishError(null);
+            createProject({
+                title: newProject.name,
+                description: newProject.description,
+                category: newProject.category,
+                technologies: newProject.stack,
+                candidateQuestions: (validCustomQuestions ?? []).map((q: any) => q.text),
+                externalLink: newProject.externalLink,
+                seekingType,
+                roles: projectRoles,
+            })
+                .then(() => {
+                    refresh().catch(() => {});
+                    setIsPublishing(true);
+                })
+                .catch((e: any) => setPublishError(e?.message || 'Proje kaydedilemedi. Tekrar dene.'));
         }
     };
 
@@ -1203,6 +1234,86 @@ export function CreateProjectScreen({ navigation }: any) {
                     URL girin.
                 </Text>
             )}
+
+            {/* Kimi arıyorsun? */}
+            <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 20 }]}>
+                Kimi arıyorsun?
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {([
+                    ['project', 'Proje için'],
+                    ['company', 'Şirket için'],
+                    ['hackathon', 'Hackathon için'],
+                ] as const).map(([key, label]) => {
+                    const active = seekingType === key;
+                    return (
+                        <TouchableOpacity
+                            key={key}
+                            onPress={() => setSeekingType(key)}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: active }}
+                            style={{
+                                paddingHorizontal: 14,
+                                minHeight: 44,
+                                justifyContent: 'center',
+                                borderRadius: 22,
+                                borderWidth: 1,
+                                borderColor: active ? tokens.brand.orange : tokens.border.subtle,
+                                backgroundColor: active ? tokens.brand.orange : tokens.bg.surface,
+                            }}
+                        >
+                            <Text style={{ ...Typography.label, color: active ? tokens.text.onAccent : themeColors.text.primary }}>
+                                {label} ekip arkadaşı
+                            </Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+
+            {/* Aranan roller */}
+            <Text style={[styles.inputLabel, { color: themeColors.text.primary, marginTop: 20 }]}>
+                Aranan roller
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: roles.length ? 10 : 0 }}>
+                {roles.map((r) => (
+                    <TouchableOpacity
+                        key={r}
+                        onPress={() => setRoles(roles.filter((x) => x !== r))}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 36, borderRadius: 18, backgroundColor: tokens.brand.orange }}
+                    >
+                        <Text style={{ ...Typography.label, color: tokens.text.onAccent }}>{r}</Text>
+                        <Ionicons name="close" size={14} color={tokens.text.onAccent} />
+                    </TouchableOpacity>
+                ))}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TextInput
+                    style={[styles.inputField, { flex: 1, backgroundColor: tokens.bg.surface, borderColor: tokens.border.subtle, color: themeColors.text.primary }]}
+                    value={roleInput}
+                    onChangeText={setRoleInput}
+                    onSubmitEditing={() => {
+                        const v = roleInput.trim();
+                        if (v && !roles.includes(v)) setRoles([...roles, v]);
+                        setRoleInput('');
+                    }}
+                    placeholder="Ör. Backend geliştirici, UI tasarımcı"
+                    placeholderTextColor={themeColors.text.muted}
+                    returnKeyType="done"
+                    maxLength={40}
+                />
+                <TouchableOpacity
+                    onPress={() => {
+                        const v = roleInput.trim();
+                        if (v && !roles.includes(v)) setRoles([...roles, v]);
+                        setRoleInput('');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Rol ekle"
+                    style={{ width: 50, minHeight: 50, borderRadius: 12, backgroundColor: tokens.brand.orange, alignItems: 'center', justifyContent: 'center' }}
+                >
+                    <Ionicons name="add" size={22} color={tokens.text.onAccent} />
+                </TouchableOpacity>
+            </View>
         </View>
     );
 
@@ -1737,6 +1848,11 @@ export function CreateProjectScreen({ navigation }: any) {
                 {step === 3 && renderStep3()}
             </ScrollView>
 
+            {publishError ? (
+                <Text style={{ ...Typography.label, color: tokens.semantic.danger, textAlign: 'center', paddingHorizontal: 20, paddingVertical: 8, backgroundColor: tokens.bg.surface }}>
+                    {publishError}
+                </Text>
+            ) : null}
             <View
                 style={[
                     styles.bottomBar,
@@ -2200,7 +2316,7 @@ const useStyles = makeStyles((tokens) => ({
     },
     publishStageTitle: {
         ...Typography.title,
-        color: tokens.text.onAccent,
+        color: tokens.text.primary,
         textAlign: 'center',
         marginBottom: 10,
     },

@@ -8,6 +8,7 @@ import {
     TextInput,
     Image,
     Dimensions,
+    RefreshControl,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -57,7 +58,8 @@ export function ExploreScreen({
     const tokens = useTokens();
     const styles = useStyles();
     const insets = useSafeAreaInsets();
-    const { state } = useGlobalState();
+    const { state, refresh } = useGlobalState();
+    const [refreshing, setRefreshing] = useState(false);
     const { isOpen, progress, toggleDrawer, closeDrawer, syncOpenState } = useDrawer();
     const reducedMotion = useReducedMotion();
 
@@ -188,7 +190,11 @@ export function ExploreScreen({
                         accessibilityRole="button"
                         accessibilityLabel="Profil"
                     >
-                        <DefaultAvatar size={36} />
+                        {state.user?.avatar ? (
+                            <Image source={{ uri: state.user.avatar }} style={{ width: 36, height: 36 }} />
+                        ) : (
+                            <DefaultAvatar size={36} />
+                        )}
                     </TouchableOpacity>
                 </View>
             </View>
@@ -284,6 +290,17 @@ export function ExploreScreen({
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={{ paddingBottom: 110 }}
                     keyboardShouldPersistTaps="handled"
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={async () => {
+                                setRefreshing(true);
+                                await refresh().catch(() => {});
+                                setRefreshing(false);
+                            }}
+                            tintColor={tokens.brand.orange}
+                        />
+                    }
                 >
                     {renderSearchBar()}
                     {renderCategories()}
@@ -380,6 +397,30 @@ export function ExploreScreen({
                                         ))}
                                     </View>
                                 </>
+                            )}
+
+                            {/* Boş durum: hiç proje yok ya da filtreye uyan yok */}
+                            {filteredProjects.length === 0 && (
+                                <View style={styles.emptyBox} testID="explore-empty">
+                                    <Ionicons name="folder-open-outline" size={40} color={tokens.text.tertiary} />
+                                    <Text style={[styles.emptyTitle, { color: tokens.text.primary }]}>
+                                        {state.projects.length === 0 ? 'Henüz proje yok' : 'Bu filtrede proje yok'}
+                                    </Text>
+                                    <Text style={[styles.emptyText, { color: tokens.text.secondary }]}>
+                                        {state.projects.length === 0
+                                            ? 'İlk projeyi sen oluştur; yeteneklere uygun kişiler başvursun.'
+                                            : 'Başka bir kategori seç ya da aramayı değiştir.'}
+                                    </Text>
+                                    {state.projects.length === 0 ? (
+                                        <TouchableOpacity
+                                            style={[styles.emptyCta, { backgroundColor: tokens.brand.orange }]}
+                                            onPress={() => navigation?.navigate('CreateProject')}
+                                            accessibilityRole="button"
+                                        >
+                                            <Text style={[styles.emptyCtaText, { color: tokens.text.onAccent }]}>Proje oluştur</Text>
+                                        </TouchableOpacity>
+                                    ) : null}
+                                </View>
                             )}
                         </>
                     )}
@@ -516,6 +557,11 @@ const useStyles = makeStyles((tokens) => ({
     seeAllText: {
         ...Typography.label,
     },
+    emptyBox: { alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.xl, gap: 8 },
+    emptyTitle: { ...Typography.cardTitle, textAlign: 'center' },
+    emptyText: { ...Typography.body, textAlign: 'center' },
+    emptyCta: { marginTop: 8, paddingHorizontal: 20, minHeight: 48, borderRadius: 12, justifyContent: 'center' },
+    emptyCtaText: { ...Typography.label, fontWeight: '700' },
     horizontalScroll: {
         paddingHorizontal: Spacing.md,
         paddingBottom: Spacing.xl,

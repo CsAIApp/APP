@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isApiConfigured } from '@/api/client';
+import { fetchMyProfile, fetchProjects } from '@/api/data';
 
 export interface ProjectRole {
     title: string;
@@ -51,6 +53,10 @@ export interface Project {
     admins?: string[];
     applicants?: Applicant[];
     createdAt: number;
+    /** Kimi arıyor: proje / şirket / hackathon için ekip arkadaşı */
+    seekingType?: 'project' | 'company' | 'hackathon';
+    /** Sunucudan geldiyse true; değilse örnek (demo) veri */
+    fromServer?: boolean;
 }
 
 export interface User {
@@ -61,6 +67,9 @@ export interface User {
     skills: string[];
     activityScore: number;
     avatar?: string;
+    title?: string;
+    lookingFor?: 'project' | 'teammate' | 'company' | 'hackathon';
+    profileCompleted?: boolean;
 }
 
 export interface Message {
@@ -172,12 +181,17 @@ const MOCK_MESSAGES: Thread[] = [
     }
 ];
 
+/** Örnek (demo) veriler: yalnızca sunucusuz demo modunda başlangıç verisi olarak kullanılır. */
+export const SAMPLE_PROJECTS = MOCK_PROJECTS;
+export const SAMPLE_MESSAGES = MOCK_MESSAGES;
+
+// Gerçek sunucuyla çalışırken sahte kullanıcı/proje ile başlanmaz: veriler sunucudan yüklenir.
 const DEFAULT_STATE: AppState = {
-    user: MOCK_USER,
-    projects: MOCK_PROJECTS,
+    user: isApiConfigured ? null : MOCK_USER,
+    projects: isApiConfigured ? [] : MOCK_PROJECTS,
     myProjects: [],
     applications: [],
-    messages: MOCK_MESSAGES,
+    messages: isApiConfigured ? [] : MOCK_MESSAGES,
     notifications: [],
     currentProject: null,
     currentThread: null,
@@ -189,12 +203,14 @@ interface GlobalStateContextData {
     state: AppState;
     setState: (patch: Partial<AppState>) => void;
     isLoaded: boolean;
+    refresh: () => Promise<void>;
 }
 
 const GlobalStateContext = createContext<GlobalStateContextData>({
     state: DEFAULT_STATE,
     setState: () => { },
     isLoaded: false,
+    refresh: async () => { },
 });
 
 export const GlobalStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -204,12 +220,13 @@ export const GlobalStateProvider: React.FC<{ children: React.ReactNode }> = ({ c
     useEffect(() => {
         const loadState = async () => {
             try {
-                const saved = await AsyncStorage.getItem('tl_state');
+                // Sunucu modunda eski (örnek) yerel veriyi geri yükleme; sunucudan tazelenecek
+                const saved = isApiConfigured ? null : await AsyncStorage.getItem('tl_state');
                 if (saved) {
                     setFullState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
                 } else {
                     setFullState(DEFAULT_STATE);
-                    await AsyncStorage.setItem('tl_state', JSON.stringify(DEFAULT_STATE));
+                    if (!isApiConfigured) await AsyncStorage.setItem('tl_state', JSON.stringify(DEFAULT_STATE));
                 }
             } catch (error) {
                 console.error("Error loading global state", error);
@@ -220,16 +237,36 @@ export const GlobalStateProvider: React.FC<{ children: React.ReactNode }> = ({ c
         loadState();
     }, []);
 
-    const setState = async (patch: Partial<AppState>) => {
+    const setState = useCallback(async (patch: Partial<AppState>) => {
         setFullState(prev => {
             const newState = { ...prev, ...patch };
-            AsyncStorage.setItem('tl_state', JSON.stringify(newState)).catch(e => console.error("Error saving state", e));
+            if (!isApiConfigured) {
+                AsyncStorage.setItem('tl_state', JSON.stringify(newState)).catch(e => console.error("Error saving state", e));
+            }
             return newState;
         });
-    };
+    }, []);
+
+    /** Sunucudan profil ve projeleri yeniden yükler (sunucusuz demo modunda bir şey yapmaz). */
+    const refresh = useCallback(async () => {
+        if (!isApiConfigured) return;
+        const [user, projects] = await Promise.all([
+            fetchMyProfile().catch(() => null),
+            fetchProjects().catch(() => null),
+        ]);
+        setFullState(prev => {
+            const next = { ...prev };
+            if (user) next.user = user;
+            if (projects) {
+                next.projects = projects;
+                next.myProjects = user ? projects.filter(p => p.ownerId === user.id) : [];
+            }
+            return next;
+        });
+    }, []);
 
     return (
-        <GlobalStateContext.Provider value={{ state, setState, isLoaded }}>
+        <GlobalStateContext.Provider value={{ state, setState, isLoaded, refresh }}>
             {children}
         </GlobalStateContext.Provider>
     );

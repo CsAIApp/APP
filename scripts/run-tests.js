@@ -100,6 +100,22 @@ const MOCK_MODULES = {
   'expo-image': {
     Image: 'ExpoImage',
   },
+  'expo-secure-store': {
+    getItemAsync: async () => null,
+    setItemAsync: async () => {},
+    deleteItemAsync: async () => {},
+  },
+  'expo-image-picker': {
+    requestMediaLibraryPermissionsAsync: async () => ({ granted: false }),
+    launchImageLibraryAsync: async () => ({ canceled: true }),
+  },
+  'expo-image-manipulator': {
+    manipulateAsync: async (uri) => ({ uri }),
+    SaveFormat: { JPEG: 'jpeg' },
+  },
+  'expo-notifications': {
+    requestPermissionsAsync: async () => ({ granted: false }),
+  },
   '@react-native-async-storage/async-storage': {
     __esModule: true,
     default: {

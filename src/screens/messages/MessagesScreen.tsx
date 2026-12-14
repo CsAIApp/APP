@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { ActivityIndicator, Image, RefreshControl } from 'react-native';
+import { isApiConfigured } from '@/api/client';
+import { fetchConversations } from '@/api/data';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,6 +33,16 @@ const mockChats = [
     { id: '4', name: 'Zeynep Yıldız', message: 'Teşekkürler, görüşmek üzere!', time: 'Geçen Hafta', isUnread: false, isOnline: false },
 ];
 
+function formatTime(iso: string) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const now = new Date();
+    if (d.toDateString() === now.toDateString()) {
+        return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+}
+
 export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: MessagesScreenProps) {
     const tokens = useTokens();
     const styles = useStyles();
@@ -37,6 +51,40 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
     const themeColors = getColors(isDarkMode);
 
     const [isGroupModalVisible, setIsGroupModalVisible] = useState(false);
+    const [serverChats, setServerChats] = useState<typeof mockChats>([]);
+    const [loading, setLoading] = useState(isApiConfigured);
+    const [refreshing, setRefreshing] = useState(false);
+
+    const load = useCallback(async () => {
+        if (!isApiConfigured) return;
+        try {
+            const list = await fetchConversations();
+            setServerChats(
+                (list ?? []).map((c) => ({
+                    id: c.userId,
+                    name: c.fullName,
+                    message: c.lastMessage,
+                    time: formatTime(c.lastAt),
+                    isUnread: c.unread > 0,
+                    isOnline: false,
+                    avatar: c.avatarUrl ?? undefined,
+                })),
+            );
+        } catch {
+            // ağ hatası: listeyi olduğu gibi bırak
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    // Sekmeye her dönüşte tazele
+    useFocusEffect(
+        useCallback(() => {
+            load();
+        }, [load]),
+    );
+
+    const chats = isApiConfigured ? serverChats : mockChats;
 
     const handleCreateRoom = (roomName: string, selectedUsers: string[]) => {
         Alert.alert('Başarılı', `${roomName} adlı oda ${selectedUsers.length} kişiyle oluşturuldu.`);
@@ -91,7 +139,11 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
         >
             <View style={styles.avatarContainer}>
                 <View style={[styles.avatar, { overflow: 'hidden' }]}>
-                    <DefaultAvatar size={56} />
+                    {(item as any).avatar ? (
+                        <Image source={{ uri: (item as any).avatar }} style={{ width: 56, height: 56 }} />
+                    ) : (
+                        <DefaultAvatar size={56} />
+                    )}
                 </View>
                 {item.isOnline && <View style={[styles.onlineIndicator, { borderColor: themeColors.background.primary }]} />}
             </View>
@@ -114,10 +166,43 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
         <View style={[styles.container, { backgroundColor: 'transparent' }]}>
             {renderHeader()}
             
-            {renderProjectRooms()}
+            {!isApiConfigured && renderProjectRooms()}
 
             <FlatList 
-                data={mockChats}
+                data={chats}
+                refreshControl={
+                    isApiConfigured ? (
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={async () => {
+                                setRefreshing(true);
+                                await load();
+                                setRefreshing(false);
+                            }}
+                            tintColor={tokens.brand.orange}
+                        />
+                    ) : undefined
+                }
+                ListEmptyComponent={
+                    loading ? (
+                        <ActivityIndicator color={tokens.brand.orange} style={{ marginTop: 40 }} />
+                    ) : (
+                        <View style={{ alignItems: 'center', paddingHorizontal: 32, paddingTop: 48, gap: 10 }} testID="messages-empty">
+                            <Ionicons name="chatbubbles-outline" size={44} color={themeColors.text.muted} />
+                            <Text style={{ ...Typography.cardTitle, color: themeColors.text.primary }}>Henüz mesajın yok</Text>
+                            <Text style={{ ...Typography.body, color: themeColors.text.muted, textAlign: 'center' }}>
+                                Ekipler sekmesinden biriyle eşleş ya da bir proje sahibine mesaj gönder; sohbetlerin burada görünür.
+                            </Text>
+                            <TouchableOpacity
+                                onPress={onNewMessage}
+                                style={{ marginTop: 6, paddingHorizontal: 20, minHeight: 48, borderRadius: 12, justifyContent: 'center', backgroundColor: tokens.brand.orange }}
+                                accessibilityRole="button"
+                            >
+                                <Text style={{ ...Typography.label, color: tokens.text.onAccent, fontWeight: '700' }}>Ekip arkadaşı bul</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )
+                }
                 keyExtractor={item => item.id}
                 renderItem={renderChatItem}
                 contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}

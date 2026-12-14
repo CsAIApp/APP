@@ -199,8 +199,10 @@ export const TeamLinkLogo: React.FC<TeamLinkLogoProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Menüyü aç/kapat"
             accessibilityState={{ expanded }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            style={styles.touchTarget}
+            // Android'de yalnızca ikon kısmı dokunmaya cevap veriyordu: logonun yazısı dahil
+            // geniş bir alanı dokunulabilir yap
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: variant === 'header' ? 24 : 8 }}
+            style={[styles.touchTarget, variant === 'header' && { paddingRight: 8, minHeight: 48 }]}
         >
             <Animated.View style={[styles.iconBox, containerAnimStyle]}>
                 {/* Line 1 (Top horizontal bar -> \ of X) */}

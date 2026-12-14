@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Linking, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { isApiConfigured } from '@/api/client';
+import { applyToProject } from '@/api/data';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '@/theme';
@@ -16,9 +18,11 @@ interface ApplicationModalProps {
     projectTitle: string;
     roles: string[];
     externalLink?: string;
+    /** Sunucudaki proje (başvuru buraya kaydedilir) */
+    projectId?: string;
 }
 
-export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, roles, externalLink }: ApplicationModalProps) {
+export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, roles, externalLink, projectId }: ApplicationModalProps) {
     const tokens = useTokens();
     const styles = useStyles();
     const { isDarkMode } = useTheme();
@@ -27,19 +31,23 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
     const [selectedRole, setSelectedRole] = useState<string | null>(null);
     const [note, setNote] = useState('');
     const [showSuccess, setShowSuccess] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         if (visible) {
             setSelectedRole(null);
             setNote('');
             setShowSuccess(false);
+            setError(null);
         }
     }, [visible]);
 
-    let progress = 0;
-    if (selectedRole) progress += 50;
-    if (note.trim().length > 0) progress += 50;
+    // Not isteğe bağlı: rol seçmek (rol yoksa hiçbir şey) yeterli
+    const roleDone = roles.length === 0 || Boolean(selectedRole);
+    let progress = roleDone ? (note.trim().length > 0 ? 100 : 80) : (note.trim().length > 0 ? 30 : 0);
     if (externalLink) progress = 100; // If external link, don't use internal form validation
+    const canSubmit = Boolean(externalLink) || roleDone;
 
     const handleApply = () => {
         if (externalLink) {
@@ -48,12 +56,21 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
             return;
         }
         
-        onClose();
-        if (onSuccess) {
-            setTimeout(() => {
-                onSuccess();
-            }, 300);
+        const finish = () => {
+            onClose();
+            if (onSuccess) setTimeout(() => onSuccess(), 300);
+        };
+        if (!isApiConfigured || !projectId || !/^\d+$/.test(projectId)) {
+            finish();
+            return;
         }
+        setSending(true);
+        setError(null);
+        const message = [selectedRole ? `Rol: ${selectedRole}` : '', note.trim()].filter(Boolean).join('\n');
+        applyToProject(projectId, message)
+            .then(finish)
+            .catch((e: any) => setError(e?.message || 'Başvuru gönderilemedi. Tekrar dene.'))
+            .finally(() => setSending(false));
     };
 
     return (
@@ -62,6 +79,10 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                 <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]} />
                 <TouchableOpacity style={StyleSheet.absoluteFill} onPress={onClose} activeOpacity={1} />
                 
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                    style={{ width: '100%', maxHeight: '92%' }}
+                >
                 <View style={[styles.modalContainer, { backgroundColor: themeColors.background.primary }]}>
                     <View style={styles.handle} />
                     
@@ -89,7 +110,7 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                             </Text>
                         </View>
                     ) : (
-                        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+                        <ScrollView style={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                             <Text style={[styles.sectionTitle, { color: themeColors.text.muted }]}>Hangi rol için başvuruyorsun?</Text>
                             
                             <View style={styles.rolesContainer}>
@@ -130,21 +151,25 @@ export function ApplicationModal({ visible, onClose, onSuccess, projectTitle, ro
                     )}
 
                     <View style={[styles.footer, { backgroundColor: themeColors.background.primary, borderColor: tokens.border.subtle }]}>
+                        {error ? <Text style={{ ...Typography.label, color: tokens.semantic.danger, textAlign: 'center', marginBottom: 10 }}>{error}</Text> : null}
                         <TouchableOpacity 
                             style={[
                                 styles.submitButton, 
-                                { opacity: progress === 100 || externalLink ? 1 : 0.5, backgroundColor: progress === 100 && !externalLink ? tokens.semantic.success : tokens.brand.orange }
+                                { backgroundColor: canSubmit ? tokens.brand.orange : tokens.bg.elevated, borderWidth: canSubmit ? 0 : 1, borderColor: tokens.border.subtle }
                             ]}
-                            disabled={progress < 100 && !externalLink}
+                            disabled={!canSubmit || sending}
                             onPress={handleApply}
+                            testID="apply-submit"
                         >
-                            <Text style={styles.submitButtonText}>
-                                {externalLink ? "LİNK İLE DEVAM ET" : (progress === 100 ? "BAŞVURUYU GÖNDER" : "BİLGİLERİ DOLDURUN")}
-                            </Text>
+                            {sending ? <ActivityIndicator color={tokens.text.onAccent} /> : (
+                            <Text style={[styles.submitButtonText, !canSubmit && { color: tokens.text.secondary }]}>
+                                {externalLink ? "LİNK İLE DEVAM ET" : (canSubmit ? "BAŞVURUYU GÖNDER" : "BİR ROL SEÇ")}
+                            </Text>)}
                             {externalLink && <Ionicons name="open-outline" size={20} color={tokens.text.onAccent} style={{marginLeft: 8}} />}
                         </TouchableOpacity>
                     </View>
                 </View>
+                </KeyboardAvoidingView>
             </View>
         </Modal>
     );
@@ -159,8 +184,8 @@ const useStyles = makeStyles((tokens) => ({
     modalContainer: {
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
-        minHeight: '70%',
-        maxHeight: '90%',
+        minHeight: 420,
+        maxHeight: '100%',
     },
     handle: {
         width: 40,

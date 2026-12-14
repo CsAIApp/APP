@@ -69,6 +69,7 @@ const DEMO_PROFILE = {
   title: 'Mobil Geliştirici · Demo Hesabı',
   bio: 'Merhaba! Bu TeamLink demo hesabı. Hackathon ve okul projeleri için takım arkadaşı arıyorum.',
   skills: ['React Native', 'TypeScript', 'UI/UX Tasarım', 'Proje Yönetimi'],
+  lookingFor: 'project',
 };
 
 function randomString(length: number, alphabet: string): string {

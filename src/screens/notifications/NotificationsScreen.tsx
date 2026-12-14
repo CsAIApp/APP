@@ -18,6 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, GlassCard, UserAvatar } from '@/components';
+import { isApiConfigured } from '@/api/client';
 import { Colors, getColors, Typography, Spacing, BorderRadius } from '@/theme';
 import { useTheme } from '@/context';
 import { makeStyles } from '@/theme/makeStyles';
@@ -136,7 +137,8 @@ export function NotificationsScreen({
     const { t } = useTranslation();
     const { isDarkMode } = useTheme();
     const themeColors = getColors(isDarkMode);
-    const sections = groupNotificationsByDate(notifications);
+    // Sunucuda henüz bildirim yok: gerçek modda örnek bildirim gösterme
+    const sections = groupNotificationsByDate(isApiConfigured ? [] : notifications).filter((sec: any) => sec.data.length > 0);
 
     // Uygulama genelinde dark tema zorunlu olduğu için koyu gradient kullanıyoruz
     const headerGradient = [tokens.bg.header, tokens.bg.header] as const;
@@ -253,8 +255,19 @@ export function NotificationsScreen({
                 ]}
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
+                ListEmptyComponent={
+                    <View style={{ alignItems: 'center', paddingTop: 60, paddingHorizontal: 32, gap: 10 }} testID="notifications-empty">
+                        <Ionicons name="notifications-off-outline" size={44} color={themeColors.text.muted} />
+                        <Text style={{ ...Typography.cardTitle, color: themeColors.text.primary }}>Henüz bildirimin yok</Text>
+                        <Text style={{ ...Typography.body, color: themeColors.text.muted, textAlign: 'center' }}>
+                            Başvuruların ve mesajların hakkında haberler burada görünecek.
+                        </Text>
+                    </View>
+                }
                 ListFooterComponent={
-                    <Text style={[styles.footerText, { color: themeColors.text.muted }]}>{t('notifications.allSeen')}</Text>
+                    sections.length ? (
+                        <Text style={[styles.footerText, { color: themeColors.text.muted }]}>{t('notifications.allSeen')}</Text>
+                    ) : null
                 }
             />
         </View>

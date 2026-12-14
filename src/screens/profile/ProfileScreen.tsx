@@ -12,41 +12,16 @@ import {
 import { getColors, Typography } from '@/theme';
 import { useTheme, useDrawer } from '@/context';
 import { UserAvatar, TeamLinkLogo, CustomDrawer, ProfileCover } from '@/components';
+import { useGlobalState, useToast } from '@/context';
+import { pickAvatar } from '@/components/profile/ProfileForm';
+import { isApiConfigured } from '@/api/client';
+import { updateMyProfile } from '@/api/data';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
 
 const { width, height } = Dimensions.get('window');
 
 const tabs = ['Hakkında', 'Oluşturulan', 'Katılım Sağlananlar'];
-
-const skills = [
-    { name: 'React', type: 'normal' },
-    { name: 'TypeScript', type: 'normal' },
-    { name: 'UI/UX Design', type: 'highlight' },
-    { name: 'Node.js', type: 'normal' },
-    { name: 'Tailwind CSS', type: 'normal' },
-];
-
-const mockProjects = [
-    {
-        id: '1',
-        category: 'YAZILIM',
-        title: 'Kampüs Sosyal Ağı',
-        description: 'Üniversite öğrencilerinin ders notu paylaştığı ve etkinlik düzenlediği bir platform projesi.',
-        likes: 24,
-        comments: 8,
-        extraAvatars: 2
-    },
-    {
-        id: '2',
-        category: 'TASARIM',
-        title: 'Modern Kütüphane UI',
-        description: 'Kütüphane otomasyon sistemleri için modern ve kullanıcı dostu arayüz tasarımı çalışması.',
-        likes: 156,
-        comments: 0,
-        extraAvatars: 1
-    }
-];
 
 export function ProfileScreen({ navigation }: any) {
     const tokens = useTokens();
@@ -58,6 +33,23 @@ export function ProfileScreen({ navigation }: any) {
     const themeColors = getColors(isDarkMode);
     const [activeTab, setActiveTab] = useState('Hakkında');
     const [isPhotoModalVisible, setPhotoModalVisible] = useState(false);
+    const { state, setState } = useGlobalState();
+    const { showToast } = useToast();
+    const me = state.user;
+    const myProjects = state.projects.filter((p) => me && p.ownerId === me.id);
+
+    const changePhoto = async (remove = false) => {
+        setPhotoModalVisible(false);
+        try {
+            const uri = remove ? '' : await pickAvatar();
+            if (uri === null || !me) return;
+            setState({ user: { ...me, avatar: uri || undefined } });
+            if (isApiConfigured) await updateMyProfile({ avatarUrl: uri });
+            showToast(remove ? 'Fotoğraf kaldırıldı.' : 'Profil fotoğrafın güncellendi.', 'success');
+        } catch {
+            showToast('Fotoğraf kaydedilemedi.', 'error');
+        }
+    };
     
     // Animation for header background
     const scrollY = useRef(new Animated.Value(0)).current;
@@ -147,30 +139,31 @@ export function ProfileScreen({ navigation }: any) {
             <View style={styles.profileInfoWrapper}>
                 <View style={styles.avatarContainer}>
                     <TouchableOpacity activeOpacity={0.9} onPress={() => setPhotoModalVisible(true)}>
-                        <UserAvatar source={undefined} name="Öğrenci Adı" size="2xl" style={[styles.avatarImg, { overflow: 'hidden' }]} />
+                        <UserAvatar source={me?.avatar} name={me?.name ?? ''} size="2xl" style={[styles.avatarImg, { overflow: 'hidden' }]} />
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.editAvatarBtn} onPress={() => setPhotoModalVisible(true)}>
                         <Ionicons name="pencil" size={16} color={tokens.text.onAccent} />
                     </TouchableOpacity>
                 </View>
                 
-                <Text style={[styles.nameText, { color: themeColors.text.primary }]}>Öğrenci Adı</Text>
-                <Text style={[styles.titleText, { color: themeColors.text.muted }]}>Yazılım Geliştirici | 3. Sınıf</Text>
-                
-                <View style={styles.socialLinks}>
-                    <TouchableOpacity style={styles.socialLinkBtn}>
-                        <Ionicons name="logo-github" size={16} color={themeColors.text.muted} />
-                        <Text style={[styles.socialLinkText, { color: themeColors.text.muted }]}>GitHub</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.socialLinkBtn}>
-                        <Ionicons name="logo-linkedin" size={16} color={themeColors.text.muted} />
-                        <Text style={[styles.socialLinkText, { color: themeColors.text.muted }]}>LinkedIn</Text>
-                    </TouchableOpacity>
-                </View>
+                <Text style={[styles.nameText, { color: themeColors.text.primary }]}>{me?.name || 'Adını ekle'}</Text>
+                {me?.title ? (
+                    <Text style={[styles.titleText, { color: themeColors.text.muted }]}>{me.title}</Text>
+                ) : null}
 
-                <Text style={[styles.bioText, { color: themeColors.text.primary }]}>
-                    Full-stack web geliştirme ile ilgileniyorum. React ve Node.js ekosisteminde projeler üretmekten keyif alıyorum.
-                </Text>
+                <TouchableOpacity
+                    style={styles.socialLinkBtn}
+                    onPress={() => navigation.navigate('EditProfile')}
+                    accessibilityRole="button"
+                    testID="profile-edit-button"
+                >
+                    <Ionicons name="create-outline" size={16} color={tokens.brand.orange} />
+                    <Text style={[styles.socialLinkText, { color: tokens.brand.orange }]}>Profili düzenle</Text>
+                </TouchableOpacity>
+
+                {me?.bio ? (
+                    <Text style={[styles.bioText, { color: themeColors.text.primary }]}>{me.bio}</Text>
+                ) : null}
             </View>
         </View>
     );
@@ -198,63 +191,79 @@ export function ProfileScreen({ navigation }: any) {
         </View>
     );
 
+    const renderEmpty = (icon: any, text: string, cta?: { label: string; onPress: () => void }) => (
+        <View style={styles.emptyBox}>
+            <Ionicons name={icon} size={36} color={themeColors.text.muted} />
+            <Text style={[styles.emptyText, { color: themeColors.text.muted }]}>{text}</Text>
+            {cta ? (
+                <TouchableOpacity onPress={cta.onPress} style={styles.emptyCta} accessibilityRole="button">
+                    <Text style={styles.emptyCtaText}>{cta.label}</Text>
+                </TouchableOpacity>
+            ) : null}
+        </View>
+    );
+
+    const renderProjectList = () =>
+        myProjects.length === 0
+            ? renderEmpty('folder-open-outline', 'Henüz bir proje oluşturmadın.', {
+                  label: 'Proje oluştur',
+                  onPress: () => navigation.navigate('CreateProject'),
+              })
+            : myProjects.map((project) => (
+                  <TouchableOpacity
+                      key={project.id}
+                      onPress={() => navigation.navigate('ProjectDetail', { projectId: project.id })}
+                      style={[styles.projectCard, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}
+                  >
+                      <View style={styles.projectCardHeader}>
+                          <View style={[styles.projectCatPill, { backgroundColor: tokens.brand.blueMuted }]}>
+                              <Text style={[styles.projectCatText, { color: tokens.brand.blue }]}>{project.category.toLocaleUpperCase('tr-TR')}</Text>
+                          </View>
+                      </View>
+                      <Text style={[styles.projectTitle, { color: themeColors.text.primary }]}>{project.name}</Text>
+                      <Text style={[styles.projectDesc, { color: themeColors.text.primary }]} numberOfLines={3}>{project.description}</Text>
+                  </TouchableOpacity>
+              ));
+
     const renderContent = () => {
         if (activeTab === 'Hakkında') {
             return (
                 <View style={styles.contentPadding}>
                     <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Yetenekler</Text>
-                    <View style={styles.skillsContainer}>
-                        {skills.map(skill => (
-                            <View 
-                                key={skill.name} 
-                                style={[
-                                    styles.skillPill, 
-                                    { 
-                                        backgroundColor: skill.type === 'highlight' 
-                                            ? tokens.brand.orangeSubtle 
-                                            : (isDarkMode ? themeColors.background.primary : tokens.bg.elevated)
-                                    }
-                                ]}
-                            >
-                                <Text style={[
-                                    styles.skillText, 
-                                    { color: skill.type === 'highlight' ? tokens.brand.orange : themeColors.text.primary }
-                                ]}>
-                                    {skill.name}
-                                </Text>
-                            </View>
-                        ))}
-                    </View>
+                    {me?.skills?.length ? (
+                        <View style={styles.skillsContainer}>
+                            {me.skills.map((skill, i) => (
+                                <View
+                                    key={skill}
+                                    style={[styles.skillPill, { backgroundColor: i === 0 ? tokens.brand.orangeSubtle : (isDarkMode ? themeColors.background.primary : tokens.bg.elevated) }]}
+                                >
+                                    <Text style={[styles.skillText, { color: i === 0 ? tokens.brand.orange : themeColors.text.primary }]}>{skill}</Text>
+                                </View>
+                            ))}
+                        </View>
+                    ) : (
+                        renderEmpty('sparkles-outline', 'Henüz yetenek eklemedin.', {
+                            label: 'Yetenek ekle',
+                            onPress: () => navigation.navigate('EditProfile'),
+                        })
+                    )}
 
                     <View style={styles.projectsHeader}>
                         <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>Projelerim</Text>
-                        <TouchableOpacity>
-                            <Text style={[styles.seeAllText, { color: themeColors.text.secondary }]}>Tümünü Gör {'>'}</Text>
-                        </TouchableOpacity>
                     </View>
-
-                    {mockProjects.map(project => (
-                        <View key={project.id} style={[styles.projectCard, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]}>
-                            <View style={styles.projectCardHeader}>
-                                <View style={[styles.projectCatPill, { backgroundColor: project.category === 'TASARIM' ? tokens.brand.orangeSubtle : tokens.brand.blueMuted }]}>
-                                    <Text style={[styles.projectCatText, { color: project.category === 'TASARIM' ? tokens.brand.orange : tokens.brand.blue }]}>{project.category}</Text>
-                                </View>
-                                <TouchableOpacity>
-                                    <Ionicons name="ellipsis-vertical" size={20} color={themeColors.text.muted} />
-                                </TouchableOpacity>
-                            </View>
-                            
-                            <Text style={[styles.projectTitle, { color: themeColors.text.primary }]}>{project.title}</Text>
-                            <Text style={[styles.projectDesc, { color: themeColors.text.primary }]}>{project.description}</Text>
-                        </View>
-                    ))}
+                    {renderProjectList()}
                 </View>
             );
         }
-        
+        if (activeTab === 'Oluşturulan') {
+            return <View style={styles.contentPadding}>{renderProjectList()}</View>;
+        }
         return (
-            <View style={[styles.contentPadding, { alignItems: 'center', marginTop: 40 }]}>
-                <Text style={{ color: themeColors.text.muted }}>Henüz içerik yok.</Text>
+            <View style={styles.contentPadding}>
+                {renderEmpty('people-outline', 'Henüz bir projeye katılmadın.', {
+                    label: 'Projeleri keşfet',
+                    onPress: () => navigation.navigate('Explore'),
+                })}
             </View>
         );
     };
@@ -267,19 +276,14 @@ export function ProfileScreen({ navigation }: any) {
                         <View style={[styles.modalContent, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface }]}>
                             <View style={styles.modalHandle} />
                             
-                            <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
+                            <TouchableOpacity style={styles.modalOption} onPress={() => changePhoto(false)}>
                                 <Ionicons name="images-outline" size={24} color={themeColors.text.primary} />
                                 <Text style={[styles.modalOptionText, { color: themeColors.text.primary }]}>Fotoğraf Seç</Text>
                             </TouchableOpacity>
                             
-                            <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
-                                <Ionicons name="camera-outline" size={24} color={themeColors.text.primary} />
-                                <Text style={[styles.modalOptionText, { color: themeColors.text.primary }]}>Fotoğraf Çek</Text>
-                            </TouchableOpacity>
+<View style={[styles.modalDivider, { backgroundColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]} />
                             
-                            <View style={[styles.modalDivider, { backgroundColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle }]} />
-                            
-                            <TouchableOpacity style={styles.modalOption} onPress={() => setPhotoModalVisible(false)}>
+                            <TouchableOpacity style={styles.modalOption} onPress={() => changePhoto(true)}>
                                 <Ionicons name="trash-outline" size={24} color={tokens.semantic.danger} />
                                 <Text style={[styles.modalOptionText, { color: tokens.semantic.danger }]}>Fotoğrafı Kaldır</Text>
                             </TouchableOpacity>
@@ -327,6 +331,10 @@ export function ProfileScreen({ navigation }: any) {
 
 const useStyles = makeStyles((tokens) => ({
     container: { flex: 1 },
+    emptyBox: { alignItems: 'center', paddingVertical: 28, gap: 10 },
+    emptyText: { ...Typography.body, textAlign: 'center' },
+    emptyCta: { paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: tokens.brand.orange },
+    emptyCtaText: { ...Typography.label, color: tokens.text.onAccent, fontWeight: '700' },
     headerContainer: {
         position: 'absolute',
         top: 0, left: 0, right: 0,

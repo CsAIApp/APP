@@ -38,6 +38,19 @@
           "imageWidth": 160,
           "resizeMode": "contain"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Profil fotoğrafını seçebilmen için TeamLink galerine erişmek istiyor.",
+          "cameraPermission": "Profil fotoğrafı çekebilmen için TeamLink kameraya erişmek istiyor."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#E87A35"
+        }
       ]
     ],
     "extra": {

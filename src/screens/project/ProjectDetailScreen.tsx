@@ -97,9 +97,11 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
   const [showContactSheet, setShowContactSheet] = useState(false);
 
   let globalProjects: any[] = [];
+  let me: any = null;
   try {
     const gs: any = useGlobalState();
-    globalProjects = gs?.projects || gs?.createdProjects || [];
+    globalProjects = gs?.state?.projects || gs?.projects || [];
+    me = gs?.state?.user ?? null;
   } catch {
     // Allow standalone rendering in unit/component tests without GlobalStateProvider
   }
@@ -109,12 +111,25 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
     if (projectId && globalProjects.length > 0) {
       const found = globalProjects.find((p: any) => String(p.id) === String(projectId));
       if (found) {
+        const isReal = Boolean(found.fromServer) || !String(found.id).startsWith('p');
         return {
           ...SAMPLE_PROJECT,
           ...found,
-          fullDescription: found.fullDescription || found.description || SAMPLE_PROJECT.fullDescription,
-          owner: found.owner || SAMPLE_PROJECT.owner,
-          skills: found.skills || found.technologies || SAMPLE_PROJECT.skills,
+          title: found.title || found.name,
+          fullDescription: found.fullDescription || found.description || '',
+          owner: found.owner || {
+            id: found.ownerId || '',
+            name: found.ownerName || 'Proje sahibi',
+            title: found.companyName || '',
+            university: '',
+          },
+          skills: found.skills || found.stack || found.technologies || [],
+          questions: (found.customQuestions || []).map((q: any) => q.text),
+          type: found.seekingType === 'company' || found.projectType === 'company' ? 'corporate' : found.type,
+          applicationMethod: found.externalLink ? 'external' : 'in_app',
+          externalUrl: found.externalLink,
+          applicantCount: isReal ? 0 : SAMPLE_PROJECT.applicantCount,
+          timeline: found.duration || (isReal ? '' : SAMPLE_PROJECT.timeline),
           roles: Array.isArray(found.roles)
             ? found.roles.map((r: any) =>
                 typeof r === 'string'
@@ -126,7 +141,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
                     }
               )
             : SAMPLE_PROJECT.roles,
-          currentMembers: found.currentMembers || SAMPLE_PROJECT.currentMembers,
+          currentMembers: found.currentMembers || (found.members || []).map((m: any) => ({ id: m.id, name: m.name, role: m.role })),
         };
       }
     }
@@ -446,6 +461,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({
           visible={showApplyModal}
           onClose={() => setShowApplyModal(false)}
           projectTitle={project.title}
+          projectId={project.id}
           roles={roleTitles}
           externalLink={
             project.applicationMethod === 'external'

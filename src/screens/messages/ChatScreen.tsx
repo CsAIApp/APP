@@ -4,7 +4,9 @@
  * 1-1 veya grup sohbet ekranı.
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { isApiConfigured } from '@/api/client';
+import { fetchMessages, sendMessage as sendServerMessage, type ServerMessage } from '@/api/data';
 import { useTranslation } from 'react-i18next';
 import {
     View,
@@ -38,10 +40,10 @@ interface ChatScreenProps {
     userAvatar?: string;
     isOnline?: boolean;
     onBack: () => void;
-    onSendMessage: (message: string) => void;
-    onAttachment: () => void;
-    onCall: () => void;
-    onVideoCall: () => void;
+    onSendMessage?: (message: string) => void;
+    onAttachment?: () => void;
+    onCall?: () => void;
+    onVideoCall?: () => void;
 }
 
 export function ChatScreen({
@@ -66,13 +68,57 @@ export function ChatScreen({
     const flatListRef = useRef<FlatList>(null);
 
     const thread = state.messages.find(m => m.id === conversationId);
-    
-    // Group messages with date separators (simple mock logic for dates)
-    const formattedMessages: Array<Message | { type: 'date'; date: string }> = [
-        { type: 'date', date: 'BUGÜN' }
-    ];
 
-    if (thread) {
+    // Gerçek sunucu: conversationId = karşıdaki kullanıcının id'si
+    const [serverMsgs, setServerMsgs] = useState<ServerMessage[]>([]);
+    const [sendError, setSendError] = useState<string | null>(null);
+    const lastAt = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!isApiConfigured || !conversationId) return;
+        let alive = true;
+        const merge = (list: ServerMessage[] | null) => {
+            if (!alive || !list?.length) return;
+            setServerMsgs((prev) => {
+                const seen = new Set(prev.map((m) => String(m.id)));
+                const next = [...prev, ...list.filter((m) => !seen.has(String(m.id)))];
+                lastAt.current = next[next.length - 1]?.sentAt;
+                return next;
+            });
+        };
+        fetchMessages(conversationId).then(merge).catch(() => {});
+        // Açık sohbette ~4 sn'de bir yeni mesajları çek
+        const timer = setInterval(() => {
+            fetchMessages(conversationId, lastAt.current).then(merge).catch(() => {});
+        }, 4000);
+        return () => {
+            alive = false;
+            clearInterval(timer);
+        };
+    }, [conversationId]);
+
+    // Group messages with date separators (simple mock logic for dates)
+    const formattedMessages: Array<Message | { type: 'date'; date: string }> = isApiConfigured
+        ? []
+        : [{ type: 'date', date: 'BUGÜN' }];
+
+    if (isApiConfigured) {
+        let lastDay = '';
+        serverMsgs.forEach((m) => {
+            const d = new Date(m.sentAt);
+            const day = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+            if (day !== lastDay) {
+                formattedMessages.push({ type: 'date', date: day.toLocaleUpperCase('tr-TR') });
+                lastDay = day;
+            }
+            formattedMessages.push({
+                id: String(m.id),
+                text: m.content,
+                timestamp: d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                isOwn: m.senderId === state.user?.id,
+                isRead: false,
+            });
+        });
+    } else if (thread) {
         thread.messages.forEach(msg => {
             formattedMessages.push({
                 id: msg.id,
@@ -85,6 +131,33 @@ export function ChatScreen({
     }
 
     const handleSend = () => {
+        if (message.trim() && isApiConfigured) {
+            const text = message.trim();
+            setMessage('');
+            setSendError(null);
+            const optimistic: ServerMessage = {
+                id: `local-${Date.now()}`,
+                senderId: state.user?.id ?? '',
+                receiverId: conversationId,
+                content: text,
+                sentAt: new Date().toISOString(),
+            };
+            setServerMsgs((prev) => [...prev, optimistic]);
+            sendServerMessage(conversationId, text)
+                .then(() => fetchMessages(conversationId))
+                .then((list) => {
+                    if (list) {
+                        setServerMsgs(list);
+                        lastAt.current = list[list.length - 1]?.sentAt;
+                    }
+                })
+                .catch((e: any) => {
+                    setServerMsgs((prev) => prev.filter((m) => m.id !== optimistic.id));
+                    setMessage(text);
+                    setSendError(e?.message || 'Mesaj gönderilemedi.');
+                });
+            return;
+        }
         if (message.trim()) {
             if (onSendMessage) {
                 onSendMessage(message.trim());
@@ -121,10 +194,7 @@ export function ChatScreen({
             <Header
                 showBack
                 onBack={onBack}
-                rightActions={[
-                    { icon: 'call-outline', onPress: onCall },
-                    { icon: 'ellipsis-vertical', onPress: () => { } },
-                ]}
+                rightActions={[]}
                 titleComponent={
                     <TouchableOpacity style={styles.headerTitle} activeOpacity={0.7}>
                         <UserAvatar
@@ -137,7 +207,7 @@ export function ChatScreen({
                         <View style={styles.headerInfo}>
                             <Text style={[styles.headerName, { color: themeColors.text.primary }]}>{userName}</Text>
                             <Text style={[styles.headerStatus, { color: themeColors.text.secondary }]}>
-                                {isOnline ? t('chat.online') : t('chat.lastSeen')}
+                                {isApiConfigured ? 'TeamLink' : isOnline ? t('chat.online') : t('chat.lastSeen')}
                             </Text>
                         </View>
                     </TouchableOpacity>
@@ -159,18 +229,18 @@ export function ChatScreen({
                     showsVerticalScrollIndicator={false}
                     inverted={false}
                     onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
+                    ListEmptyComponent={
+                        <Text style={{ ...Typography.body, color: themeColors.text.muted, textAlign: 'center', marginTop: 40, paddingHorizontal: 32 }}>
+                            Henüz mesaj yok. İlk mesajı sen gönder!
+                        </Text>
+                    }
                 />
+                {sendError ? (
+                    <Text style={{ ...Typography.label, color: tokens.semantic.danger, textAlign: 'center', paddingVertical: 6 }}>{sendError}</Text>
+                ) : null}
 
                 {/* Input */}
                 <View style={[styles.inputContainer, { paddingBottom: insets.bottom + Spacing.sm, backgroundColor: themeColors.background.primary, borderTopColor: themeColors.glass.border }]}>
-                    <TouchableOpacity onPress={() => { }} style={styles.iconButton}>
-                        <Ionicons name="happy-outline" size={24} color={themeColors.text.secondary} />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity onPress={onAttachment} style={styles.iconButton}>
-                        <Ionicons name="attach-outline" size={24} color={themeColors.text.secondary} />
-                    </TouchableOpacity>
-
                     <View style={[styles.textInputWrapper, { backgroundColor: themeColors.glass.background }]}>
                         <TextInput
                             style={[styles.textInput, { color: themeColors.text.primary }]}

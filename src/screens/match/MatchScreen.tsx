@@ -1,262 +1,315 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ScrollView, Alert } from 'react-native';
+/**
+ * Ekipler / Eşleşme
+ *
+ * - "Ekip Arkadaşı": profili tamamlanmış gerçek kullanıcılar, yeteneklerine göre uyum yüzdesiyle.
+ *   Açılır menüden kimi aradığın seçilir: proje / şirket / hackathon için.
+ * - "Proje": diğer kullanıcıların projeleri; aynı seçimle filtrelenir, yeteneklerinle uyumu gösterilir.
+ * Liste boşsa "Henüz kimse yok" / "Henüz proje yok" gösterilir. Sahte veri yok.
+ */
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, Dimensions, TouchableOpacity, Modal, Pressable, ActivityIndicator, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GlassCard, RadarChart, GlassButton } from '@/components';
+import { useFocusEffect } from '@react-navigation/native';
+import { RadarChart, GlassButton } from '@/components';
 import { getColors, Typography } from '@/theme';
 import { useTheme, useGlobalState } from '@/context';
-import { SkillSelectionModal } from './SkillSelectionModal';
 import { ApplicationModal } from '@/components/modals/ApplicationModal';
+import { DefaultAvatar } from '@/components/ui/DefaultAvatar';
 import { Ionicons } from '@expo/vector-icons';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
+import { isApiConfigured } from '@/api/client';
+import { fetchUsers, SEEKING_LABELS, type SeekingType } from '@/api/data';
+import type { User } from '@/context/GlobalStateContext';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
-// Mock Data
-const MOCK_CANDIDATES = [
-    {
-        id: '1',
-        name: 'Berke Yılmaz',
-        role: 'Frontend Developer',
-        matchPercent: 85,
-        stats: [80, 50, 20, 90, 60] as [number, number, number, number, number],
-        skills: ['React', 'TypeScript', 'Tailwind CSS', 'Redux', 'GraphQL']
-    },
-    {
-        id: '2',
-        name: 'Aylin Çelik',
-        role: 'UI/UX Designer',
-        matchPercent: 92,
-        stats: [40, 95, 60, 85, 75] as [number, number, number, number, number],
-        skills: ['Figma', 'Prototyping', 'User Research', 'Adobe XD', 'Wireframing']
-    }
+const SEEKING_OPTIONS: { key: SeekingType; icon: keyof typeof Ionicons.glyphMap; hint: string }[] = [
+    { key: 'project', icon: 'rocket-outline', hint: 'Projesi için ekip kuranlar ve projeye katılmak isteyenler' },
+    { key: 'company', icon: 'briefcase-outline', hint: 'Şirket projeleri ve staj / iş arayanlar' },
+    { key: 'hackathon', icon: 'trophy-outline', hint: 'Hackathon takımı kuranlar ve takım arayanlar' },
 ];
+
+// Aday ararken: proje için → projeye katılmak isteyenler; şirket → şirket/staj arayanlar; hackathon → hackathon arayanlar
+const LOOKING_FOR_BY_SEEKING = { project: 'project', company: 'company', hackathon: 'hackathon' } as const;
+
+const norm = (x: string) => x.trim().toLocaleLowerCase('tr-TR');
+
+/** İki yetenek listesinin uyumu (0-100) */
+function matchPercent(mine: string[], theirs: string[]) {
+    if (!mine.length || !theirs.length) return 0;
+    const set = new Set(mine.map(norm));
+    const common = theirs.filter((t) => set.has(norm(t))).length;
+    return Math.round((common / Math.min(mine.length, theirs.length)) * 100);
+}
+
+/** Radar için 5 eksen: karşı tarafın ilk 5 yeteneği; benimle ortaksa yüksek */
+function radarFor(mine: string[], theirs: string[]): { labels: string[]; stats: [number, number, number, number, number] } | null {
+    if (theirs.length < 3) return null;
+    const set = new Set(mine.map(norm));
+    const labels = theirs.slice(0, 5);
+    while (labels.length < 5) labels.push('');
+    const stats = labels.map((l) => (!l ? 0 : set.has(norm(l)) ? 92 : 55)) as [number, number, number, number, number];
+    return { labels, stats };
+}
 
 export function MatchScreen({ navigation }: any) {
     const tokens = useTokens();
     const styles = useStyles();
     const insets = useSafeAreaInsets();
     const { isDarkMode } = useTheme();
-    const { state } = useGlobalState();
+    const { state, refresh } = useGlobalState();
     const themeColors = getColors(isDarkMode);
-    
-    // UI State
+
     const [activeTab, setActiveTab] = useState<'candidates' | 'projects'>('candidates');
-    const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+    const [seeking, setSeeking] = useState<SeekingType>('project');
+    const [showSeekingMenu, setShowSeekingMenu] = useState(false);
     const [currentIndex, setCurrentIndex] = useState(0);
-    
-    // Skills State
-    const [mySkills, setMySkills] = useState<string[]>([]);
-    const [showSkillModal, setShowSkillModal] = useState(false);
-    
-    // Application Modal State
+    const [people, setPeople] = useState<User[]>([]);
+    const [loadingPeople, setLoadingPeople] = useState(false);
     const [showApplicationModal, setShowApplicationModal] = useState(false);
 
-    // Derived State
-    const myProjects = state.projects.filter(p => p.ownerId === state.user?.id);
-    
+    const me = state.user;
+    const mySkills = me?.skills ?? [];
+
+    const loadPeople = useCallback(async () => {
+        if (!isApiConfigured) return;
+        setLoadingPeople(true);
+        try {
+            const list = await fetchUsers({ lookingFor: LOOKING_FOR_BY_SEEKING[seeking] });
+            setPeople((list ?? []).filter((u) => u.id !== me?.id));
+        } catch {
+            setPeople([]);
+        } finally {
+            setLoadingPeople(false);
+        }
+    }, [seeking, me?.id]);
+
     useEffect(() => {
-        if (myProjects.length > 0 && !selectedProjectId) {
-            setSelectedProjectId(myProjects[0].id);
-        }
-    }, [myProjects]);
+        setCurrentIndex(0);
+        if (activeTab === 'candidates') loadPeople();
+    }, [seeking, activeTab, loadPeople]);
 
-    // Candidate Match Logic (Ekip Arkadaşı Eşleşme)
-    const currentProject = myProjects.find(p => p.id === selectedProjectId);
-    
-    // Filter candidates (mocking that we check if they already applied to this project)
-    const validCandidates = MOCK_CANDIDATES.filter(c => {
-        if (!currentProject) return true;
-        const alreadyApplied = currentProject.applicants?.some(a => a.id === c.id);
-        return !alreadyApplied;
-    });
+    useFocusEffect(
+        useCallback(() => {
+            refresh().catch(() => {});
+        }, [refresh]),
+    );
 
-    const candidate = validCandidates[currentIndex % Math.max(validCandidates.length, 1)];
+    // Uyuma göre sıralı adaylar
+    const candidates = useMemo(
+        () =>
+            [...people]
+                .map((u) => ({ user: u, match: matchPercent(mySkills, u.skills) }))
+                .sort((a, b) => b.match - a.match),
+        [people, mySkills],
+    );
+    const candidate = candidates[currentIndex];
 
-    // Project Match Logic (Proje Eşleşme)
-    // Filter projects (mocking global projects)
-    const otherProjects = state.projects.filter(p => p.ownerId !== state.user?.id);
-    const validProjects = otherProjects.filter(p => {
-        // Here we could filter out projects we already applied to
-        return true; 
-    });
-    const projectToJoin = validProjects[currentIndex % Math.max(validProjects.length, 1)];
+    // Başkalarının projeleri, seçilen türe göre
+    const projects = useMemo(
+        () =>
+            state.projects
+                .filter((p) => p.ownerId !== me?.id)
+                .filter((p) => (p.seekingType ?? (p.projectType === 'company' ? 'company' : 'project')) === seeking)
+                .map((p) => ({ project: p, match: matchPercent(mySkills, [...(p.stack ?? []), ...(p.roles ?? []).map((r) => r.title)]) }))
+                .sort((a, b) => b.match - a.match),
+        [state.projects, me?.id, seeking, mySkills],
+    );
+    const projectToJoin = projects[currentIndex]?.project;
 
-    // Initial Skills Check
-    useEffect(() => {
-        if (mySkills.length !== 5) {
-            setShowSkillModal(true);
-        }
-    }, []);
-
-    const handlePass = () => {
-        setCurrentIndex(prev => prev + 1);
-    };
-
-    const handleAction = () => {
-        if (activeTab === 'candidates') {
-            // Davet Et
-            Alert.alert("Davet Gönderildi", `${candidate?.name} adlı kullanıcıya projeniz için davet gönderildi.`);
-            setCurrentIndex(prev => prev + 1);
-        } else {
-            // Başvur
-            if (!projectToJoin) return;
-            // Mocking the scenario where project owner already invited the user
-            const hasInvite = false; // Change this to test the feature
-            
-            if (hasInvite) {
-                Alert.alert("Zaten Davetlisiniz!", "Projeden size zaten bir davet geldi.", [{ text: "Tamam" }]);
-                setCurrentIndex(prev => prev + 1);
-            } else {
-                setShowApplicationModal(true);
-            }
-        }
-    };
+    const next = () => setCurrentIndex((i) => i + 1);
 
     const renderTabs = () => (
         <View style={[styles.tabContainer, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.elevated }]}>
-            <TouchableOpacity 
-                style={[styles.tabBtn, activeTab === 'candidates' && [styles.tabBtnActive, { backgroundColor: themeColors.background.primary, shadowColor: '#000' }]]}
-                onPress={() => { setActiveTab('candidates'); setCurrentIndex(0); }}
-            >
-                <Text style={[styles.tabText, { color: activeTab === 'candidates' ? themeColors.text.primary : themeColors.text.muted }]}>
-                    Ekip Arkadaşı
-                </Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-                style={[styles.tabBtn, activeTab === 'projects' && [styles.tabBtnActive, { backgroundColor: themeColors.background.primary, shadowColor: '#000' }]]}
-                onPress={() => { setActiveTab('projects'); setCurrentIndex(0); }}
-            >
-                <Text style={[styles.tabText, { color: activeTab === 'projects' ? themeColors.text.primary : themeColors.text.muted }]}>
-                    Proje
-                </Text>
-            </TouchableOpacity>
+            {(['candidates', 'projects'] as const).map((t) => {
+                const active = activeTab === t;
+                return (
+                    <TouchableOpacity
+                        key={t}
+                        style={[styles.tabBtn, active && [styles.tabBtnActive, { backgroundColor: themeColors.background.primary, shadowColor: '#000' }]]}
+                        onPress={() => { setActiveTab(t); setCurrentIndex(0); }}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: active }}
+                    >
+                        <Text style={[styles.tabText, { color: active ? themeColors.text.primary : themeColors.text.muted }]}>
+                            {t === 'candidates' ? 'Ekip Arkadaşı' : 'Proje'}
+                        </Text>
+                    </TouchableOpacity>
+                );
+            })}
         </View>
     );
 
-    const renderEmptyProjects = () => (
+    const renderSelector = () => (
+        <TouchableOpacity
+            style={[styles.projectSelector, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface }]}
+            onPress={() => setShowSeekingMenu(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Kimi aradığını seç"
+            testID="seeking-selector"
+        >
+            <Text style={[styles.selectorText, { color: themeColors.text.primary }]}>
+                {activeTab === 'candidates'
+                    ? SEEKING_LABELS[seeking]
+                    : `${seeking === 'project' ? 'Proje' : seeking === 'company' ? 'Şirket' : 'Hackathon'} için ekip arayan projeler`}
+            </Text>
+            <Ionicons name="chevron-down" size={16} color={themeColors.text.primary} />
+        </TouchableOpacity>
+    );
+
+    const renderEmpty = (icon: any, title: string, text: string, cta?: { label: string; onPress: () => void }) => (
         <View style={styles.emptyContainer}>
-            <Ionicons name="folder-open-outline" size={64} color={themeColors.text.muted} />
-            <Text style={[styles.emptyTitle, { color: themeColors.text.primary }]}>Henüz bir projen yok.</Text>
-            <TouchableOpacity 
-                style={[styles.createBtn, { backgroundColor: themeColors.text.primary }]}
-                onPress={() => navigation.navigate('CreateProject')}
-            >
-                <Text style={[styles.createBtnText, { color: themeColors.background.primary }]}>Şimdi bir proje yayınlamak için buraya tıkla</Text>
-            </TouchableOpacity>
+            <Ionicons name={icon} size={56} color={themeColors.text.muted} />
+            <Text style={[styles.emptyTitle, { color: themeColors.text.primary }]}>{title}</Text>
+            <Text style={{ ...Typography.body, color: themeColors.text.muted, textAlign: 'center', marginBottom: 20 }}>{text}</Text>
+            {cta ? (
+                <TouchableOpacity style={[styles.createBtn, { backgroundColor: tokens.brand.orange }]} onPress={cta.onPress}>
+                    <Text style={[styles.createBtnText, { color: tokens.text.onAccent }]}>{cta.label}</Text>
+                </TouchableOpacity>
+            ) : null}
         </View>
     );
+
+    const renderPanel = (title: string, subtitle: string, match: number, actionLabel: string, onAction: () => void, onTitlePress?: () => void, avatar?: string | null) => (
+        <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle, borderWidth: 1 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 }}>
+                {avatar !== undefined ? (
+                    <View style={{ width: 48, height: 48, borderRadius: 24, overflow: 'hidden' }}>
+                        {avatar ? <Image source={{ uri: avatar }} style={{ width: 48, height: 48 }} /> : <DefaultAvatar size={48} />}
+                    </View>
+                ) : null}
+                <TouchableOpacity onPress={onTitlePress} disabled={!onTitlePress} style={{ flex: 1 }}>
+                    <Text style={[styles.nameText, { color: themeColors.text.primary }]} numberOfLines={1}>{title}</Text>
+                </TouchableOpacity>
+                <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: tokens.brand.orangeSubtle }}>
+                    <Text style={{ ...Typography.label, color: tokens.brand.orange, fontWeight: '700' }}>%{match} uyum</Text>
+                </View>
+            </View>
+            <Text style={[styles.roleText, { color: themeColors.text.muted }]} numberOfLines={2}>{subtitle}</Text>
+            <View style={styles.actionRow}>
+                <GlassButton title="Pas Geç" onPress={next} variant="secondary" style={styles.passButton} textStyle={{ color: tokens.semantic.danger }} />
+                <GlassButton title={actionLabel} onPress={onAction} variant="primary" style={styles.inviteButton} />
+            </View>
+        </View>
+    );
+
+    const renderSkills = (skills: string[]) => {
+        const radar = radarFor(mySkills, skills);
+        if (radar) {
+            return (
+                <View style={styles.radarContainer}>
+                    <RadarChart stats={radar.stats} size={width * 0.8} labels={radar.labels} />
+                </View>
+            );
+        }
+        return (
+            <View style={[styles.radarContainer, { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 24, alignContent: 'center' }]}>
+                {skills.length ? skills.map((sk) => (
+                    <View key={sk} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: tokens.bg.elevated }}>
+                        <Text style={{ ...Typography.label, color: themeColors.text.primary }}>{sk}</Text>
+                    </View>
+                )) : (
+                    <Text style={{ ...Typography.body, color: themeColors.text.muted }}>Yetenek belirtilmemiş</Text>
+                )}
+            </View>
+        );
+    };
 
     const renderContent = () => {
-        if (activeTab === 'candidates' && myProjects.length === 0) return renderEmptyProjects();
-
-        if (mySkills.length !== 5) {
-            return (
-                <View style={styles.emptyContainer}>
-                    <Ionicons name="color-filter-outline" size={64} color={themeColors.text.muted} />
-                    <Text style={[styles.emptyTitle, { color: themeColors.text.primary, textAlign: 'center', marginTop: 16 }]}>
-                        Eşleşmeleri görmek için 5 temel yeteneğini belirlemelisin.
-                    </Text>
-                    <TouchableOpacity 
-                        style={[styles.createBtn, { backgroundColor: themeColors.text.primary }]}
-                        onPress={() => setShowSkillModal(true)}
-                    >
-                        <Text style={[styles.createBtnText, { color: themeColors.background.primary }]}>Keşfe Başla!</Text>
-                    </TouchableOpacity>
-                </View>
-            );
-        }
-
         if (activeTab === 'candidates') {
-            if (!candidate) return (
-                <View style={styles.emptyContainer}>
-                    <Text style={{ color: themeColors.text.primary }}>Tüm uygun adayları gördünüz.</Text>
-                </View>
-            );
-
+            if (loadingPeople) return <ActivityIndicator color={tokens.brand.orange} style={{ flex: 1 }} />;
+            if (!candidate) {
+                return renderEmpty(
+                    'people-outline',
+                    people.length ? 'Tüm adayları gördün' : 'Henüz kimse yok',
+                    people.length
+                        ? 'Yeni kişiler katıldıkça burada göreceksin.'
+                        : 'Bu türde ekip arayan biri henüz yok. Başka bir tür seç ya da daha sonra tekrar bak.',
+                    people.length ? { label: 'Baştan göster', onPress: () => setCurrentIndex(0) } : { label: 'Türü değiştir', onPress: () => setShowSeekingMenu(true) },
+                );
+            }
+            const u = candidate.user;
             return (
                 <>
-                    {/* Project Selector Placeholder (Simple Text for now) */}
-                    <TouchableOpacity style={[styles.projectSelector, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface }]}>
-                        <Text style={[styles.selectorText, { color: themeColors.text.primary }]}>
-                            {currentProject?.name} için Ekip Arkadaşı Aranıyor
-                        </Text>
-                        <Ionicons name="chevron-down" size={16} color={themeColors.text.primary} />
-                    </TouchableOpacity>
-
-                    <View style={styles.radarContainer}>
-                        <RadarChart stats={candidate.stats} size={width * 0.8} labels={candidate.skills} />
-                    </View>
-
-                    <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle, borderWidth: 1 }]}>
-                        <TouchableOpacity onPress={() => navigation.navigate('Profile', { userId: candidate.id })}>
-                            <Text style={[styles.nameText, { color: themeColors.text.primary }]}>{candidate.name}</Text>
-                        </TouchableOpacity>
-                        <Text style={[styles.roleText, { color: themeColors.text.muted }]}>{candidate.role}</Text>
-
-                        <View style={styles.actionRow}>
-                            <GlassButton title="Pas Geç" onPress={handlePass} variant="secondary" style={styles.passButton} textStyle={{ color: tokens.semantic.danger }} />
-                            <View style={{ width: 16 }} />
-                            <GlassButton title="Davet Et" onPress={handleAction} variant="primary" style={styles.inviteButton} />
-                        </View>
-                    </View>
-                </>
-            );
-        } else {
-            if (!projectToJoin) return (
-                <View style={styles.emptyContainer}>
-                    <Text style={{ color: themeColors.text.primary }}>Tüm uygun projeleri gördünüz.</Text>
-                </View>
-            );
-
-            return (
-                <>
-                    <View style={styles.radarContainer}>
-                        {/* Assuming user's selected skills are matched against the project's requirements */}
-                        <RadarChart stats={[80, 70, 90, 60, 50]} size={width * 0.8} labels={mySkills.length === 5 ? mySkills : undefined} />
-                    </View>
-
-                    <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + 100, backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.bg.surface, borderColor: isDarkMode ? themeColors.glass.borderLight : tokens.border.subtle, borderWidth: 1 }]}>
-                        <TouchableOpacity onPress={() => navigation.navigate('ProjectDetail', { projectId: projectToJoin.id })}>
-                            <Text style={[styles.nameText, { color: themeColors.text.primary }]}>{projectToJoin.name}</Text>
-                        </TouchableOpacity>
-                        <Text style={[styles.roleText, { color: themeColors.text.muted }]}>{projectToJoin.category}</Text>
-
-                        <View style={styles.actionRow}>
-                            <GlassButton title="Pas Geç" onPress={handlePass} variant="secondary" style={styles.passButton} textStyle={{ color: tokens.semantic.danger }} />
-                            <View style={{ width: 16 }} />
-                            <GlassButton title="Başvur" onPress={handleAction} variant="primary" style={styles.inviteButton} />
-                        </View>
-                    </View>
+                    {renderSkills(u.skills)}
+                    {renderPanel(
+                        u.name || 'İsimsiz',
+                        u.title || u.bio || '',
+                        candidate.match,
+                        'Mesaj gönder',
+                        () => navigation.navigate('Chat', { conversationId: u.id, userName: u.name, userAvatar: u.avatar }),
+                        undefined,
+                        u.avatar ?? null,
+                    )}
                 </>
             );
         }
+        if (!projectToJoin) {
+            return renderEmpty(
+                'folder-open-outline',
+                projects.length ? 'Tüm projeleri gördün' : 'Henüz proje yok',
+                projects.length ? 'Yeni projeler eklendikçe burada göreceksin.' : 'Bu türde ekip arayan bir proje henüz yok.',
+                projects.length ? { label: 'Baştan göster', onPress: () => setCurrentIndex(0) } : { label: 'Proje oluştur', onPress: () => navigation.navigate('CreateProject') },
+            );
+        }
+        return (
+            <>
+                {renderSkills([...(projectToJoin.stack ?? []), ...(projectToJoin.roles ?? []).map((r) => r.title)])}
+                {renderPanel(
+                    projectToJoin.name,
+                    `${projectToJoin.category}${projectToJoin.ownerName ? ` · ${projectToJoin.ownerName}` : ''}`,
+                    projects[currentIndex].match,
+                    'Başvur',
+                    () => setShowApplicationModal(true),
+                    () => navigation.navigate('ProjectDetail', { projectId: projectToJoin.id }),
+                )}
+            </>
+        );
     };
 
     return (
         <View style={[styles.container, { backgroundColor: 'transparent' }]}>
-            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-                {renderTabs()}
-            </View>
-
+            <View style={[styles.header, { paddingTop: insets.top + 16 }]}>{renderTabs()}</View>
+            {renderSelector()}
             {renderContent()}
 
-            <SkillSelectionModal 
-                visible={showSkillModal} 
-                onClose={() => setShowSkillModal(false)}
-                onSave={(skills) => setMySkills(skills)}
-                initialSkills={mySkills}
-            />
+            {/* Kimi arıyorsun? açılır menü */}
+            <Modal visible={showSeekingMenu} transparent animationType="fade" onRequestClose={() => setShowSeekingMenu(false)}>
+                <Pressable style={styles.menuOverlay} onPress={() => setShowSeekingMenu(false)}>
+                    <View style={[styles.menu, { backgroundColor: themeColors.background.primary, borderColor: tokens.border.subtle }]}>
+                        <Text style={{ ...Typography.cardTitle, color: themeColors.text.primary, marginBottom: 8 }}>Kimi arıyorsun?</Text>
+                        {SEEKING_OPTIONS.map((o) => {
+                            const active = seeking === o.key;
+                            return (
+                                <TouchableOpacity
+                                    key={o.key}
+                                    style={[styles.menuItem, active && { borderColor: tokens.brand.orange, backgroundColor: tokens.bg.elevated }]}
+                                    onPress={() => { setSeeking(o.key); setShowSeekingMenu(false); }}
+                                    accessibilityRole="radio"
+                                    accessibilityState={{ selected: active }}
+                                >
+                                    <Ionicons name={o.icon} size={20} color={active ? tokens.brand.orange : themeColors.text.secondary} />
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={{ ...Typography.label, color: themeColors.text.primary, fontWeight: '600' }}>{SEEKING_LABELS[o.key]}</Text>
+                                        <Text style={{ ...Typography.caption, color: themeColors.text.muted }}>{o.hint}</Text>
+                                    </View>
+                                    {active ? <Ionicons name="checkmark" size={20} color={tokens.brand.orange} /> : null}
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
+                </Pressable>
+            </Modal>
 
             {projectToJoin && (
-                <ApplicationModal 
+                <ApplicationModal
                     visible={showApplicationModal}
-                    onClose={() => {
-                        setShowApplicationModal(false);
-                        setCurrentIndex(prev => prev + 1);
-                    }}
+                    onClose={() => setShowApplicationModal(false)}
+                    onSuccess={next}
+                    projectId={projectToJoin.id}
                     projectTitle={projectToJoin.name}
-                    roles={projectToJoin.roles?.map(r => r.title) || ['Katılımcı']}
+                    roles={projectToJoin.roles?.map((r) => r.title) || []}
                     externalLink={projectToJoin.externalLink}
                 />
             )}
@@ -283,5 +336,8 @@ const useStyles = makeStyles((tokens) => ({
     roleText: { ...Typography.body, marginBottom: 24 },
     actionRow: { flexDirection: 'row', gap: 16 },
     passButton: { flex: 1 },
-    inviteButton: { flex: 1 }
+    inviteButton: { flex: 1 },
+    menuOverlay: { flex: 1, backgroundColor: tokens.bg.scrim, justifyContent: 'center', padding: 24 },
+    menu: { borderRadius: 20, borderWidth: 1, padding: 16, gap: 8 },
+    menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 56, borderRadius: 14, borderWidth: 1, borderColor: 'transparent' },
 }));
