@@ -141,7 +141,35 @@ function MainTabNavigator() {
 
 // Screen Wrappers with navigation
 function WelcomeWrapper({ navigation }: any) {
-    return <WelcomeScreen onFinish={() => navigation.navigate('LoginOptions')} />;
+    const { showToast } = useToast();
+    const [demoLoading, setDemoLoading] = useState(false);
+
+    // Stand / sunum: kayıt olmadan hazır demo hesabıyla tek dokunuşta içeri
+    const handleDemo = async () => {
+        if (!isApiConfigured) {
+            resetToRootRoute(navigation, 'Main');
+            return;
+        }
+        if (demoLoading) return;
+        setDemoLoading(true);
+        try {
+            await authApi.loginAsDemo();
+            resetToRootRoute(navigation, 'Main');
+        } catch (error) {
+            showToast(errorMessage(error, 'Demo açılamadı, tekrar dene.'), 'error');
+        } finally {
+            setDemoLoading(false);
+        }
+    };
+
+    return (
+        <WelcomeScreen
+            onFinish={() => navigation.navigate('LoginOptions')}
+            // Demo modu (sunucusuz) ya da demo hesabı tanımlı derleme: buton görünür
+            onDemo={!isApiConfigured || authApi.isDemoAccountConfigured ? handleDemo : undefined}
+            demoLoading={demoLoading}
+        />
+    );
 }
 
 function SplashWrapper({ navigation }: any) {

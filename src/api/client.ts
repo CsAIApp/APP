@@ -5,10 +5,12 @@
  * Sunucu adresi EXPO_PUBLIC_API_URL ortam değişkeninden okunur (.env.example'a bakın).
  * Adres boşsa uygulama eskisi gibi demo verisiyle çalışır.
  */
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 const TOKEN_KEY = 'teamlink_auth_token';
-const REQUEST_TIMEOUT_MS = 15000;
+// Ücretsiz Render sunucusu uykudan uyanırken ilk istek 30-60 sn sürebiliyor
+const REQUEST_TIMEOUT_MS = 70000;
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').trim().replace(/\/+$/, '');
 
@@ -25,8 +27,12 @@ export class ApiError extends Error {
   }
 }
 
+// expo-secure-store web'de çalışmıyor; web'de tarayıcının localStorage'ı kullanılır.
+const isWeb = Platform.OS === 'web';
+
 export async function getToken(): Promise<string | null> {
   try {
+    if (isWeb) return globalThis.localStorage?.getItem(TOKEN_KEY) ?? null;
     return await SecureStore.getItemAsync(TOKEN_KEY);
   } catch {
     return null;
@@ -34,11 +40,23 @@ export async function getToken(): Promise<string | null> {
 }
 
 export async function setToken(token: string): Promise<void> {
+  if (isWeb) {
+    try {
+      globalThis.localStorage?.setItem(TOKEN_KEY, token);
+    } catch {
+      // gizli sekme vb.: oturum bu sayfa açık kaldıkça bellekte kalmaz, sorun değil
+    }
+    return;
+  }
   await SecureStore.setItemAsync(TOKEN_KEY, token);
 }
 
 export async function clearToken(): Promise<void> {
   try {
+    if (isWeb) {
+      globalThis.localStorage?.removeItem(TOKEN_KEY);
+      return;
+    }
     await SecureStore.deleteItemAsync(TOKEN_KEY);
   } catch {
     // zaten yok

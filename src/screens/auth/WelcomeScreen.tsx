@@ -1,12 +1,22 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSharedValue } from 'react-native-reanimated';
 import { Spacing } from '../../theme/spacing';
 import { AppBackground, TeamLinkLogo, Button } from '../../components';
 import { makeStyles } from '@/theme/makeStyles';
+import { Typography } from '@/theme';
 
-export function WelcomeScreen({ onFinish }: { onFinish: () => void }) {
+export function WelcomeScreen({
+  onFinish,
+  onDemo,
+  demoLoading = false,
+}: {
+  onFinish: () => void;
+  /** Kayıt olmadan hazır demo hesabıyla içeri girer (stand / sunum için). */
+  onDemo?: () => void;
+  demoLoading?: boolean;
+}) {
     const styles = useStyles();
   const insets = useSafeAreaInsets();
   const logoProgress = useSharedValue(1);
@@ -24,11 +34,25 @@ export function WelcomeScreen({ onFinish }: { onFinish: () => void }) {
             { paddingBottom: Math.max(insets.bottom, Spacing.lg) + Spacing.xl },
           ]}
         >
+          {onDemo && (
+            <>
+              <Button
+                testID="welcome-demo-button"
+                title={demoLoading ? 'Açılıyor…' : 'Demoyu dene'}
+                onPress={onDemo}
+                loading={demoLoading}
+                variant="primary"
+                accessibilityHint="Kayıt olmadan hazır demo hesabıyla uygulamaya girer"
+              />
+              <Text style={styles.demoHint}>Kayıt yok, şifre yok. Tek dokunuşla içeri.</Text>
+            </>
+          )}
           <Button
             testID="welcome-start-button"
             title="Giriş yap veya kaydol"
             onPress={onFinish}
-            variant="primary"
+            variant={onDemo ? 'secondary' : 'primary'}
+            disabled={demoLoading}
           />
         </View>
       </View>
@@ -48,6 +72,13 @@ const useStyles = makeStyles((tokens) => ({
   },
   bottomSection: {
     paddingHorizontal: Spacing.screenPadding,
+  },
+  demoHint: {
+    ...Typography.caption,
+    color: tokens.text.muted,
+    textAlign: 'center',
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.lg,
   },
 }));
 

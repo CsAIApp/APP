@@ -241,4 +241,18 @@ test('WelcomeScreen: renders TeamLinkLogo and CTA button without duplicate TeamL
   expect(finished).toBe(true);
 });
 
+test('WelcomeScreen: "Demoyu dene" button calls onDemo and keeps the normal login entry', () => {
+  let demo = false;
+  let finished = false;
+  const h = createTestHarness(() => (
+    <WelcomeScreen onFinish={() => { finished = true; }} onDemo={() => { demo = true; }} />
+  ));
+
+  expect(h.queryAllByText('Demoyu dene').length).toBe(1);
+  h.firePress('welcome-demo-button');
+  expect(demo).toBe(true);
+  h.firePress('welcome-start-button');
+  expect(finished).toBe(true);
+});
+
 export { runSuite };
