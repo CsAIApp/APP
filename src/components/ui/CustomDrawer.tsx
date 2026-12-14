@@ -26,6 +26,7 @@ import { useDrawer } from '../../context';
 import { TeamLinkLogo } from './TeamLinkLogo';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
+import { useTour } from '@/context/TourContext';
 
 interface CustomDrawerProps {
   isOpen?: boolean;
@@ -39,6 +40,7 @@ interface MenuItemConfig {
 }
 
 const MENU_ITEMS: MenuItemConfig[] = [
+  { title: 'Turu tekrar başlat', icon: 'sparkles-outline' },
   { title: 'Ayarlar', icon: 'settings-outline' },
   { title: 'Yardım Merkezi', icon: 'help-circle-outline' },
   { title: 'Topluluk Kuralları', icon: 'people-outline' },
@@ -56,9 +58,11 @@ export const CustomDrawer: React.FC<CustomDrawerProps> = ({
   const drawerWidth = Math.round(windowWidth * 0.78);
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
+  const tour = useTour();
 
-  // Compact height: covers only the logo header + 5 block items (does NOT cover the full left side)
-  const panelHeight = insets.top + 412;
+  // Compact height: covers only the logo header + the block items (does NOT cover the full left side).
+  // 412 was measured for 5 items; each extra item adds one row (~buttonPrimary + divider).
+  const panelHeight = insets.top + 412 + Math.max(0, MENU_ITEMS.length - 5) * (Sizing.buttonPrimary + 1);
 
   const {
     isOpen: ctxIsOpen,
@@ -215,6 +219,10 @@ export const CustomDrawer: React.FC<CustomDrawerProps> = ({
                   progress={progress}
                   onPress={() => {
                     handleClose();
+                    if (item.title === 'Turu tekrar başlat') {
+                      tour.requestStart();
+                      return;
+                    }
                     if (onSelectItem) onSelectItem(item.title);
                   }}
                 />

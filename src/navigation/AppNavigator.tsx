@@ -8,13 +8,14 @@
  */
 
 import React, { useRef, useState } from 'react';
-import { NavigationContainer, DarkTheme, DefaultTheme, CommonActions } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, DefaultTheme, CommonActions, useIsFocused } from '@react-navigation/native';
 import type { ThemeTokens } from '@/theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Alert } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { AppBackground, NewProjectModal } from '@/components';
-import { useToast } from '@/context';
+import { useToast, useTour } from '@/context';
+import { TourOverlay } from '@/components/ui/TourOverlay';
 import { authApi, isApiConfigured } from '@/api';
 
 import { CustomTabBar } from './CustomTabBar';
@@ -118,12 +119,25 @@ function resetToRootRoute(navigation: any, routeName: keyof RootStackParamList) 
     );
 }
 
+/**
+ * Sekme sahneleri şeffaf (arkadaki AppBackground görünsün diye). Native'de pasif sekmeler
+ * react-native-screens ile ayrılıyor, ama web'de yalnızca arkaya (z-index -1) itiliyor ve
+ * şeffaf oldukları için üst üste biniyorlardı. Web'de odakta olmayan sekmeyi gizliyoruz
+ * (bağlı kalıyor, durumu korunuyor).
+ */
+function TabSceneLayout({ children }: { children: React.ReactNode }) {
+    const focused = useIsFocused();
+    if (Platform.OS !== 'web') return <>{children}</>;
+    return <View style={{ flex: 1, display: focused ? 'flex' : 'none' }}>{children}</View>;
+}
+
 // Main Tab Navigator
 function MainTabNavigator() {
     return (
         <AppBackground intensity="list">
             <Tab.Navigator
                 tabBar={(props) => <CustomTabBar {...props} />}
+                screenLayout={({ children }) => <TabSceneLayout>{children}</TabSceneLayout>}
                 screenOptions={{
                     headerShown: false,
                     sceneStyle: { backgroundColor: 'transparent' },
@@ -135,6 +149,8 @@ function MainTabNavigator() {
                 <Tab.Screen name="Messages" component={MessagesWrapper} options={{ tabBarLabel: 'Mesajlar' }} />
                 <Tab.Screen name="Profile" component={ProfileWrapper} options={{ tabBarLabel: 'Profil' }} />
             </Tab.Navigator>
+            {/* Rehber turu: sekmelerin ve sekme çubuğunun üstünde */}
+            <TourOverlay />
         </AppBackground>
     );
 }
@@ -142,11 +158,13 @@ function MainTabNavigator() {
 // Screen Wrappers with navigation
 function WelcomeWrapper({ navigation }: any) {
     const { showToast } = useToast();
+    const tour = useTour();
     const [demoLoading, setDemoLoading] = useState(false);
 
     // Stand / sunum: kayıt olmadan hazır demo hesabıyla tek dokunuşta içeri
     const handleDemo = async () => {
         if (!isApiConfigured) {
+            tour.requestStart({ onlyIfUnseen: true });
             resetToRootRoute(navigation, 'Main');
             return;
         }
@@ -154,6 +172,7 @@ function WelcomeWrapper({ navigation }: any) {
         setDemoLoading(true);
         try {
             await authApi.loginAsDemo();
+            tour.requestStart({ onlyIfUnseen: true });
             resetToRootRoute(navigation, 'Main');
         } catch (error) {
             showToast(errorMessage(error, 'Demo açılamadı, tekrar dene.'), 'error');
@@ -246,14 +265,18 @@ function LoginWrapper({ navigation }: any) {
 
 function RegisterWrapper({ navigation }: any) {
     const { showToast } = useToast();
+    const tour = useTour();
 
     const handleRegister = async (data: { name: string; email: string; password: string }) => {
         if (!isApiConfigured) {
+            tour.requestStart();
             resetToRootRoute(navigation, 'Main');
             return;
         }
         try {
             await authApi.register(data.name, data.email, data.password);
+            // Yeni hesap: rehber turunu göster
+            tour.requestStart();
             resetToRootRoute(navigation, 'Main');
         } catch (error) {
             showToast(errorMessage(error, 'Kayıt tamamlanamadı.'), 'error');

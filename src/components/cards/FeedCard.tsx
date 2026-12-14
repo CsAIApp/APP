@@ -13,6 +13,7 @@ import {
 } from '@/components/icons/Icons';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
+import { DefaultAvatar } from '../ui/DefaultAvatar';
 
 export type ProjectCategory = 'Yazılım' | 'AI' | 'Tasarım' | 'Donanım' | 'Mobil' | 'Web';
 
@@ -90,9 +91,7 @@ export const FeedCard = ({ title, description, owner, postedAt, category = 'Yaz�
                     </View>
                     
                     <View style={styles.ownerInfo}>
-                        <View style={styles.avatarPlaceholder}>
-                            <Ionicons name="person" size={12} color={tokens.text.tertiary} />
-                        </View>
+                        <DefaultAvatar size={20} />
                         <Text style={styles.ownerText}>{owner}</Text>
                     </View>
 

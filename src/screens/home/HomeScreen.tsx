@@ -75,7 +75,6 @@ const mockProjects: Project[] = [
         technologies: ['Python', 'Linux', 'Web Security'],
         owner: { name: 'Elif Y.', role: 'Yazılım Müh. 4. Sınıf' },
         postedAt: '3 gün önce',
-        image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400',
     },
 ];
 

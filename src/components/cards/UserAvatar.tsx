@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, ComponentSize, BorderRadius, Typography } from '@/theme';
 import { makeStyles } from '@/theme/makeStyles';
 import { useColors } from '@/context/ThemeContext';
+import { DefaultAvatar } from '../ui/DefaultAvatar';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 type OnlineStatus = 'online' | 'away' | 'busy' | 'offline';
@@ -49,30 +50,6 @@ export function UserAvatar({
     const avatarSize = sizes[size];
     const statusSize = Math.max(avatarSize * 0.25, 10);
 
-    // İsimden baş harfleri al
-    const getInitials = (fullName: string) => {
-        const names = fullName.trim().split(' ');
-        if (names.length >= 2) {
-            return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
-        }
-        return names[0]?.slice(0, 2).toUpperCase() || '?';
-    };
-
-    const getBackgroundColor = (initials: string) => {
-        // İsimlere göre tutarlı renk
-        const colors = [
-            themeColors.powerOrange,
-            themeColors.powerBlue,
-            themeColors.categories.tasarim,
-            themeColors.categories.pazarlama,
-            themeColors.categories.web,
-            themeColors.semantic.info,
-        ];
-        const index = initials.charCodeAt(0) % colors.length;
-        return colors[index];
-    };
-
-    const initials = getInitials(name);
 
     return (
         <View style={[styles.container, { width: avatarSize, height: avatarSize }, style]}>
@@ -85,18 +62,8 @@ export function UserAvatar({
                     ]}
                 />
             ) : (
-                <View
-                    style={[
-                        styles.placeholder,
-                        {
-                            width: avatarSize,
-                            height: avatarSize,
-                            borderRadius: avatarSize / 2,
-                            backgroundColor: getBackgroundColor(initials),
-                        },
-                    ]}
-                >
-                    <Ionicons name="person" size={avatarSize * 0.6} color={themeColors.text.primary} />
+                <View style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, overflow: 'hidden' }}>
+                    <DefaultAvatar size={avatarSize} />
                 </View>
             )}
 

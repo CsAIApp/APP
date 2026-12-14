@@ -1,4 +1,5 @@
 import { createSuiteRunner } from './testUtils';
+import { TOUR_STEPS } from '../context/TourContext';
 import {
   getRelativeLuminance,
   getContrastRatio,
@@ -234,6 +235,18 @@ test('TypeScale minimum is 14dp and strictly ascending (14 < 15 < 16 < 17 < 18 <
   expect(FontFamily.bold).toBe('Manrope-Bold');
   expect(MAX_FONT_SIZE_MULTIPLIER).toBe(1.4);
   expect(MAX_HEADING_FONT_SIZE_MULTIPLIER).toBe(1.2);
+});
+
+test('Rehber turu: en fazla 6 adım, her hedef tek, kısa Türkçe anlatımlar', () => {
+  expect(TOUR_STEPS.length).toBe(6);
+  const targets = TOUR_STEPS.map((s) => s.target);
+  expect(new Set(targets).size).toBe(targets.length);
+  expect(targets[0]).toBe('explore-card');
+  expect(targets[2]).toBe('tab-create');
+  TOUR_STEPS.forEach((s) => {
+    expect(s.title.length > 0).toBe(true);
+    expect(s.text.length <= 90).toBe(true);
+  });
 });
 
 export { runSuite };

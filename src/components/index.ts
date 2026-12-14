@@ -49,6 +49,8 @@ export { Input } from './forms/Input';
 
 // Card Components
 export { UserAvatar, AvatarGroup } from './cards/UserAvatar';
+export { DefaultAvatar } from './ui/DefaultAvatar';
+export { ProfileCover } from './ui/ProfileCover';
 export { ProjectCard } from './cards/ProjectCard';
 export type { Project } from './cards/ProjectCard';
 export { FeedCard } from './cards/FeedCard';

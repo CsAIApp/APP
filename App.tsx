@@ -33,6 +33,7 @@ import {
   GlobalStateProvider,
   ToastProvider,
   DrawerProvider,
+  TourProvider,
   useTheme,
   useTokens,
 } from './src/context';
@@ -106,7 +107,9 @@ export default function App() {
           <GlobalStateProvider>
             <ToastProvider>
               <DrawerProvider>
-                <AppContent />
+                <TourProvider>
+                  <AppContent />
+                </TourProvider>
               </DrawerProvider>
             </ToastProvider>
           </GlobalStateProvider>

@@ -24,6 +24,7 @@ import {
     TeamLinkLogo,
     ProjectCard,
     FontComparisonModal,
+    DefaultAvatar,
 } from '@/components';
 import {
     Typography,
@@ -33,7 +34,7 @@ import {
     MAX_FONT_SIZE_MULTIPLIER,
     MAX_HEADING_FONT_SIZE_MULTIPLIER,
 } from '@/theme';
-import { useDrawer } from '@/context';
+import { useDrawer, useTourTarget } from '@/context';
 import { useGlobalState } from '@/context/GlobalStateContext';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
@@ -137,6 +138,10 @@ export function ExploreScreen({
         navigation?.navigate('ProjectDetail', { projectId: project.id });
     };
 
+    // Rehber turu hedefleri
+    const categoriesTarget = useTourTarget('explore-categories');
+    const firstCardTarget = useTourTarget('explore-card');
+
     const renderHeader = () => (
         <GestureDetector gesture={headerPanDownGesture}>
             <View style={[styles.header, { paddingTop: insets.top + Spacing.xs }]}>
@@ -183,10 +188,7 @@ export function ExploreScreen({
                         accessibilityRole="button"
                         accessibilityLabel="Profil"
                     >
-                        <Image
-                            source={{ uri: 'https://i.pravatar.cc/100?img=33' }}
-                            style={styles.avatarImg}
-                        />
+                        <DefaultAvatar size={36} />
                     </TouchableOpacity>
                 </View>
             </View>
@@ -220,6 +222,7 @@ export function ExploreScreen({
     );
 
     const renderCategories = () => (
+        <View ref={categoriesTarget} collapsable={false}>
         <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -264,6 +267,7 @@ export function ExploreScreen({
                 );
             })}
         </ScrollView>
+        </View>
     );
 
     return (
@@ -328,14 +332,19 @@ export function ExploreScreen({
                                         contentContainerStyle={styles.horizontalScroll}
                                         testID="recommended-projects-list"
                                     >
-                                        {recommendedProjects.map((project) => (
-                                            <ProjectCard
+                                        {recommendedProjects.map((project, index) => (
+                                            <View
                                                 key={project.id}
-                                                project={project}
-                                                variant="horizontal"
-                                                onPress={handleNavigateProject}
-                                                testID={`recommended-card-${project.id}`}
-                                            />
+                                                ref={index === 0 ? firstCardTarget : undefined}
+                                                collapsable={false}
+                                            >
+                                                <ProjectCard
+                                                    project={project}
+                                                    variant="horizontal"
+                                                    onPress={handleNavigateProject}
+                                                    testID={`recommended-card-${project.id}`}
+                                                />
+                                            </View>
                                         ))}
                                     </ScrollView>
                                 </>

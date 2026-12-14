@@ -30,7 +30,8 @@ interface Notification {
     description: string;
     time: string;
     isRead: boolean;
-    avatar?: string;
+    /** Bir kişiden gelen bildirim: varsayılan profil görseliyle gösterilir */
+    fromPerson?: boolean;
     projectName?: string;
     projectId?: string;
     projectCategory?: string;
@@ -55,7 +56,7 @@ const notifications: Notification[] = [
         description: 'Deniz Yılmaz: "Proje detaylarını yarın görüşebilir miyiz?"',
         time: '15 dk önce',
         isRead: false,
-        avatar: 'https://i.pravatar.cc/150?img=3',
+        fromPerson: true,
     },
     {
         id: '3',
@@ -87,7 +88,7 @@ const notifications: Notification[] = [
         description: 'Mert Öz: "Portfolyondaki projeler gerçekten etkileyici duruyor."',
         time: '2 gün önce',
         isRead: true,
-        avatar: 'https://i.pravatar.cc/150?img=5',
+        fromPerson: true,
     },
 ];
 
@@ -177,8 +178,8 @@ export function NotificationsScreen({
                     padding="md"
                 >
                     <View style={styles.notificationContent}>
-                        {item.avatar ? (
-                            <UserAvatar source={item.avatar} name="" size="md" />
+                        {item.fromPerson ? (
+                            <UserAvatar name="" size="md" />
                         ) : (
                             <View style={[styles.iconContainer, { backgroundColor: icon.bg }]}>
                                 <Ionicons name={icon.name} size={22} color={icon.color} />

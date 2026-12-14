@@ -11,7 +11,7 @@ import {
 } from 'react-native-reanimated';
 import { getColors, Typography } from '@/theme';
 import { useTheme, useDrawer } from '@/context';
-import { UserAvatar, TeamLinkLogo, CustomDrawer } from '@/components';
+import { UserAvatar, TeamLinkLogo, CustomDrawer, ProfileCover } from '@/components';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
 
@@ -35,7 +35,6 @@ const mockProjects = [
         description: 'Üniversite öğrencilerinin ders notu paylaştığı ve etkinlik düzenlediği bir platform projesi.',
         likes: 24,
         comments: 8,
-        avatars: ['https://i.pravatar.cc/100?img=1', 'https://i.pravatar.cc/100?img=2'],
         extraAvatars: 2
     },
     {
@@ -45,7 +44,6 @@ const mockProjects = [
         description: 'Kütüphane otomasyon sistemleri için modern ve kullanıcı dostu arayüz tasarımı çalışması.',
         likes: 156,
         comments: 0,
-        avatars: ['https://i.pravatar.cc/100?img=3'],
         extraAvatars: 1
     }
 ];
@@ -143,10 +141,7 @@ export function ProfileScreen({ navigation }: any) {
         <View>
             {/* Cover Photo */}
             <TouchableOpacity activeOpacity={0.9} onPress={() => setPhotoModalVisible(true)}>
-                <Image 
-                    source={{ uri: 'https://images.unsplash.com/photo-1550439062-609e1531270e?q=80&w=1000&auto=format&fit=crop' }} 
-                    style={[styles.coverPhoto, { height: insets.top + 140 }]} 
-                />
+                <ProfileCover height={insets.top + 140} />
             </TouchableOpacity>
 
             <View style={styles.profileInfoWrapper}>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,12 +11,30 @@ import {
 } from '../components/icons/Icons';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
+import { useTour, useTourTarget } from '@/context/TourContext';
+import type { TourTargetId } from '@/context/TourContext';
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const tokens = useTokens();
     const styles = useStyles();
   const insets = useSafeAreaInsets();
   const barHeight = 72 + insets.bottom;
+  const tour = useTour();
+  const createTarget = useTourTarget('tab-create');
+  const teamsTarget = useTourTarget('tab-Teams');
+  const messagesTarget = useTourTarget('tab-Messages');
+  const profileTarget = useTourTarget('tab-Profile');
+  const tabTargets: Record<string, (v: View | null) => void> = {
+    Teams: teamsTarget,
+    Messages: messagesTarget,
+    Profile: profileTarget,
+  };
+
+  // Rehber turu adımlar arasında sekme değiştirebilsin
+  useEffect(() => {
+    tour.setNavigate((name) => navigation.navigate(name as never));
+    return () => tour.setNavigate(null);
+  }, [navigation, tour.setNavigate]);
 
   const renderTab = (route: any, originalIndex: number) => {
     const isFocused = state.index === originalIndex;
@@ -55,6 +73,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
     return (
       <TouchableOpacity
         key={route.key}
+        ref={tabTargets[route.name] as any}
         activeOpacity={0.85}
         onPress={onPress}
         accessibilityRole="tab"
@@ -85,6 +104,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         {state.routes.slice(0, 2).map((route, index) => renderTab(route, index))}
 
         <TouchableOpacity
+          ref={createTarget as any}
           activeOpacity={0.85}
           onPress={() => navigation.navigate('CreateProject')}
           style={styles.createButtonWrapper}

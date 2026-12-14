@@ -6,6 +6,7 @@ import { Typography } from '@/theme';
 import { useTheme } from '@/context';
 import { getColors } from '@/theme/colors';
 import { CreateGroupRoomModal } from '@/components/modals/CreateGroupRoomModal';
+import { DefaultAvatar } from '@/components/ui/DefaultAvatar';
 import { makeStyles } from '@/theme/makeStyles';
 import { useTokens } from '@/context/ThemeContext';
 
@@ -89,8 +90,8 @@ export function MessagesScreen({ onBack, onConversationPress, onNewMessage }: Me
             activeOpacity={0.7}
         >
             <View style={styles.avatarContainer}>
-                <View style={[styles.avatar, { backgroundColor: isDarkMode ? themeColors.background.secondary : tokens.border.subtle }]}>
-                    <Ionicons name="person" size={20} color={themeColors.text.muted} />
+                <View style={[styles.avatar, { overflow: 'hidden' }]}>
+                    <DefaultAvatar size={56} />
                 </View>
                 {item.isOnline && <View style={[styles.onlineIndicator, { borderColor: themeColors.background.primary }]} />}
             </View>

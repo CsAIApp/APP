@@ -7,3 +7,4 @@ export { ThemeProvider, useTheme, useTokens, useColors, ThemeContext } from './T
 export { GlobalStateProvider, useGlobalState } from './GlobalStateContext';
 export { ToastProvider, useToast } from './ToastContext';
 export { DrawerProvider, useDrawer } from './DrawerContext';
+export { TourProvider, useTour, useTourTarget } from './TourContext';
