@@ -30,6 +30,25 @@ export class ApiError extends Error {
 // expo-secure-store web'de çalışmıyor; web'de tarayıcının localStorage'ı kullanılır.
 const isWeb = Platform.OS === 'web';
 
+/** Cihazda güvenli saklanan küçük bir değer (native: SecureStore, web: localStorage). */
+export async function getSecureItem(key: string): Promise<string | null> {
+  try {
+    if (isWeb) return globalThis.localStorage?.getItem(key) ?? null;
+    return await SecureStore.getItemAsync(key);
+  } catch {
+    return null;
+  }
+}
+
+export async function setSecureItem(key: string, value: string): Promise<void> {
+  try {
+    if (isWeb) globalThis.localStorage?.setItem(key, value);
+    else await SecureStore.setItemAsync(key, value);
+  } catch {
+    // saklanamazsa bir sonraki demo yeni misafir hesabı açar; sorun değil
+  }
+}
+
 export async function getToken(): Promise<string | null> {
   try {
     if (isWeb) return globalThis.localStorage?.getItem(TOKEN_KEY) ?? null;

@@ -279,23 +279,6 @@ export function LoginScreen({
                 </Pressable>
               </View>
 
-              <Pressable
-                style={styles.adminLoginContainer}
-                accessibilityRole="button"
-                accessibilityLabel="Sistem yöneticisi girişi"
-                onPress={() => {
-                  setEmail('admin@teamlink.com');
-                  setPassword('admin123');
-                  setErrors({});
-                }}
-              >
-                <Text
-                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-                  style={styles.adminLoginText}
-                >
-                  Sistem yöneticisi girişi
-                </Text>
-              </Pressable>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -379,15 +362,6 @@ const useStyles = makeStyles((tokens) => ({
   registerLink: {
     ...Typography.bodyStrong,
     color: tokens.brand.orange,
-  },
-  adminLoginContainer: {
-    minHeight: Sizing.minTouchTarget,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  adminLoginText: {
-    ...Typography.caption,
-    color: tokens.text.tertiary,
   },
 }));
 
