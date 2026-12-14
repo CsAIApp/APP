@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamLink'i indir</title>
+<link rel="icon" href="icon.png">
+<script>
+  // ▼▼▼ YENİ APK ÇIKINCA SADECE BU SATIRI DEĞİŞTİR ▼▼▼
+  var APK_URL = "https://expo.dev/artifacts/eas/C60n7KpU0lLxDcSnojk31r1P6OqiaEszD3b8k3eIWrU.apk";
+  // ▲▲▲
+</script>
+<style>
+  :root { --navy:#010028; --orange:#E87A35; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--navy); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; padding:24px; }
+  main { max-width:420px; width:100%; }
+  img { width:112px; height:112px; border-radius:26px; }
+  h1 { font-size:30px; margin:20px 0 8px; }
+  p { color:#c7cbe0; line-height:1.5; margin:8px 0; }
+  a.btn { display:block; margin:28px 0 12px; padding:18px; border-radius:16px; background:var(--orange);
+          color:#1b0f05; font-weight:700; font-size:18px; text-decoration:none; }
+  .small { font-size:14px; color:#9097b8; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="TeamLink logosu">
+  <h1>TeamLink</h1>
+  <p>Proje, şirket ve hackathon ekibini bul.</p>
+  <a class="btn" id="dl" href="#">TeamLink'i indir (Android)</a>
+  <p class="small" id="status">İndirme birazdan kendiliğinden başlayacak…</p>
+  <p class="small">İndirdikten sonra dosyayı açıp "Yükle"ye dokun. Gerekirse tarayıcına "bilinmeyen uygulamaları yükleme" izni ver.</p>
+  <p class="small">iPhone kullanıyorsan: yakında.</p>
+</main>
+<script>
+  document.getElementById("dl").href = APK_URL;
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (isIOS) {
+    document.getElementById("status").textContent = "iPhone sürümü yakında. Android telefondan açarsan indirme başlar.";
+  } else {
+    setTimeout(function () { location.href = APK_URL; }, 1000);
+  }
+</script>
+</body>
+</html>
